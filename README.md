@@ -1,13 +1,10 @@
-# Προσωπικά Έγγραφα v1
+# Προσωπικά Έγγραφα — PWA v1.2 (demo)
 
-Demo PWA με ψεύτικα στοιχεία για δοκιμή στο κινητό μέσω GitHub Pages.
+Demo έκδοση με **ψεύτικα δεδομένα** για δοκιμή στο κινητό.
 
-## Ανέβασμα
+- **Demo PIN:** `246810`
+- Ανέβασε τα αρχεία **χύμα στη ρίζα** του GitHub repository (όχι το zip, όχι μέσα σε φάκελο).
+- Μετά: Settings → Pages → Deploy from a branch → main → / (root).
+- **Μην βάλεις ακόμη πραγματικά προσωπικά στοιχεία** (ΑΦΜ, ΑΔΤ, ΑΜΚΑ, IBAN, κάρτες κ.λπ.), ειδικά αν το repository είναι public.
 
-Ανέβασε όλα τα αρχεία αυτού του φακέλου στη ρίζα του repository και ενεργοποίησε GitHub Pages από branch `main` και φάκελο `/ (root)`.
-
-Demo PIN: `246810`
-
-Μην βάλεις πραγματικά προσωπικά στοιχεία σε αυτή την έκδοση.
-
-Icon: GT folder v2.0, as supplied by Γιώργος.
+Αρχεία: `index.html`, `manifest.webmanifest`, `sw.js`, `icon.svg`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`, `README.md`.

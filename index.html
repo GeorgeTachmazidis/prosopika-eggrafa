@@ -4,9 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#0b5fff">
+<meta name="theme-color" content="#2563eb">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Έγγραφα">
 <meta name="description" content="Demo prototype: προσωπικά έγγραφα μόνο στο κύριο κινητό, με PIN, Face ID και κρυπτογραφημένο backup. Μόνο ψεύτικα δεδομένα.">
-<link rel="icon" href="data:,">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Προσωπικά Έγγραφα — Demo</title>
 <style>
   :root{
@@ -65,10 +71,15 @@
   .view[hidden]{display:none}
   .topbar{display:flex;align-items:center;gap:10px;margin-bottom:16px}
   .topbar .grow{flex:1;min-width:0}
+  .header{margin-bottom:4px}
+  .header-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+  .header-actions{display:flex;align-items:center;gap:8px;flex:none}
   .eyebrow{font-size:calc(11px*var(--fs));font-weight:800;letter-spacing:.13em;color:var(--blue);text-transform:uppercase}
-  h2.title{margin:2px 0 0;font-size:calc(27px*var(--fs));letter-spacing:-.03em;line-height:1.12}
-  .iconbtn{width:44px;height:44px;border-radius:15px;background:var(--glass);border:1px solid var(--line);display:grid;place-items:center;box-shadow:var(--soft);font-weight:800}
-  .iconbtn.aa{font-size:16px;letter-spacing:-.02em;display:flex;align-items:baseline;justify-content:center;white-space:nowrap}.iconbtn.aa small{font-size:11.5px}
+  h2.title{margin:6px 0 0;font-size:min(calc(28px*var(--fs)),8.4vw);letter-spacing:-.03em;line-height:1.12;white-space:nowrap}
+  @media (max-width:380px){h2.title{font-size:calc(25px*var(--fs))}}
+  .iconbtn{width:44px;height:44px;flex:none;border-radius:15px;background:var(--glass);border:1.5px solid rgba(11,107,255,.28);display:grid;place-items:center;box-shadow:var(--soft);font-weight:800}
+  .iconbtn.info{font-family:Georgia,serif;font-style:italic;font-size:21px;color:var(--blue)}
+  .iconbtn.aa{font-size:17px;letter-spacing:-.02em;display:flex;align-items:center;justify-content:center;white-space:nowrap;line-height:1;padding-bottom:2px}.iconbtn.aa small{font-size:11.5px}
   .demo-tag{display:inline-flex;align-items:center;gap:6px;margin-top:9px;padding:5px 10px;border-radius:999px;background:rgba(217,119,6,.14);color:var(--gold);font-size:calc(11.5px*var(--fs));font-weight:800}
   .search{display:flex;align-items:center;gap:10px;background:var(--glass);border:1px solid var(--line);border-radius:17px;padding:0 14px;min-height:50px;box-shadow:var(--soft);margin:16px 0}
   .search input{flex:1;border:0;background:none;outline:none;font-size:calc(15px*var(--fs));min-height:48px;color:var(--ink)}
@@ -86,7 +97,7 @@
   .avatar{width:58px;height:58px;border-radius:20px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px;letter-spacing:.02em;box-shadow:var(--soft)}
   .person .grow{flex:1;min-width:0}
   .person b{display:block;font-size:calc(17px*var(--fs));letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .person small{display:block;color:var(--muted);font-size:calc(13px*var(--fs));margin-top:3px}
+  .person small{display:block;color:var(--muted);font-size:calc(13px*var(--fs));margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .dots{display:flex;gap:5px;margin-top:9px}.dots i{width:9px;height:9px;border-radius:3px}
   .chev{color:var(--muted)}
   .add-dashed{width:100%;min-height:58px;border:1.6px dashed rgba(11,107,255,.45);color:var(--blue);border-radius:22px;font-weight:750;display:flex;align-items:center;justify-content:center;gap:9px;background:rgba(11,107,255,.06);font-size:calc(15px*var(--fs))}
@@ -193,6 +204,45 @@
   .steps{margin:0;padding-left:21px;line-height:1.75;font-size:calc(14.5px*var(--fs))}
   .toast{position:absolute;left:50%;bottom:104px;transform:translate(-50%,16px);z-index:90;background:#101828;color:#fff;padding:12px 18px;border-radius:999px;font-size:14px;font-weight:700;box-shadow:0 16px 36px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:all .3s;max-width:88%;text-align:center}
   .toast.on{opacity:1;transform:translate(-50%,0)}
+  /* v1.2: colored frames, selection, info, share */
+  .person-card{display:flex;align-items:stretch;gap:8px;margin-bottom:11px}
+  .person-card .person{margin-bottom:0;flex:1;min-width:0;border:1.5px solid rgba(11,107,255,.30)}
+  .person-del{width:48px;flex:none;border-radius:24px;background:var(--card);border:1.5px solid rgba(229,72,77,.45);color:var(--red);display:grid;place-items:center;box-shadow:var(--soft)}
+  .fields{border-width:1.5px}
+  .field{display:flex;align-items:center;gap:4px;padding:6px 10px 6px 12px;min-height:64px}
+  .field-main{flex:1;min-width:0;text-align:left;display:flex;align-items:center;gap:12px;padding:8px 4px;min-height:52px;border-radius:14px}
+  .field-main:active{background:var(--card2)}
+  .check{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:13px}
+  .check .box{width:26px;height:26px;border-radius:8px;border:2px solid var(--muted);display:grid;place-items:center;color:#fff;transition:background .15s,border-color .15s}
+  .check[aria-checked="true"] .box{border-color:transparent}
+  .check .box svg{opacity:0}.check[aria-checked="true"] .box svg{opacity:1}
+  .field.selected{background:rgba(11,107,255,.07)}
+  .select-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 12px;color:var(--muted);font-size:calc(13px*var(--fs))}
+  .select-tools button{color:var(--blue);font-weight:750;min-height:40px;padding:6px 8px;white-space:nowrap;flex:none}
+  .selbar{display:none;align-items:center;gap:8px;padding:10px 12px;background:var(--glass);border-top:1.5px solid rgba(11,107,255,.35);backdrop-filter:blur(20px)}
+  .selbar.on{display:grid;grid-template-columns:1fr 1fr;align-items:center}
+  .selbar b{grid-column:1;grid-row:1}
+  .selbar .clear{grid-column:2;grid-row:1;justify-self:end}
+  .selbar .btn{grid-row:2}
+  .selbar b{font-size:14px;white-space:nowrap;margin-right:2px}
+  .selbar .btn{min-height:44px;padding:9px 8px;border-radius:13px;font-size:13.5px;flex:1;white-space:nowrap}
+  .selbar .clear{flex:none;color:var(--muted);font-weight:750;padding:8px 6px;min-height:44px}
+  .rows{border-width:1.5px}
+  .rows.accent{border-color:var(--accent);box-shadow:0 6px 20px rgba(20,45,95,.08)}
+  .seg{border:1.5px solid rgba(11,107,255,.45)}
+  .font-preview{margin-top:14px;border:1.5px solid rgba(11,107,255,.50);background:var(--card2);border-radius:20px;padding:15px 16px}
+  .font-preview .fp-label{font-size:calc(10.5px*var(--fs));font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+  .font-preview .fp-value{font-size:calc(18px*var(--fs));font-weight:700;margin:3px 0 7px;font-variant-numeric:tabular-nums}
+  .font-preview .fp-text{font-size:calc(15px*var(--fs));line-height:1.5;color:var(--muted)}
+  .info-list{display:grid;gap:10px}
+  .info-item{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--accent);background:var(--card2);border-radius:19px;padding:13px 14px}
+  .info-item b{display:block;font-size:calc(15px*var(--fs));margin-bottom:2px}
+  .info-item span{color:var(--muted);font-size:calc(13.5px*var(--fs));line-height:1.5}
+  .info-item .aic{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;color:#fff;flex:none}
+  .share-text{white-space:pre-wrap;word-break:break-word;background:var(--card2);border:1.5px solid rgba(11,107,255,.40);border-radius:18px;padding:13px 15px;font-size:calc(14.5px*var(--fs));line-height:1.6;margin-bottom:12px;max-height:150px;overflow-y:auto}
+  .danger-outline{width:100%;min-height:54px;border:1.5px solid rgba(229,72,77,.55);color:var(--red);border-radius:18px;font-weight:780;display:flex;align-items:center;justify-content:center;gap:9px;background:rgba(229,72,77,.06);margin-top:14px}
+  .lock .demo-tag{font-size:10.5px;padding:4px 9px;opacity:.85;margin-top:12px}
+  .autofill{font-size:12.5px;min-height:40px;opacity:.9}
   @media (max-width:920px){
     .stage{display:block;padding:0}
     .side{display:none}
@@ -203,15 +253,6 @@
   }
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <meta name="theme-color" content="#2563eb">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Έγγραφα">
 </head>
 <body>
 <div class="stage">
@@ -224,20 +265,7 @@
       <div><span class="ic" style="background:linear-gradient(140deg,#7c3aed,#b04dff)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M9 10h.01M15 10h.01M9.5 15c.7.8 1.6 1.2 2.5 1.2s1.8-.4 2.5-1.2"/></svg></span><div><b>PIN + Face ID</b><span>Ξεκλείδωμα με 6ψήφιο PIN ή βιομετρικά, απόκρυψη ευαίσθητων πεδίων.</span></div></div>
       <div><span class="ic" style="background:linear-gradient(140deg,#d97706,#f59e0b)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9.5 12l2 2 3.5-4"/></svg></span><div><b>Κρυπτογραφημένο backup</b><span>Αρχείο backup + recovery code φυλαγμένο χωριστά, για απώλεια κινητού.</span></div></div>
     </div>
-    <div class="gh">
-      <h2>Πάμε GitHub Pages 🚀</h2>
-      <p>Όλο το prototype είναι <b>ένα αρχείο</b>. Στο κινητό ανοίγει σαν εφαρμογή· στον υπολογιστή το βλέπεις εδώ, σε πλαίσιο κινητού. Demo PIN: <span class="pinchip">246810</span></p>
-      <ol>
-        <li>Πάτα «Λήψη index.html».</li>
-        <li>Ανέβασέ το σε ένα GitHub repo.</li>
-        <li>Settings → Pages → Deploy from branch.</li>
-        <li>Άνοιξε το link από το κινητό και «Προσθήκη στην αρχική οθόνη».</li>
-      </ol>
-      <div class="row">
-        <button class="btn btn-white" data-action="export"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>Λήψη index.html</button>
-        <button class="btn" style="background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3)" data-action="face-unlock">Δοκίμασε Face ID</button>
-      </div>
-    </div>
+    <p class="lead" style="font-size:14px">Demo PIN: <b>246810</b> · μόνο ψεύτικα δεδομένα. Πάτα το <b>i</b> μέσα στην εφαρμογή για να δεις τι κάνει.</p>
   </aside>
 
   <main class="phone-wrap">
@@ -248,12 +276,13 @@
           <section class="view" id="view-home" aria-label="Αρχική"></section>
           <section class="view" id="view-person" aria-label="Καρτέλα προσώπου" hidden></section>
         </div>
+        <div class="selbar" id="selbar" aria-live="polite"></div>
         <nav class="bottomnav" aria-label="Κύρια πλοήγηση">
           <button class="navbtn on" data-action="nav-home"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5L12 3l8.5 7.5V20a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-6v6H5A1.5 1.5 0 0 1 3.5 20z"/></svg>Αρχική</button>
           <button class="navbtn" data-action="nav-search"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>Αναζήτηση</button>
           <button class="navbtn plus" data-action="add-person" aria-label="Νέα καρτέλα"><span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>Νέα</button>
           <button class="navbtn" data-action="backup"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M12 8v6m0 0l-2.4-2.4M12 14l2.4-2.4"/></svg>Backup</button>
-          <button class="navbtn" data-action="settings"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>Ρυθμίσεις</button>
+          <button class="navbtn" data-action="settings"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Ρυθμίσεις</button>
         </nav>
 
         <div class="lock" id="lock" role="dialog" aria-label="Οθόνη κλειδώματος">
@@ -277,8 +306,6 @@
 
 <script>
 "use strict";
-var INITIAL_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
-
 /* ---------------- icons ---------------- */
 function svg(paths,size){return '<svg width="'+(size||20)+'" height="'+(size||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths+'</svg>';}
 var I = {
@@ -289,7 +316,16 @@ var I = {
   chev:   svg('<path d="M9 5l7 7-7 7"/>',20),
   back:   svg('<path d="M15 5l-7 7 7 7"/>',20),
   search: svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/>',20),
-  gear:   svg('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>',21),
+  gear:   svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',21),
+  info:   svg('<circle cx="12" cy="12" r="9.2"/><path d="M12 11v5.2M12 7.6h.01"/>',21),
+  mail:   svg('<rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="M4 7.5l8 6 8-6"/>',20),
+  phone:  svg('<path d="M5 4h4l1.7 4.5-2.3 1.7a13 13 0 0 0 5.4 5.4l1.7-2.3L20 15v4a2 2 0 0 1-2.2 2A17.5 17.5 0 0 1 3 6.2 2 2 0 0 1 5 4z"/>',20),
+  chat:   svg('<path d="M12 3.5c5 0 9 3.4 9 7.7s-4 7.7-9 7.7c-.9 0-1.8-.1-2.6-.3L4 20.5l1-3.4C3.7 15.7 3 13.6 3 11.2 3 6.9 7 3.5 12 3.5z"/><path d="M8 12.8l2.4-2.6 1.9 1.9 3-3.2"/>',20),
+  bluetooth: svg('<path d="M7 8l10 8-5 4.5v-17L17 8 7 16"/>',20),
+  folder: svg('<path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h5l2 2.5h8A1.5 1.5 0 0 1 21 10v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z"/>',20),
+  upload: svg('<path d="M12 15V4m0 0L8.2 7.8M12 4l3.8 3.8"/><path d="M4 20h16"/>',20),
+  check:  svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>',16),
+  doc:    svg('<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',20),
   plus:   svg('<path d="M12 5v14M5 12h14"/>',19),
   eye:    svg('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',19),
   eyeOff: svg('<path d="M4 4l16 16M9.9 6.2A9.4 9.4 0 0 1 12 6c6 0 9.5 6 9.5 6a17.6 17.6 0 0 1-3.2 3.7M6 8.2A16.8 16.8 0 0 0 2.5 12S6 18 12 18c1.2 0 2.3-.2 3.3-.6"/>',19),
@@ -319,9 +355,9 @@ var seq = 100;
 function f(label,value,sensitive){return {id:++seq,label:label,value:value,sensitive:!!sensitive};}
 var state = {
   pin:"246810", locked:true, entered:"", personId:null, filter:"all", query:"",
-  revealed:{}, settings:{biometrics:true, hideSensitive:true, clipboardClear:true, font:1},
+  revealed:{}, selected:{}, settings:{biometrics:true, hideSensitive:true, clipboardClear:true, font:1},
   people:[
-    {id:1,name:"Νίκος Δείγμα",relation:"Εγώ · Κύρια καρτέλα",grad:"linear-gradient(140deg,#0b6bff,#00c2ff)",fields:{
+    {id:1,name:"Νίκος Δείγμα",relation:"Εγώ",grad:"linear-gradient(140deg,#0b6bff,#00c2ff)",fields:{
       personal:[f("Ονοματεπώνυμο","Νίκος Δείγμα"),f("ΑΦΜ","123456789",1),f("ΑΔΤ","ΑΒ 123456",1),f("Ημερομηνία γέννησης","01/01/1990",1),f("Διεύθυνση","Οδός Παραδείγματος 1, Αθήνα")],
       health:[f("ΑΜΚΑ","01019012345",1),f("ΑΜΑ","1234567",1),f("Ασφάλιση","Demo Ασφαλιστική"),f("Ομάδα αίματος","0+")],
       bank:[f("IBAN","GR00 0000 0000 0000 0000 0000 000",1),f("Κάρτα","4242 4242 4242 4242",1),f("Τράπεζα","Demo Bank")],
@@ -364,13 +400,16 @@ function renderHome(){
   });
   var cards=list.map(function(p){
     var dots=CATS.filter(function(c){return p.fields[c.id].length;}).map(function(c){return '<i style="background:'+c.color+'" title="'+c.name+'"></i>';}).join("");
-    return '<button class="person" data-action="open-person" data-id="'+p.id+'"><span class="avatar" style="background:'+p.grad+'">'+esc(initials(p.name))+'</span>'+
-      '<span class="grow"><b>'+esc(p.name)+'</b><small>'+esc(p.relation)+' · '+fieldCount(p)+' πεδία</small><span class="dots">'+dots+'</span></span><span class="chev">'+I.chev+'</span></button>';
+    return '<div class="person-card"><button class="person" data-action="open-person" data-id="'+p.id+'"><span class="avatar" style="background:'+p.grad+'">'+esc(initials(p.name))+'</span>'+
+      '<span class="grow"><b>'+esc(p.name)+'</b><small>'+esc(p.relation)+' · '+fieldCount(p)+' πεδία</small><span class="dots">'+dots+'</span></span><span class="chev">'+I.chev+'</span></button>'+
+      '<button class="person-del" data-action="delete-person" data-id="'+p.id+'" aria-label="Διαγραφή καρτέλας '+esc(p.name)+'">'+I.trash+'</button></div>';
   }).join("");
   document.getElementById("view-home").innerHTML =
-    '<div class="topbar"><div class="grow"><div class="eyebrow">Τοπικό vault</div><h2 class="title">Προσωπικά Έγγραφα</h2><span class="demo-tag">● DEMO · μόνο ψεύτικα δεδομένα</span></div>'+
+    '<div class="header"><div class="header-top"><span class="eyebrow">Τοπικό vault</span><span class="header-actions">'+
+    '<button class="iconbtn info" data-action="info" aria-label="Τι κάνει η εφαρμογή">i</button>'+
     '<button class="iconbtn aa" data-action="settings-font" aria-label="Μέγεθος γραμμάτων">Α<small>α</small></button>'+
-    '<button class="iconbtn" data-action="settings" aria-label="Ρυθμίσεις">'+I.gear+'</button></div>'+
+    '<button class="iconbtn" data-action="settings" aria-label="Ρυθμίσεις">'+I.gear+'</button></span></div>'+
+    '<h2 class="title">Προσωπικά Έγγραφα</h2><span class="demo-tag">● DEMO · μόνο ψεύτικα δεδομένα</span></div>'+
     '<div class="search">'+I.search+'<input id="searchInput" type="text" placeholder="Αναζήτηση προσώπου ή πεδίου…" value="'+esc(state.query)+'" aria-label="Αναζήτηση"></div>'+
     '<div class="vault"><span style="position:relative;z-index:1">'+I.shield+'</span><h3>Μόνο σε αυτό το κινητό</h3><p>Χωρίς λογαριασμό και χωρίς sync. Για απώλεια συσκευής: κρυπτογραφημένο backup + recovery code χωριστά.</p>'+
     '<button class="btn btn-white" data-action="backup">Κρυπτογραφημένο backup</button></div>'+
@@ -392,23 +431,30 @@ function renderPerson(){
   var sections=CATS.filter(function(c){return state.filter==="all"||state.filter===c.id;}).map(function(c){
     var items=p.fields[c.id];
     var rows=items.length?items.map(function(x){
-      var shown=isShown(x);
-      return '<button class="field" data-action="field" data-cat="'+c.id+'" data-id="'+x.id+'"><span class="grow"><label>'+esc(x.label)+'</label>'+
+      var shown=isShown(x),sel=!!state.selected[x.id];
+      return '<div class="field'+(sel?' selected':'')+'">'+
+        '<button class="check" role="checkbox" aria-checked="'+sel+'" data-action="toggle-select" data-cat="'+c.id+'" data-id="'+x.id+'" aria-label="Επιλογή πεδίου '+esc(x.label)+'"><span class="box" style="'+(sel?'background:'+c.color:'')+'">'+I.check+'</span></button>'+
+        '<button class="field-main" data-action="field" data-cat="'+c.id+'" data-id="'+x.id+'"><span class="grow"><label>'+esc(x.label)+'</label>'+
         '<span class="val'+(shown?'':' masked')+'">'+esc(shown?x.value:masked(x.value))+'</span></span>'+
-        '<span class="ficon">'+(x.sensitive?(shown?I.eyeOff:I.lock):I.chev)+'</span></button>';
+        '<span class="ficon">'+(x.sensitive?(shown?I.eyeOff:I.lock):I.chev)+'</span></button></div>';
     }).join(""):'<div class="cat-empty">Κανένα πεδίο ακόμα σε αυτή την κατηγορία.</div>';
     return '<div class="cat" id="cat-'+c.id+'"><div class="cat-head"><span class="cdot" style="background:'+c.grad+'">'+c.icon+'</span><h4>'+c.name+'</h4><span>'+items.length+' πεδία</span>'+
-      '<button class="cat-add" data-action="add-field" data-cat="'+c.id+'" aria-label="Προσθήκη πεδίου σε '+c.name+'">'+I.plus+'</button></div>'+
-      '<div class="fields">'+rows+'</div></div>';
+      '<button class="cat-add" data-action="add-field" data-cat="'+c.id+'" aria-label="Προσθήκη πεδίου σε '+c.name+'" style="border:1.5px solid '+c.color+'88;color:'+c.color+'">'+I.plus+'</button></div>'+
+      '<div class="fields" style="border-color:'+c.color+'77">'+rows+'</div></div>';
   }).join("");
   document.getElementById("view-person").innerHTML =
-    '<div class="topbar"><button class="back" data-action="nav-home">'+I.back+' Καρτέλες</button><div class="grow"></div>'+
+    '<div class="topbar"><button class="back" data-action="nav-home">'+I.back+' Καρτέλες</button><div class="grow"></div><span class="header-actions">'+
+    '<button class="iconbtn info" data-action="info" aria-label="Τι κάνει η εφαρμογή">i</button>'+
     '<button class="iconbtn aa" data-action="settings-font" aria-label="Μέγεθος γραμμάτων">Α<small>α</small></button>'+
-    '<button class="iconbtn" data-action="settings" aria-label="Ρυθμίσεις">'+I.gear+'</button></div>'+
+    '<button class="iconbtn" data-action="settings" aria-label="Ρυθμίσεις">'+I.gear+'</button></span></div>'+
     '<div class="hero" style="background:'+p.grad+'"><span class="avatar">'+esc(initials(p.name))+'</span><h3>'+esc(p.name)+'</h3><p>'+esc(p.relation)+' · '+fieldCount(p)+' πεδία · demo δεδομένα</p></div>'+
-    '<div class="chips">'+chips+'</div>'+sections+
+    '<div class="chips">'+chips+'</div>'+
+    '<div class="select-tools"><span>Τίκαρε πεδία για αντιγραφή / αποστολή μαζί.</span><button data-action="select-all">Επιλογή όλων</button></div>'+
+    sections+
     '<button class="add-dashed" data-action="add-field" data-cat="personal">'+I.plus+' Προσθήκη πεδίου</button>'+
-    '<p class="note" style="text-align:center">Πάτα ένα πεδίο για εμφάνιση, αντιγραφή, αποστολή, επεξεργασία ή διαγραφή.</p>';
+    '<p class="note" style="text-align:center">Πάτα ένα πεδίο για εμφάνιση, αντιγραφή, αποστολή, επεξεργασία ή διαγραφή.</p>'+
+    '<button class="danger-outline" data-action="delete-person" data-id="'+p.id+'">'+I.trash+' Διαγραφή ολόκληρης καρτέλας</button>';
+  renderSelbar();
 }
 function showView(name){
   document.getElementById("view-home").hidden=name!=="home";
@@ -416,6 +462,121 @@ function showView(name){
   document.getElementById("scroll").scrollTop=0;
   var nav=document.querySelectorAll(".navbtn");
   nav[0].classList.toggle("on",name==="home");
+}
+
+/* ---------------- selection / share / info ---------------- */
+function selectedFields(){
+  var p=person(state.personId);if(!p)return [];
+  var out=[];CATS.forEach(function(c){p.fields[c.id].forEach(function(x){if(state.selected[x.id])out.push({cat:c,field:x});});});return out;
+}
+function fieldsToText(list){return list.map(function(it){return it.field.label+": "+it.field.value;}).join("\n");}
+function renderSelbar(){
+  var bar=document.getElementById("selbar");if(!bar)return;
+  var n=selectedFields().length;
+  var inPerson=!document.getElementById("view-person").hidden;
+  bar.className="selbar"+(n&&inPerson?" on":"");
+  bar.innerHTML=n?'<b>'+n+' επιλεγμένα</b><button class="btn btn-ghost" data-action="copy-selected">'+I.copy+' Αντιγραφή</button>'+
+    '<button class="btn btn-blue" data-action="share-selected">'+I.share+' Αποστολή</button>'+
+    '<button class="clear" data-action="clear-selection">Καθαρισμός</button>':"";
+}
+var pendingConfirm=null;
+function guardSensitive(list,next){
+  var hidden=list.filter(function(it){return it.field.sensitive&&!isShown(it.field);});
+  if(!hidden.length){next();return;}
+  pendingConfirm=next;
+  openSheet(sheetHead("Ευαίσθητα πεδία","Στην επιλογή υπάρχουν "+hidden.length+" κρυμμένα ευαίσθητα πεδία ("+hidden.map(function(it){return esc(it.field.label);}).join(", ")+"). Στην πραγματική εφαρμογή εδώ θα ζητηθεί Face ID / PIN πριν την αντιγραφή ή αποστολή.")+
+    '<button class="btn btn-blue" style="width:100%" data-action="confirm-sensitive">'+I.face+' Επιβεβαίωση με Face ID (demo)</button>'+
+    '<button class="btn btn-ghost" style="width:100%;margin-top:10px" data-action="close-sheet">Ακύρωση</button>');
+}
+var sharePayload={title:"",text:""};
+function openShareSheet(title,text){
+  sharePayload={title:title,text:text};
+  var su=encodeURIComponent(title),bo=encodeURIComponent(text);
+  function row(action,icon,grad,name,sub){return '<button class="act" data-action="'+action+'"><span class="aic" style="background:'+grad+';color:#fff">'+icon+'</span><span>'+name+'<small>'+sub+'</small></span></button>';}
+  openSheet(sheetHead("Αποστολή","Διάλεξε πού θα σταλούν τα στοιχεία. Οι διαθέσιμες εφαρμογές εξαρτώνται από το κινητό σου.")+
+    '<div class="share-text">'+esc(text)+'</div>'+
+    row("share-native",I.share,"linear-gradient(140deg,#0b6bff,#00a3ff)","Κοινή χρήση κινητού","Viber, Messenger, Bluetooth, Files κ.ά. — ό,τι έχει η συσκευή")+
+    '<a class="act" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="https://mail.google.com/mail/?view=cm&fs=1&su='+su+'&body='+bo+'"><span class="aic" style="background:linear-gradient(140deg,#e5484d,#f59e0b);color:#fff">'+I.mail+'</span><span>Gmail<small>Ανοίγει σύνθεση email στο Gmail</small></span></a>'+
+    '<a class="act" style="text-decoration:none;color:inherit" href="mailto:?subject='+su+'&body='+bo+'"><span class="aic" style="background:linear-gradient(140deg,#344054,#101828);color:#fff">'+I.mail+'</span><span>Email<small>Με την προεπιλεγμένη εφαρμογή email</small></span></a>'+
+    row("share-viber",I.phone,"linear-gradient(140deg,#7c3aed,#b04dff)","Viber","Ανοίγει το Viber αν είναι εγκατεστημένο, αλλιώς κοινή χρήση")+
+    row("share-messenger",I.chat,"linear-gradient(140deg,#0b6bff,#7c3aed)","Messenger","Μέσω μενού κοινής χρήσης του κινητού")+
+    row("share-file",I.folder,"linear-gradient(140deg,#12a150,#34d399)","Files / Bluetooth","Κατεβάζει αρχείο .txt για αποθήκευση ή αποστολή με Bluetooth")+
+    row("share-json-file",I.doc,"linear-gradient(140deg,#d97706,#f5a623)","Αρχείο JSON","Κατεβάζει τα επιλεγμένα πεδία ως .json")+
+    row("share-copy",I.copy,"linear-gradient(140deg,#667085,#344054)","Αντιγραφή κειμένου","Για επικόλληση οπουδήποτε"));
+}
+function openInfo(){
+  function item(icon,grad,accent,title,text){return '<div class="info-item" style="--accent:'+accent+'"><span class="aic" style="background:'+grad+'">'+icon+'</span><span><b>'+title+'</b><span>'+text+'</span></span></div>';}
+  openSheet(sheetHead("Τι κάνει η εφαρμογή","Προσωπικά Έγγραφα — όλα τα απαραίτητα στοιχεία σε ένα μέρος, μόνο στο κύριο κινητό σου.")+
+  '<div class="info-list">'+
+  item(I.shield,"linear-gradient(140deg,#0b6bff,#00a3ff)","rgba(11,107,255,.55)","Τοπικό vault, χωρίς sync","Οι καρτέλες μένουν μόνο σε αυτό το κινητό. Χωρίς λογαριασμό και χωρίς καθαρά στοιχεία σε cloud.")+
+  item(I.face,"linear-gradient(140deg,#7c3aed,#b04dff)","rgba(124,58,237,.55)","PIN + βιομετρικά","Ξεκλείδωμα με 6ψήφιο PIN ή Face ID / δακτυλικό αποτύπωμα. Τα ευαίσθητα πεδία είναι κρυμμένα από προεπιλογή.")+
+  item(I.person,"linear-gradient(140deg,#0b6bff,#00c2ff)","rgba(11,107,255,.55)","Καρτέλα για κάθε πρόσωπο","Προσωπικά, Υγεία, Τράπεζα και Οχήματα με εικονίδια και χρώματα, συν δικά σου πεδία σε κάθε κατηγορία.")+
+  item(I.copy,"linear-gradient(140deg,#12a150,#34d399)","rgba(18,161,80,.55)","Αντιγραφή & αποστολή","Πάτα ένα πεδίο για αντιγραφή, αποστολή (Gmail, Email, Viber, Messenger, Bluetooth, Files), επεξεργασία ή διαγραφή. Τίκαρε πολλά πεδία για να τα στείλεις μαζί.")+
+  item(I.doc,"linear-gradient(140deg,#d97706,#f5a623)","rgba(217,119,6,.55)","Εισαγωγή / εξαγωγή JSON","Εξαγωγή όλων των στοιχείων σε αρχείο JSON και εισαγωγή από αρχείο, με επιβεβαίωση πριν αντικατασταθεί οτιδήποτε.")+
+  item(I.key,"linear-gradient(140deg,#e5484d,#ff7a59)","rgba(229,72,77,.55)","Κρυπτογραφημένο backup","Για απώλεια κινητού: κρυπτογραφημένο αρχείο backup + recovery code φυλαγμένο χωριστά.")+
+  '</div><p class="note"><b>Demo:</b> αυτή η έκδοση έχει μόνο ψεύτικα δεδομένα και δεν αποθηκεύει τίποτα. Μην βάλεις πραγματικά ΑΦΜ, ΑΔΤ, IBAN ή κάρτες μέχρι την τελική, κρυπτογραφημένη έκδοση.</p>');
+}
+function openDeletePerson(id){
+  var p=person(id);if(!p)return;
+  openSheet(sheetHead("Διαγραφή καρτέλας;","Η καρτέλα «"+esc(p.name)+"» με "+fieldCount(p)+" πεδία θα διαγραφεί οριστικά. Στο demo δεν υπάρχει αναίρεση.")+
+    '<button class="btn" style="width:100%;background:var(--red);color:#fff" data-action="confirm-delete-person" data-id="'+p.id+'">'+I.trash+' Ναι, διαγραφή καρτέλας</button>'+
+    '<button class="btn btn-ghost" style="width:100%;margin-top:10px" data-action="close-sheet">Ακύρωση</button>');
+}
+/* JSON import/export */
+function exportJSON(){
+  var data={app:"prosopika-eggrafa",version:1,demo:true,exportedAt:new Date().toISOString(),
+    people:state.people.map(function(p){var fields={};CATS.forEach(function(c){fields[c.id]=p.fields[c.id].map(function(x){return {label:x.label,value:x.value,sensitive:!!x.sensitive};});});
+      return {name:p.name,relation:p.relation,fields:fields};})};
+  download("prosopika-eggrafa.json",JSON.stringify(data,null,2),"application/json");
+  toast("Εξήχθη JSON ✓ — πρόσεχέ το, περιέχει όλα τα στοιχεία");
+}
+var pendingImport=null;
+function validateImport(data){
+  if(!data||!Array.isArray(data.people))return null;
+  var grads=["linear-gradient(140deg,#0b6bff,#00c2ff)","linear-gradient(140deg,#e5484d,#ff8a5c)","linear-gradient(140deg,#7c3aed,#c04dff)","linear-gradient(140deg,#12a150,#34d399)","linear-gradient(140deg,#d97706,#f5a623)"];
+  var out=[];
+  for(var i=0;i<data.people.length;i++){
+    var p=data.people[i];
+    if(!p||typeof p.name!=="string"||!p.name.trim()||!p.fields||typeof p.fields!=="object")return null;
+    var fields={};
+    for(var j=0;j<CATS.length;j++){
+      var arr=p.fields[CATS[j].id];fields[CATS[j].id]=[];
+      if(arr===undefined)continue;
+      if(!Array.isArray(arr))return null;
+      for(var k=0;k<arr.length;k++){
+        var x=arr[k];
+        if(!x||typeof x.label!=="string"||typeof x.value!=="string")return null;
+        fields[CATS[j].id].push(f(x.label.slice(0,80),x.value.slice(0,300),!!x.sensitive));
+      }
+    }
+    out.push({id:Date.now()+i,name:p.name.trim().slice(0,80),relation:(typeof p.relation==="string"&&p.relation.trim())?p.relation.trim().slice(0,60):"Άλλο",
+      grad:grads[out.length%grads.length],fields:fields});
+  }
+  return out.length?out:null;
+}
+function openImportConfirm(people){
+  pendingImport=people;
+  var total=people.reduce(function(n,p){return n+fieldCount(p);},0);
+  openSheet(sheetHead("Εισαγωγή από JSON","Βρέθηκαν "+people.length+" καρτέλες με "+total+" πεδία: "+people.map(function(p){return esc(p.name);}).join(", ")+".")+
+    '<button class="btn btn-blue" style="width:100%" data-action="import-merge">Προσθήκη στις υπάρχουσες</button>'+
+    '<button class="btn" style="width:100%;margin-top:10px;background:var(--red);color:#fff" data-action="import-replace">Αντικατάσταση όλων</button>'+
+    '<button class="btn btn-ghost" style="width:100%;margin-top:10px" data-action="close-sheet">Ακύρωση</button>'+
+    '<p class="note">Η αντικατάσταση σβήνει τις τωρινές καρτέλες. Στο demo όλα είναι ψεύτικα δεδομένα στη μνήμη της σελίδας.</p>');
+}
+function pickImportFile(){
+  var input=document.createElement("input");input.type="file";input.accept="application/json,.json";
+  input.addEventListener("change",function(){
+    var file=input.files&&input.files[0];if(!file)return;
+    var reader=new FileReader();
+    reader.onload=function(){
+      try{var people=validateImport(JSON.parse(String(reader.result)));
+        if(!people){toast("Το αρχείο δεν είναι έγκυρο JSON της εφαρμογής.");return;}
+        openImportConfirm(people);
+      }catch(e){toast("Δεν διαβάστηκε το αρχείο — έλεγξε ότι είναι JSON.");}
+    };
+    reader.readAsText(file);
+  });
+  input.click();
 }
 
 /* ---------------- field actions ---------------- */
@@ -427,7 +588,7 @@ function openFieldSheet(){
     '<div class="preview"><label>'+esc(x.label)+(x.sensitive?" · ευαίσθητο":"")+'</label><b>'+esc(shown?x.value:masked(x.value))+'</b></div>'+
     (x.sensitive?'<button class="act" data-action="toggle-reveal"><span class="aic">'+(shown?I.eyeOff:I.eye)+'</span><span>'+(shown?"Απόκρυψη":"Εμφάνιση")+'<small>'+(shown?"Κρύψε ξανά την τιμή":"Με Face ID / PIN στην πραγματική εφαρμογή")+'</small></span></button>':"")+
     '<button class="act" data-action="copy-field"><span class="aic">'+I.copy+'</span><span>Αντιγραφή<small>'+(state.settings.clipboardClear?"Το clipboard καθαρίζεται μετά από 30 δευτερόλεπτα":"Αντιγραφή στο clipboard")+'</small></span></button>'+
-    '<button class="act" data-action="share-field"><span class="aic">'+I.share+'</span><span>Αποστολή<small>Email, Viber, Messenger κ.ά. από το μενού του κινητού</small></span></button>'+
+    '<button class="act" data-action="share-field"><span class="aic">'+I.share+'</span><span>Αποστολή<small>Gmail, Email, Viber, Messenger, Bluetooth, Files</small></span></button>'+
     '<button class="act" data-action="edit-field"><span class="aic">'+I.edit+'</span><span>Επεξεργασία</span></button>'+
     '<button class="act danger" data-action="delete-field"><span class="aic">'+I.trash+'</span><span>Διαγραφή</span></button>');
 }
@@ -450,7 +611,7 @@ function openAddPerson(){
     var grads=["linear-gradient(140deg,#0b6bff,#00c2ff)","linear-gradient(140deg,#12a150,#34d399)","linear-gradient(140deg,#d97706,#f5a623)","linear-gradient(140deg,#7c3aed,#c04dff)"];
     var p={id:Date.now(),name:name,relation:document.getElementById("pRel").value,grad:grads[state.people.length%grads.length],
       fields:{personal:[f("Ονοματεπώνυμο",name)],health:[],bank:[],vehicles:[]}};
-    state.people.push(p);closeSheet();state.personId=p.id;state.filter="all";renderHome();renderPerson();showView("person");toast("Η καρτέλα δημιουργήθηκε ✓");});
+    state.people.push(p);closeSheet();state.personId=p.id;state.filter="all";state.selected={};renderHome();showView("person");renderPerson();toast("Η καρτέλα δημιουργήθηκε ✓");});
 }
 function openFieldForm(editing){
   var x=editing?findField():null;
@@ -484,28 +645,32 @@ function switchRow(icon,grad,title,sub,key){
 function openSettings(focusFont){
   var pct=Math.round(state.settings.font*100);
   openSheet(sheetHead("Ρυθμίσεις","Θέμα αυτόματο από το κινητό · δεδομένα μόνο τοπικά")+
-  '<div class="group" id="fontGroup">Μέγεθος γραμμάτων · Αα</div>'+
+  '<div class="group" id="fontGroup">Μέγεθος γραμμάτων</div>'+
   '<div class="seg" role="group" aria-label="Μέγεθος γραμμάτων">'+
-    '<button data-action="font" data-v="0.92" class="'+(state.settings.font<0.97?"on":"")+'">Αα μικρό</button>'+
-    '<button data-action="font" data-v="1" class="'+(state.settings.font>=0.97&&state.settings.font<1.07?"on":"")+'">Αα κανονικό</button>'+
-    '<button data-action="font" data-v="1.14" class="'+(state.settings.font>=1.07?"on":"")+'">Αα μεγάλο</button></div>'+
+    '<button data-action="font" data-v="0.92" class="'+(state.settings.font<0.97?"on":"")+'">Αα Μικρά</button>'+
+    '<button data-action="font" data-v="1" class="'+(state.settings.font>=0.97&&state.settings.font<1.07?"on":"")+'">Αα Κανονικά</button>'+
+    '<button data-action="font" data-v="1.14" class="'+(state.settings.font>=1.07?"on":"")+'">Αα Μεγάλα</button></div>'+
   '<div class="aa-row"><span class="s">Αα</span><input type="range" id="fontRange" min="88" max="122" step="2" value="'+pct+'" aria-label="Μέγεθος χαρακτήρων"><span class="l">Αα</span></div>'+
-  '<p class="note" style="margin-top:2px">Τρέχον μέγεθος: <b id="fontPct">'+pct+'%</b> · το Αα ζει εδώ και στο μικρό κουμπί πάνω, όχι στην κύρια οθόνη.</p>'+
-  '<div class="group">Εμφάνιση</div><div class="rows"><div class="rowitem"><span class="aic" style="background:linear-gradient(140deg,#344054,#101828)">'+I.moon+'</span><span class="grow">Χρωματικό θέμα<small>Αυτόματο — ακολουθεί το φωτεινό/σκοτεινό του κινητού</small></span><b style="color:var(--blue)">Αυτόματο</b></div></div>'+
-  '<div class="group">Ασφάλεια</div><div class="rows">'+
+  '<div class="font-preview"><span class="fp-label">ΑΦΜ · προεπισκόπηση</span><div class="fp-value">123456789</div>'+
+  '<div class="fp-text">Έτσι θα φαίνονται τα πεδία στις καρτέλες σου. Τρέχον μέγεθος: <b id="fontPct">'+pct+'%</b></div></div>'+
+  '<div class="group">Εμφάνιση</div><div class="rows accent" style="--accent:rgba(52,64,84,.55)"><div class="rowitem"><span class="aic" style="background:linear-gradient(140deg,#344054,#101828)">'+I.moon+'</span><span class="grow">Χρωματικό θέμα<small>Αυτόματο — ακολουθεί το φωτεινό/σκοτεινό του κινητού</small></span><b style="color:var(--blue)">Αυτόματο</b></div></div>'+
+  '<div class="group">Ασφάλεια</div><div class="rows accent" style="--accent:rgba(124,58,237,.60)">'+
     switchRow(I.face,"linear-gradient(140deg,#7c3aed,#b04dff)","Face ID / βιομετρικά","Ξεκλείδωμα και εμφάνιση ευαίσθητων πεδίων","biometrics")+
     switchRow(I.eyeOff,"linear-gradient(140deg,#0b6bff,#00a3ff)","Απόκρυψη ευαίσθητων","ΑΦΜ, ΑΜΚΑ, IBAN κ.ά. κρυμμένα από προεπιλογή","hideSensitive")+
     switchRow(I.clip,"linear-gradient(140deg,#12a150,#34d399)","Καθαρισμός clipboard","Διαγραφή αντιγραμμένου μετά από 30 δευτερόλεπτα","clipboardClear")+
   '</div>'+
-  '<div class="group">Vault</div><div class="rows">'+
+  '<div class="group">Δεδομένα · JSON</div><div class="rows accent" style="--accent:rgba(217,119,6,.65)">'+
+    '<button class="rowitem" data-action="export-json"><span class="aic" style="background:linear-gradient(140deg,#d97706,#f5a623)">'+I.dl+'</span><span class="grow">Εξαγωγή σε JSON<small>Κατεβάζει όλες τις καρτέλες σε αρχείο — ευαίσθητο, φύλαξέ το καλά</small></span><span class="chev">'+I.chev+'</span></button>'+
+    '<button class="rowitem" data-action="import-json"><span class="aic" style="background:linear-gradient(140deg,#12a150,#34d399)">'+I.upload+'</span><span class="grow">Εισαγωγή από JSON<small>Διάλεξε αρχείο· θα σου ζητηθεί επιβεβαίωση πριν αλλάξει κάτι</small></span><span class="chev">'+I.chev+'</span></button>'+
+  '</div>'+
+  '<div class="group">Vault</div><div class="rows accent" style="--accent:rgba(11,107,255,.60)">'+
     '<button class="rowitem" data-action="change-pin"><span class="aic" style="background:linear-gradient(140deg,#d97706,#f5a623)">'+I.key+'</span><span class="grow">Αλλαγή PIN<small>6ψήφιο, με έλεγχο εύκολων συνδυασμών</small></span><span class="chev">'+I.chev+'</span></button>'+
     '<button class="rowitem" data-action="backup"><span class="aic" style="background:linear-gradient(140deg,#0a2a66,#0b6bff)">'+I.shield+'</span><span class="grow">Κρυπτογραφημένο backup<small>Αρχείο + recovery code φυλαγμένο χωριστά</small></span><span class="chev">'+I.chev+'</span></button>'+
-    '<button class="rowitem" data-action="export"><span class="aic" style="background:linear-gradient(140deg,#101828,#344054)">'+I.dl+'</span><span class="grow">Εξαγωγή για GitHub Pages<small>Κατεβάζει όλο το prototype ως ένα index.html</small></span><span class="chev">'+I.chev+'</span></button>'+
+    '<button class="rowitem" data-action="info"><span class="aic" style="background:linear-gradient(140deg,#0b6bff,#00a3ff)">'+I.info+'</span><span class="grow">Τι κάνει η εφαρμογή<small>Όλες οι λειτουργίες με απλά λόγια</small></span><span class="chev">'+I.chev+'</span></button>'+
   '</div>'+
   '<button class="btn btn-ghost" style="width:100%;margin-top:20px" data-action="lock-now">'+I.lock+' Κλείδωμα τώρα</button>'+
-  '<p class="note" style="text-align:center">Demo prototype · μόνο ψεύτικα δεδομένα · τίποτα δεν αποθηκεύεται ή αποστέλλεται.</p>');
+  '<p class="note" style="text-align:center">Demo · μόνο ψεύτικα δεδομένα · τίποτα δεν αποθηκεύεται ή αποστέλλεται.</p>');
   document.getElementById("fontRange").addEventListener("input",function(e){setFont(e.target.value/100,false);});
-  if(focusFont){var g=document.getElementById("fontGroup");if(g)g.scrollIntoView({block:"start"});}
 }
 function setFont(v,rerenderSheet){
   state.settings.font=v;
@@ -545,18 +710,9 @@ function openBackup(){
   '<button class="btn btn-blue" style="width:100%" data-action="download-backup">'+I.dl+' Δημιουργία demo backup</button>'+
   '<button class="btn btn-ghost" style="width:100%;margin-top:10px" data-action="restore-backup">Επαναφορά από backup</button>'+
   '<p class="note">Στο demo το αρχείο περιέχει μόνο ψεύτικα δεδομένα και σημειώνεται ως DEMO. Στην πραγματική εφαρμογή θα είναι κρυπτογραφημένο με AES-256-GCM και κλειδί από το recovery code.</p>'+
-  '<div class="group">GitHub Pages</div>'+
-  '<button class="act" data-action="github"><span class="aic">'+I.dl+'</span><span>Οδηγίες + εξαγωγή index.html<small>Ένα αρχείο, έτοιμο για ανέβασμα σε repo</small></span></button>');
-}
-function openGithub(){
-  openSheet(sheetHead("Πάμε GitHub Pages","Όλο το prototype είναι ένα αρχείο index.html — χωρίς build, χωρίς server.")+
-  '<ol class="steps"><li>Πάτα το κουμπί παρακάτω και κατέβασε το <b>index.html</b>.</li>'+
-  '<li>Φτιάξε ένα repo στο GitHub (π.χ. <b>prosopika-eggrafa</b>).</li>'+
-  '<li>Ανέβασε το index.html στη ρίζα του repo.</li>'+
-  '<li><b>Settings → Pages → Deploy from a branch</b> (main, / root).</li>'+
-  '<li>Άνοιξε το link από το κινητό και κάνε «Προσθήκη στην αρχική οθόνη».</li></ol>'+
-  '<button class="btn btn-blue" style="width:100%;margin-top:16px" data-action="export">'+I.dl+' Λήψη index.html</button>'+
-  '<p class="note">Προσοχή: αυτό είναι demo με ψεύτικα δεδομένα. Μην βάλεις πραγματικά στοιχεία σε δημόσιο GitHub Pages link.</p>');
+  '<div class="group">Δεδομένα · JSON</div>'+
+  '<button class="act" data-action="export-json"><span class="aic">'+I.dl+'</span><span>Εξαγωγή σε JSON<small>Όλες οι καρτέλες σε αρχείο — ευαίσθητο, στην τελική έκδοση μόνο κρυπτογραφημένα</small></span></button>'+
+  '<button class="act" data-action="import-json"><span class="aic">'+I.upload+'</span><span>Εισαγωγή από JSON<small>Με έλεγχο αρχείου και επιβεβαίωση</small></span></button>');
 }
 function download(name,content,type){
   var blob=new Blob([content],{type:type||"text/html;charset=utf-8"});
@@ -614,25 +770,52 @@ document.addEventListener("click",function(e){
   else if(a==="pin-del"){state.entered=state.entered.slice(0,-1);renderDots();}
   else if(a==="autofill"){state.entered="";renderDots();state.pin.split("").forEach(function(d,i){setTimeout(function(){pinPress(d);},i*110);});}
   else if(a==="face-unlock")faceUnlock();
-  else if(a==="nav-home"){closeSheet();renderHome();showView("home");}
-  else if(a==="nav-search"){closeSheet();renderHome();showView("home");setTimeout(function(){var s=document.getElementById("searchInput");if(s)s.focus();},60);}
-  else if(a==="open-person"){state.personId=+el.getAttribute("data-id");state.filter="all";renderPerson();showView("person");}
+  else if(a==="nav-home"){closeSheet();state.selected={};renderHome();showView("home");renderSelbar();}
+  else if(a==="nav-search"){closeSheet();state.selected={};renderHome();showView("home");renderSelbar();setTimeout(function(){var s=document.getElementById("searchInput");if(s)s.focus();},60);}
+  else if(a==="open-person"){state.personId=+el.getAttribute("data-id");state.filter="all";state.selected={};showView("person");renderPerson();}
   else if(a==="chip"){state.filter=el.getAttribute("data-id");renderPerson();
     if(state.filter!=="all"){var t=document.getElementById("cat-"+state.filter);if(t)t.scrollIntoView({behavior:"smooth",block:"start"});}}
   else if(a==="field"){current={personId:state.personId,catId:el.getAttribute("data-cat"),fieldId:+el.getAttribute("data-id")};openFieldSheet();}
   else if(a==="toggle-reveal"){var x=findField();state.revealed[x.id]=!state.revealed[x.id];renderPerson();openFieldSheet();}
-  else if(a==="copy-field"){var xf=findField();copyText(xf.label+": "+xf.value,"Αντιγράφηκε: "+xf.label+" ✓");closeSheet();}
-  else if(a==="share-field"){var xs=findField();var text=xs.label+": "+xs.value;
-    if(navigator.share){navigator.share({title:xs.label,text:text}).catch(function(){});}
-    else{copyText(text,"Δεν υπάρχει μενού αποστολής εδώ — αντιγράφηκε για επικόλληση σε Email / Viber / Messenger ✓");}
-    closeSheet();}
+  else if(a==="copy-field"){var xf=findField();guardSensitive([{cat:cat(current.catId),field:xf}],function(){copyText(xf.label+": "+xf.value,"Αντιγράφηκε: "+xf.label+" ✓");closeSheet();});}
+  else if(a==="share-field"){var xs=findField();var cxs=cat(current.catId);
+    guardSensitive([{cat:cxs,field:xs}],function(){openShareSheet(person(current.personId).name+" · "+xs.label,xs.label+": "+xs.value);});}
+  else if(a==="info")openInfo();
+  else if(a==="toggle-select"){var fid=+el.getAttribute("data-id");if(state.selected[fid])delete state.selected[fid];else state.selected[fid]=true;renderPerson();}
+  else if(a==="select-all"){var pp=person(state.personId);CATS.forEach(function(c){if(state.filter==="all"||state.filter===c.id)pp.fields[c.id].forEach(function(x){state.selected[x.id]=true;});});renderPerson();}
+  else if(a==="clear-selection"){state.selected={};renderPerson();}
+  else if(a==="copy-selected"){var list=selectedFields();guardSensitive(list,function(){copyText(fieldsToText(list),"Αντιγράφηκαν "+list.length+" πεδία ✓");});}
+  else if(a==="share-selected"){var list2=selectedFields();var pp2=person(state.personId);
+    guardSensitive(list2,function(){openShareSheet("Στοιχεία · "+pp2.name,pp2.name+"\n"+fieldsToText(list2));});}
+  else if(a==="confirm-sensitive"){var cb=pendingConfirm;pendingConfirm=null;closeSheet();if(cb)cb();}
+  else if(a==="share-native"){if(navigator.share){navigator.share({title:sharePayload.title,text:sharePayload.text}).then(function(){closeSheet();}).catch(function(){});}
+    else copyText(sharePayload.text,"Δεν υπάρχει μενού κοινής χρήσης εδώ — αντιγράφηκε για επικόλληση ✓");}
+  else if(a==="share-viber"){var va=document.createElement("a");va.href="viber://forward?text="+encodeURIComponent(sharePayload.text);document.body.appendChild(va);va.click();va.remove();
+    setTimeout(function(){toast("Αν δεν άνοιξε το Viber, διάλεξε «Κοινή χρήση κινητού».");},600);}
+  else if(a==="share-messenger"){if(navigator.share){navigator.share({title:sharePayload.title,text:sharePayload.text}).catch(function(){});}
+    else copyText(sharePayload.text,"Αντιγράφηκε — επικόλλησέ το στο Messenger ✓");}
+  else if(a==="share-file"){download("stoicheia.txt",sharePayload.title+"\n\n"+sharePayload.text,"text/plain;charset=utf-8");
+    toast("Κατέβηκε stoicheia.txt — στείλ' το από Files ή Bluetooth ✓");}
+  else if(a==="share-json-file"){download("stoicheia.json",JSON.stringify({title:sharePayload.title,text:sharePayload.text},null,2),"application/json");
+    toast("Κατέβηκε stoicheia.json ✓");}
+  else if(a==="share-copy"){copyText(sharePayload.text,"Αντιγράφηκε ✓");closeSheet();}
+  else if(a==="delete-person")openDeletePerson(+el.getAttribute("data-id"));
+  else if(a==="confirm-delete-person"){var did=+el.getAttribute("data-id");
+    state.people=state.people.filter(function(y){return y.id!==did;});state.selected={};
+    closeSheet();renderHome();showView("home");renderSelbar();toast("Η καρτέλα διαγράφηκε.");}
+  else if(a==="export-json")exportJSON();
+  else if(a==="import-json")pickImportFile();
+  else if(a==="import-merge"){if(pendingImport){state.people=state.people.concat(pendingImport);pendingImport=null;}
+    closeSheet();renderHome();showView("home");toast("Η εισαγωγή ολοκληρώθηκε ✓");}
+  else if(a==="import-replace"){if(pendingImport){state.people=pendingImport;pendingImport=null;state.personId=null;state.selected={};}
+    closeSheet();renderHome();showView("home");renderSelbar();toast("Οι καρτέλες αντικαταστάθηκαν από το JSON ✓");}
   else if(a==="edit-field")openFieldForm(true);
   else if(a==="delete-field"){var xd=findField();
     openSheet(sheetHead("Διαγραφή πεδίου;","«"+esc(xd.label)+"» θα αφαιρεθεί από την καρτέλα. Στο demo δεν υπάρχει αναίρεση.")+
     '<button class="btn" style="width:100%;background:var(--red);color:#fff" data-action="confirm-delete">Ναι, διαγραφή</button>'+
     '<button class="btn btn-ghost" style="width:100%;margin-top:10px" data-action="close-sheet">Ακύρωση</button>');}
   else if(a==="confirm-delete"){var p=person(current.personId);p.fields[current.catId]=p.fields[current.catId].filter(function(y){return y.id!==current.fieldId;});
-    closeSheet();renderHome();renderPerson();toast("Το πεδίο διαγράφηκε.");}
+    delete state.selected[current.fieldId];closeSheet();renderHome();renderPerson();toast("Το πεδίο διαγράφηκε.");}
   else if(a==="add-person")openAddPerson();
   else if(a==="add-field"){openFieldForm.catId=el.getAttribute("data-cat")||"personal";openFieldForm(false);}
   else if(a==="settings")openSettings(false);
@@ -643,15 +826,13 @@ document.addEventListener("click",function(e){
     toast(state.settings[k]?"Ενεργοποιήθηκε ✓":"Απενεργοποιήθηκε");}
   else if(a==="change-pin")openChangePin();
   else if(a==="backup")openBackup();
-  else if(a==="github")openGithub();
   else if(a==="copy-recovery")copyText(document.getElementById("recCode").textContent,"Recovery code αντιγράφηκε ✓");
   else if(a==="new-recovery")openBackup();
   else if(a==="download-backup"){
     download("prosopika-eggrafa-demo-backup.json",JSON.stringify({demo:true,note:"DEMO backup με ψεύτικα δεδομένα — όχι πραγματική κρυπτογράφηση.",created:new Date().toISOString(),people:state.people},null,2),"application/json");
     toast("Το demo backup κατέβηκε ✓");}
   else if(a==="restore-backup")toast("Στο demo η επαναφορά είναι placeholder — θα ζητά αρχείο + recovery code.");
-  else if(a==="export"){download("index.html",INITIAL_HTML);toast("Κατέβηκε index.html — έτοιμο για GitHub Pages ✓");}
-  else if(a==="lock-now"){closeSheet();state.locked=true;state.entered="";state.revealed={};renderDots();renderPerson();
+  else if(a==="lock-now"){closeSheet();state.locked=true;state.entered="";state.revealed={};state.selected={};renderDots();renderPerson();
     document.getElementById("lock").classList.remove("gone");toast("Κλειδώθηκε 🔒");}
 });
 document.addEventListener("keydown",function(e){
@@ -663,10 +844,11 @@ document.addEventListener("keydown",function(e){
 /* ---------------- init ---------------- */
 renderKeypad();renderDots();renderHome();showView("home");
 </script>
-
 <script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  });
 }
 </script>
 </body>
