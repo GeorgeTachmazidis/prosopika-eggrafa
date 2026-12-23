@@ -1,10 +1,19 @@
-# Προσωπικά Έγγραφα — PWA v1.2 (demo)
+# Προσωπικά Έγγραφα v1.3
 
-Demo έκδοση με **ψεύτικα δεδομένα** για δοκιμή στο κινητό.
+Demo PWA με ψεύτικα στοιχεία για δοκιμή στο κινητό μέσω GitHub Pages.
 
-- **Demo PIN:** `246810`
-- Ανέβασε τα αρχεία **χύμα στη ρίζα** του GitHub repository (όχι το zip, όχι μέσα σε φάκελο).
-- Μετά: Settings → Pages → Deploy from a branch → main → / (root).
-- **Μην βάλεις ακόμη πραγματικά προσωπικά στοιχεία** (ΑΦΜ, ΑΔΤ, ΑΜΚΑ, IBAN, κάρτες κ.λπ.), ειδικά αν το repository είναι public.
+## Ανέβασμα
 
-Αρχεία: `index.html`, `manifest.webmanifest`, `sw.js`, `icon.svg`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`, `README.md`.
+Ξεζιπάρισε και ανέβασε και τα **8 αρχεία χύμα στη ρίζα** του repository (όχι το zip, όχι μέσα σε φάκελο), αντικαθιστώντας τα προηγούμενα. GitHub Pages: Settings → Pages → Deploy from a branch → `main` → `/ (root)`.
+
+Τα 8 αρχεία: `index.html`, `manifest.webmanifest`, `sw.js`, `icon.svg`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`, `README.md`.
+
+Demo PIN: `246810`
+
+## Προσοχή
+
+- Αυτή είναι **demo έκδοση με ψεύτικα δεδομένα**. Μην βάλεις ακόμη πραγματικά προσωπικά στοιχεία (ΑΦΜ, ΑΔΤ, IBAN, κάρτες κλπ.), ειδικά αν το repository είναι public.
+- Το **σκανάρισμα εγγράφων / OCR είναι προσομοιωμένο** στο demo: δείχνει τη ροή (κάμερα/φωτογραφία → προεπισκόπηση → έλεγχος/διόρθωση → αποθήκευση), αλλά δεν διαβάζει ακόμη πραγματικά στοιχεία από έγγραφο.
+- Το **κρυπτογραφημένο backup** χρησιμοποιεί **recovery code**: κράτα το recovery code χωριστά από το αρχείο backup, γιατί χωρίς αυτό η επαναφορά δεν γίνεται.
+
+Icon: GT folder v2.0, as supplied by Γιώργος.
