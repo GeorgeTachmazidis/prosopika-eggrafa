@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Έγγραφα">
-<meta name="description" content="Demo prototype: προσωπικά έγγραφα μόνο στο κύριο κινητό, με PIN, Face ID και κρυπτογραφημένο backup. Μόνο ψεύτικα δεδομένα.">
+<meta name="description" content="Demo v1.4: προσωπικά έγγραφα μόνο στο κύριο κινητό, με φωτογραφία προσώπου, πραγματικό OCR στη συσκευή, PIN, Face ID και κρυπτογραφημένο backup. Μόνο ψεύτικα δεδομένα.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -94,7 +94,7 @@
   .sec-head span{color:var(--muted);font-size:calc(13px*var(--fs))}
   .person{width:100%;text-align:left;display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px;margin-bottom:11px;box-shadow:var(--soft);transition:transform .15s}
   .person:active{transform:scale(.985)}
-  .avatar{width:58px;height:58px;border-radius:20px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px;letter-spacing:.02em;box-shadow:var(--soft)}
+  .avatar{width:58px;height:58px;border-radius:50%;overflow:hidden;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px;letter-spacing:.02em;box-shadow:var(--soft)}
   .person .grow{flex:1;min-width:0}
   .person b{display:block;font-size:calc(17px*var(--fs));letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .person small{display:block;color:var(--muted);font-size:calc(13px*var(--fs));margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -106,7 +106,7 @@
   .back{display:inline-flex;align-items:center;gap:4px;color:var(--blue);font-weight:750;min-height:44px;padding:0 6px 0 0;font-size:calc(15px*var(--fs))}
   .hero{border-radius:28px;padding:20px;color:#fff;box-shadow:var(--shadow);margin:6px 0 16px;position:relative;overflow:hidden}
   .hero:after{content:"";position:absolute;width:230px;height:230px;border-radius:50%;right:-90px;bottom:-140px;background:rgba(255,255,255,.16)}
-  .hero .avatar{width:66px;height:66px;border-radius:23px;background:rgba(255,255,255,.20);border:1px solid rgba(255,255,255,.35);font-size:23px}
+  .hero .avatar{width:66px;height:66px;border-radius:50%;background:rgba(255,255,255,.20);border:1px solid rgba(255,255,255,.35);font-size:23px}
   .hero h3{margin:13px 0 3px;font-size:calc(24px*var(--fs));letter-spacing:-.025em;position:relative;z-index:1}
   .hero p{margin:0;color:rgba(255,255,255,.85);font-size:calc(14px*var(--fs));position:relative;z-index:1}
   .chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
@@ -268,6 +268,32 @@
   .spin{width:20px;height:20px;border-radius:50%;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;animation:spin .8s linear infinite;flex:none}
   @keyframes spin{to{transform:rotate(360deg)}}
   .hidden-file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+  /* v1.4: person photo avatar + OCR */
+  .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+  button.avatar{padding:0;flex:none}
+  .person-main{flex:1;min-width:0;text-align:left;display:flex;align-items:center;gap:12px;padding:0;min-height:58px}
+  .hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;position:relative;z-index:1}
+  .hero-edit{min-height:40px;padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.20);border:1px solid rgba(255,255,255,.38);color:#fff;font-weight:750;font-size:13.5px;display:inline-flex;align-items:center;gap:7px}
+  .photo-row{display:flex;align-items:center;gap:15px;margin:6px 0 8px}
+  .photo-preview{width:82px;height:82px;border-radius:50%;overflow:hidden;display:grid;place-items:center;color:#fff;font-weight:800;font-size:27px;flex:none;box-shadow:var(--soft);border:2px solid var(--line)}
+  .photo-preview img{width:100%;height:100%;object-fit:cover;display:block}
+  .photo-actions{display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}
+  .photo-actions .btn{min-height:44px;padding:9px 12px;border-radius:14px;font-size:14px;width:100%}
+  .photo-note{color:var(--muted);font-size:calc(12.5px*var(--fs));line-height:1.45}
+  .crop-wrap{display:flex;flex-direction:column;align-items:center;gap:15px}
+  .crop-box{position:relative;width:min(280px,78vw);aspect-ratio:1;border-radius:50%;overflow:hidden;background:var(--card2);border:2.5px solid var(--blue);box-shadow:var(--soft);touch-action:none;cursor:grab}
+  .crop-box:active{cursor:grabbing}
+  .crop-box img{position:absolute;left:50%;top:50%;max-width:none;pointer-events:none;user-select:none;-webkit-user-drag:none}
+  .zoom-row{display:flex;align-items:center;gap:12px;width:min(280px,78vw);font-weight:750;color:var(--muted)}
+  .zoom-row input{flex:1;accent-color:var(--blue);min-height:38px}
+  .ocr-raw{white-space:pre-wrap;word-break:break-word;background:var(--card2);border:1.5px solid var(--line);border-radius:18px;padding:13px 15px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:calc(13px*var(--fs));line-height:1.55;max-height:190px;overflow-y:auto}
+  .ocr-meta{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .ocr-pill{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;background:var(--card2);border:1.5px solid var(--line);font-size:calc(12.5px*var(--fs));font-weight:750}
+  .ocr-pill.good{border-color:rgba(18,161,80,.65);color:var(--green)}
+  .ocr-pill.bad{border-color:rgba(229,72,77,.65);color:var(--red)}
+  .ocr-pill.warn{border-color:rgba(217,119,6,.65);color:var(--gold)}
+  .progress-track{height:10px;border-radius:999px;background:var(--card2);border:1px solid var(--line);overflow:hidden;margin:14px 0 8px}
+  .progress-bar{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#0e9384,#0b6bff);transition:width .25s}
   @media (max-width:920px){
     .stage{display:block;padding:0}
     .side{display:none}
@@ -284,9 +310,9 @@
   <aside class="side" aria-label="Παρουσίαση demo">
     <span class="pill"><i></i> DEMO PROTOTYPE · ΜΟΝΟ ΨΕΥΤΙΚΑ ΔΕΔΟΜΕΝΑ</span>
     <h1>Προσωπικά έγγραφα,<br><em>χωρίς ψάξιμο</em> σε συρτάρια.</h1>
-    <p class="lead">Μια καρτέλα για κάθε πρόσωπο, με Προσωπικά, Υγεία, Τράπεζα, Οχήματα και Άλλο — και σκανάρισμα εγγράφων με την κάμερα. Όλα μένουν μόνο στο κύριο κινητό — χωρίς λογαριασμό, χωρίς sync, χωρίς καθαρά στοιχεία σε cloud.</p>
+    <p class="lead">Μια καρτέλα για κάθε πρόσωπο, με φωτογραφία ή αρχικά, και Προσωπικά, Υγεία, Τράπεζα, Οχήματα και Άλλο — και πραγματικό OCR εγγράφων στη συσκευή με την κάμερα. Όλα μένουν μόνο στο κύριο κινητό — χωρίς λογαριασμό, χωρίς sync, χωρίς καθαρά στοιχεία σε cloud.</p>
     <div class="feat">
-      <div><span class="ic" style="background:linear-gradient(140deg,#0b6bff,#00a3ff)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg></span><div><b>Μόνο στο κύριο κινητό</b><span>Τοπική κρυπτογραφημένη βάση. Το demo δεν αποθηκεύει τίποτα.</span></div></div>
+      <div><span class="ic" style="background:linear-gradient(140deg,#0b6bff,#00a3ff)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg></span><div><b>Μόνο στο κύριο κινητό</b><span>Τοπική κρυπτογραφημένη βάση στην τελική έκδοση. Το demo κρατά τα ψεύτικα δεδομένα και τις φωτογραφίες μόνο τοπικά σε αυτό το πρόγραμμα περιήγησης.</span></div></div>
       <div><span class="ic" style="background:linear-gradient(140deg,#7c3aed,#b04dff)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M9 10h.01M15 10h.01M9.5 15c.7.8 1.6 1.2 2.5 1.2s1.8-.4 2.5-1.2"/></svg></span><div><b>PIN + Face ID</b><span>Ξεκλείδωμα με 6ψήφιο PIN ή βιομετρικά, απόκρυψη ευαίσθητων πεδίων.</span></div></div>
       <div><span class="ic" style="background:linear-gradient(140deg,#d97706,#f59e0b)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9.5 12l2 2 3.5-4"/></svg></span><div><b>Κρυπτογραφημένο backup</b><span>Πραγματική κρυπτογράφηση AES-256-GCM με recovery code φυλαγμένο χωριστά, για απώλεια κινητού.</span></div></div>
     </div>
@@ -314,7 +340,7 @@
           <div class="shield" id="lockIcon"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><rect x="9.2" y="10.5" width="5.6" height="5" rx="1.2"/><path d="M10.4 10.5V9a1.6 1.6 0 0 1 3.2 0v1.5"/></svg></div>
           <h2>Προσωπικά Έγγραφα</h2>
           <p>Μόνο σε αυτό το κινητό.<br>Εισάγετε PIN ή χρησιμοποιήστε Face ID.</p>
-          <span class="demo-tag">DEMO · ΨΕΥΤΙΚΑ ΔΕΔΟΜΕΝΑ</span>
+          <span class="demo-tag">DEMO v1.4 · ΨΕΥΤΙΚΑ ΔΕΔΟΜΕΝΑ</span>
           <div class="pin-dots" id="pinDots" aria-label="PIN"><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <div class="pin-err" id="pinErr" aria-live="polite"></div>
           <div class="keypad" id="keypad"></div>
@@ -409,6 +435,33 @@ var state = {
 };
 function person(id){for(var i=0;i<state.people.length;i++)if(state.people[i].id===id)return state.people[i];return null;}
 function initials(name){return name.split(/\s+/).slice(0,2).map(function(w){return w.charAt(0);}).join("").toUpperCase();}
+function validPhoto(v){return typeof v==="string"&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)&&v.length<500000;}
+function avatarInner(p){return validPhoto(p.photo)?'<img src="'+p.photo+'" alt="Φωτογραφία '+esc(p.name)+'">':esc(initials(p.name));}
+function avatarButton(p,hero){
+  return '<button type="button" class="avatar" data-action="photo-open" data-id="'+p.id+'" '+(hero?"":'style="background:'+p.grad+'"')+
+    ' aria-label="'+(validPhoto(p.photo)?"Αλλαγή φωτογραφίας":"Προσθήκη φωτογραφίας")+' για '+esc(p.name)+'" title="Φωτογραφία προσώπου">'+avatarInner(p)+'</button>';
+}
+var DEMO_PEOPLE=JSON.parse(JSON.stringify(state.people));
+var STORAGE_KEY="prosopika-eggrafa-demo-v14";
+function savePeople(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({version:14,people:state.people}));}catch(e){}}
+function loadPeople(){
+  try{
+    var raw=localStorage.getItem(STORAGE_KEY);if(!raw)return;
+    var data=JSON.parse(raw);if(!data||!Array.isArray(data.people))return;
+    var grads=["linear-gradient(140deg,#0b6bff,#00c2ff)","linear-gradient(140deg,#e5484d,#ff8a5c)","linear-gradient(140deg,#7c3aed,#c04dff)","linear-gradient(140deg,#12a150,#34d399)"];
+    state.people=data.people.filter(function(p){return p&&typeof p.name==="string"&&p.name.trim();}).map(function(p,i){
+      var fields={};
+      CATS.forEach(function(c){
+        fields[c.id]=(p.fields&&Array.isArray(p.fields[c.id])?p.fields[c.id]:[]).filter(function(x){return x&&typeof x.label==="string"&&typeof x.value==="string";})
+          .map(function(x){var id=(typeof x.id==="number"&&x.id>0)?x.id:++seq;if(id>seq)seq=id;return {id:id,label:x.label,value:x.value,sensitive:!!x.sensitive};});
+      });
+      var out={id:(typeof p.id==="number"&&p.id>0)?p.id:Date.now()+i,name:p.name.trim().slice(0,80),
+        grad:/^linear-gradient\(140deg,#[0-9a-fA-F]{6},#[0-9a-fA-F]{6}\)$/.test(p.grad||"")?p.grad:grads[i%grads.length],fields:fields};
+      if(validPhoto(p.photo))out.photo=p.photo;
+      return out;
+    });
+  }catch(e){}
+}
 function fieldCount(p){return CATS.reduce(function(n,c){return n+p.fields[c.id].length;},0);}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function masked(v){var tail=v.replace(/\s/g,"").slice(-4);return "•••• •••• "+tail;}
@@ -418,11 +471,16 @@ function isShown(field){return !field.sensitive || !state.settings.hideSensitive
 var toastTimer=null;
 function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("on");},2600);}
 function openSheet(html){document.getElementById("sheetBody").innerHTML=html;document.getElementById("backdrop").classList.add("on");document.getElementById("sheet").classList.add("on");document.getElementById("sheetBody").scrollTop=0;}
-function closeSheet(){document.getElementById("backdrop").classList.remove("on");document.getElementById("sheet").classList.remove("on");}
+function closeSheet(){
+  document.getElementById("backdrop").classList.remove("on");document.getElementById("sheet").classList.remove("on");
+  if(typeof cropState!=="undefined"&&cropState)cleanupCrop();
+  if(typeof scan!=="undefined"&&scan)clearScan();
+}
 function sheetHead(title,sub){return '<div class="sheet-head"><div class="grow"><h3>'+title+'</h3>'+(sub?'<p>'+sub+'</p>':'')+'</div><button class="x" data-action="close-sheet" aria-label="Κλείσιμο">'+I.x+'</button></div>';}
 
 /* ---------------- home ---------------- */
 function renderHome(){
+  savePeople();
   var searching=state.viewMode==="search";
   var q=state.query.trim().toLowerCase();
   var list=state.people.filter(function(p){
@@ -432,15 +490,15 @@ function renderHome(){
   });
   var cards=list.map(function(p){
     var dots=CATS.filter(function(c){return p.fields[c.id].length;}).map(function(c){return '<i style="background:'+c.color+'" title="'+c.name+'"></i>';}).join("");
-    return '<div class="person-card"><button class="person" data-action="open-person" data-id="'+p.id+'"><span class="avatar" style="background:'+p.grad+'">'+esc(initials(p.name))+'</span>'+
-      '<span class="grow"><b>'+esc(p.name)+'</b><small>'+fieldCount(p)+' πεδία</small><span class="dots">'+dots+'</span></span><span class="chev">'+I.chev+'</span></button>'+
+    return '<div class="person-card"><div class="person">'+avatarButton(p,false)+
+      '<button class="person-main" data-action="open-person" data-id="'+p.id+'"><span class="grow"><b>'+esc(p.name)+'</b><small>'+fieldCount(p)+' πεδία</small><span class="dots">'+dots+'</span></span><span class="chev">'+I.chev+'</span></button></div>'+
       '<button class="person-del" data-action="delete-person" data-id="'+p.id+'" aria-label="Διαγραφή καρτέλας '+esc(p.name)+'">'+I.trash+'</button></div>';
   }).join("");
   document.getElementById("view-home").innerHTML =
     '<div class="header"><div class="header-top"><span class="eyebrow">Τοπικό vault</span><span class="header-actions">'+
     '<button class="iconbtn info" data-action="info" aria-label="Τι κάνει η εφαρμογή">i</button>'+
     '<button class="iconbtn aa" data-action="settings-font" aria-label="Μέγεθος γραμμάτων">Α<small>α</small></button></span></div>'+
-    '<h2 class="title">'+(searching?"Αναζήτηση":"Προσωπικά Έγγραφα")+'</h2><span class="demo-tag">● DEMO · μόνο ψεύτικα δεδομένα</span></div>'+
+    '<h2 class="title">'+(searching?"Αναζήτηση":"Προσωπικά Έγγραφα")+'</h2><span class="demo-tag">● DEMO v1.4 · μόνο ψεύτικα δεδομένα</span></div>'+
     '<div class="search">'+I.search+'<input id="searchInput" type="text" placeholder="Αναζήτηση προσώπου ή πεδίου…" value="'+esc(state.query)+'" aria-label="Αναζήτηση"></div>'+
     (searching?"":'<div class="vault"><span style="position:relative;z-index:1">'+I.shield+'</span><h3>Μόνο σε αυτό το κινητό</h3><p>Χωρίς λογαριασμό και χωρίς sync. Για απώλεια συσκευής: κρυπτογραφημένο backup + recovery code χωριστά.</p>'+
     '<button class="btn btn-white" data-action="backup">Κρυπτογραφημένο backup</button></div>')+
@@ -477,8 +535,11 @@ function renderPerson(){
     '<div class="topbar"><button class="back" data-action="nav-home">'+I.back+' Καρτέλες</button><div class="grow"></div><span class="header-actions">'+
     '<button class="iconbtn info" data-action="info" aria-label="Τι κάνει η εφαρμογή">i</button>'+
     '<button class="iconbtn aa" data-action="settings-font" aria-label="Μέγεθος γραμμάτων">Α<small>α</small></button></span></div>'+
-    '<div class="hero" style="background:'+p.grad+'"><span class="avatar">'+esc(initials(p.name))+'</span><h3>'+esc(p.name)+'</h3><p>'+fieldCount(p)+' πεδία · demo δεδομένα</p></div>'+
-    '<button class="scan-btn" data-action="scan-open" data-id="'+p.id+'">'+I.scan+'<span>Σκανάρισμα εγγράφου<small>ΑΔΤ, διαβατήριο, κάρτα ή άλλο έγγραφο με την κάμερα</small></span></button>'+
+    '<div class="hero" style="background:'+p.grad+'"><div class="hero-top">'+avatarButton(p,true)+
+    '<button class="hero-edit" data-action="edit-person" data-id="'+p.id+'">'+I.edit+' Επεξεργασία</button></div>'+
+    '<h3>'+esc(p.name)+'</h3><p>'+fieldCount(p)+' πεδία · demo δεδομένα</p>'+
+    '<p style="font-size:calc(12.5px*var(--fs));opacity:.88;margin-top:5px">Πάτα '+(validPhoto(p.photo)?"τη φωτογραφία":"τα αρχικά")+' για '+(validPhoto(p.photo)?"αλλαγή ή αφαίρεση φωτογραφίας":"να βάλεις φωτογραφία προσώπου")+'.</p></div>'+
+    '<button class="scan-btn" data-action="scan-open" data-id="'+p.id+'">'+I.scan+'<span>Σκανάρισμα εγγράφου<small>Πραγματικό OCR στη συσκευή · ΑΔΤ, διαβατήριο, κάρτα ή άλλο έγγραφο</small></span></button>'+
     '<div class="chips">'+chips+'</div>'+
     '<div class="select-tools"><span>Τίκαρε πεδία για αντιγραφή / αποστολή μαζί.</span><button data-action="select-all">Επιλογή όλων</button></div>'+
     sections+
@@ -542,12 +603,12 @@ function openInfo(){
   '<div class="info-list">'+
   item(I.shield,"linear-gradient(140deg,#0b6bff,#00a3ff)","rgba(11,107,255,.55)","Τοπικό vault, χωρίς sync","Οι καρτέλες μένουν μόνο σε αυτό το κινητό. Χωρίς λογαριασμό και χωρίς καθαρά στοιχεία σε cloud.")+
   item(I.face,"linear-gradient(140deg,#7c3aed,#b04dff)","rgba(124,58,237,.55)","PIN + βιομετρικά","Ξεκλείδωμα με 6ψήφιο PIN ή Face ID / δακτυλικό αποτύπωμα. Τα ευαίσθητα πεδία είναι κρυμμένα από προεπιλογή.")+
-  item(I.person,"linear-gradient(140deg,#0b6bff,#00c2ff)","rgba(11,107,255,.55)","Καρτέλα για κάθε πρόσωπο","Προσωπικά, Υγεία, Τράπεζα, Οχήματα και Άλλο, με εικονίδια και χρώματα, συν δικά σου πεδία σε κάθε κατηγορία.")+
-  item(I.scan,"linear-gradient(140deg,#0e9384,#12b76a)","rgba(14,147,132,.55)","Σκανάρισμα εγγράφου","Φωτογραφίζεις ΑΔΤ, διαβατήριο ή κάρτα, ελέγχεις και διορθώνεις τα στοιχεία που διαβάστηκαν και τα αποθηκεύεις στην καρτέλα. Η φωτογραφία δεν κρατιέται από προεπιλογή.")+
+  item(I.person,"linear-gradient(140deg,#0b6bff,#00c2ff)","rgba(11,107,255,.55)","Καρτέλα για κάθε πρόσωπο","Με προαιρετική φωτογραφία προσώπου αντί για αρχικά, και Προσωπικά, Υγεία, Τράπεζα, Οχήματα και Άλλο, με εικονίδια, χρώματα και δικά σου πεδία.")+
+  item(I.scan,"linear-gradient(140deg,#0e9384,#12b76a)","rgba(14,147,132,.55)","Σκανάρισμα εγγράφου","Πραγματικό OCR στη συσκευή (Tesseract.js): φωτογραφίζεις ΑΔΤ, διαβατήριο ή κάρτα, βλέπεις όλο το κείμενο που διαβάστηκε με ποσοστό βεβαιότητας, διορθώνεις και αποθηκεύεις μόνο ό,τι εγκρίνεις. Η φωτογραφία δεν ανεβαίνει σε server και δεν κρατιέται· μόνο την πρώτη φορά χρειάζεται internet για να κατέβουν η μηχανή και οι γλώσσες OCR. Υπάρχει και δοκιμή με ψεύτικη κάρτα.")+
   item(I.copy,"linear-gradient(140deg,#12a150,#34d399)","rgba(18,161,80,.55)","Αντιγραφή & αποστολή","Πάτα ένα πεδίο για αντιγραφή, αποστολή (Gmail, Email, Viber, Messenger, Bluetooth, Files), επεξεργασία ή διαγραφή. Τίκαρε πολλά πεδία για να τα στείλεις μαζί.")+
   item(I.doc,"linear-gradient(140deg,#d97706,#f5a623)","rgba(217,119,6,.55)","Εισαγωγή / εξαγωγή JSON","Εξαγωγή όλων των στοιχείων σε αρχείο JSON και εισαγωγή από αρχείο. Προσοχή: το JSON είναι μη κρυπτογραφημένο — όποιος το ανοίξει βλέπει τα πάντα.")+
   item(I.key,"linear-gradient(140deg,#e5484d,#ff7a59)","rgba(229,72,77,.55)","Κρυπτογραφημένο backup","Ναι, θα υπάρχει στην τελική έκδοση — και εδώ δουλεύει ήδη πραγματικά: AES-256-GCM με κλειδί από το recovery code σου. Χωρίς τον κωδικό, το αρχείο δεν ανοίγει.")+
-  '</div><p class="note"><b>Demo:</b> αυτή η έκδοση έχει μόνο ψεύτικα δεδομένα και δεν αποθηκεύει τίποτα. Μην βάλεις πραγματικά ΑΦΜ, ΑΔΤ, IBAN ή κάρτες μέχρι την τελική, κρυπτογραφημένη έκδοση.</p>');
+  '</div><p class="note"><b>Demo:</b> αυτή η έκδοση έχει ψεύτικα δεδομένα· ό,τι αλλάξεις (και οι φωτογραφίες) μένει μόνο τοπικά σε αυτό το πρόγραμμα περιήγησης, χωρίς αποστολή σε server, αλλά <b>χωρίς κρυπτογράφηση</b>. Μην βάλεις πραγματικά ΑΦΜ, ΑΔΤ, IBAN ή κάρτες μέχρι την τελική, κρυπτογραφημένη έκδοση.</p>');
 }
 function openDeletePerson(id){
   var p=person(id);if(!p)return;
@@ -558,7 +619,7 @@ function openDeletePerson(id){
 /* JSON import/export */
 function serializePeople(){
   return state.people.map(function(p){var fields={};CATS.forEach(function(c){fields[c.id]=(p.fields[c.id]||[]).map(function(x){return {label:x.label,value:x.value,sensitive:!!x.sensitive};});});
-    return {name:p.name,fields:fields};});
+    var out={name:p.name,grad:p.grad,fields:fields};if(validPhoto(p.photo))out.photo=p.photo;return out;});
 }
 function exportJSON(){
   openSheet(sheetHead("Εξαγωγή JSON — προσοχή","Το αρχείο JSON είναι <b>μη κρυπτογραφημένο</b>: όποιος το ανοίξει βλέπει όλα τα στοιχεία σε καθαρό κείμενο. Για ασφαλή φύλαξη προτίμησε το κρυπτογραφημένο backup.")+
@@ -568,7 +629,7 @@ function exportJSON(){
     '<button class="btn btn-ghost" style="width:100%;margin-top:10px" data-action="close-sheet">Ακύρωση</button>');
 }
 function doExportJSON(){
-  var data={app:"prosopika-eggrafa",version:2,demo:true,encrypted:false,exportedAt:new Date().toISOString(),people:serializePeople()};
+  var data={app:"prosopika-eggrafa",version:3,demo:true,encrypted:false,exportedAt:new Date().toISOString(),people:serializePeople()};
   download("prosopika-eggrafa.json",JSON.stringify(data,null,2),"application/json");
   closeSheet();
   toast("Εξήχθη JSON ✓ — μη κρυπτογραφημένο, πρόσεχέ το");
@@ -592,8 +653,10 @@ function validateImport(data){
         fields[CATS[j].id].push(f(x.label.slice(0,80),x.value.slice(0,300),!!x.sensitive));
       }
     }
-    out.push({id:Date.now()+i,name:p.name.trim().slice(0,80),
-      grad:grads[out.length%grads.length],fields:fields});
+    var personOut={id:Date.now()+i,name:p.name.trim().slice(0,80),
+      grad:/^linear-gradient\(140deg,#[0-9a-fA-F]{6},#[0-9a-fA-F]{6}\)$/.test(p.grad||"")?p.grad:grads[out.length%grads.length],fields:fields};
+    if(validPhoto(p.photo))personOut.photo=p.photo;
+    out.push(personOut);
   }
   return out.length?out:null;
 }
@@ -604,7 +667,7 @@ function openImportConfirm(people){
     '<button class="btn btn-blue" style="width:100%" data-action="import-merge">Προσθήκη στις υπάρχουσες</button>'+
     '<button class="btn" style="width:100%;margin-top:10px;background:var(--red);color:#fff" data-action="import-replace">Αντικατάσταση όλων</button>'+
     '<button class="btn btn-ghost" style="width:100%;margin-top:10px" data-action="close-sheet">Ακύρωση</button>'+
-    '<p class="note">Η αντικατάσταση σβήνει τις τωρινές καρτέλες. Στο demo όλα είναι ψεύτικα δεδομένα στη μνήμη της σελίδας.</p>');
+    '<p class="note">Η αντικατάσταση σβήνει τις τωρινές καρτέλες. Στο demo τα δεδομένα μένουν μόνο τοπικά σε αυτό το πρόγραμμα περιήγησης.</p>');
 }
 function pickImportFile(){
   var input=document.createElement("input");input.type="file";input.accept="application/json,.json";
@@ -644,17 +707,167 @@ function copyText(text,msg){
 }
 
 /* ---------------- sheets: forms ---------------- */
-function openAddPerson(){
-  openSheet(sheetHead("Νέα καρτέλα","Πρόσθεσε ένα πρόσωπο. Στο demo τα στοιχεία μένουν μόνο στη μνήμη της σελίδας.")+
-  '<form class="form" id="personForm"><label for="pName">Ονοματεπώνυμο</label><input id="pName" type="text" placeholder="π.χ. Γιάννης Δείγμα" required>'+
+/* ---------------- person photo avatar (v1.4) ---------------- */
+var addDraft={name:"",photo:null};
+var editDraft=null;
+var cropState=null;
+function photoPreviewHTML(photo,name,grad){
+  return '<span class="photo-preview" style="background:'+grad+'">'+
+    (validPhoto(photo)?'<img src="'+photo+'" alt="Προεπισκόπηση φωτογραφίας προσώπου">':esc(name&&name.trim()?initials(name):"?"))+'</span>';
+}
+function photoFormRow(photo,name,grad,target){
+  var has=validPhoto(photo);
+  return '<div class="photo-row">'+photoPreviewHTML(photo,name,grad)+
+    '<span class="photo-actions">'+
+    '<button type="button" class="btn btn-blue" data-action="photo-pick" data-source="gallery" data-target="'+target+'">'+I.folder+' '+(has?"Αλλαγή από γκαλερί":"Φωτογραφία από γκαλερί")+'</button>'+
+    '<button type="button" class="btn btn-ghost" data-action="photo-pick" data-source="camera" data-target="'+target+'">'+I.camera+' '+(has?"Νέα φωτογραφία με κάμερα":"Φωτογραφία με κάμερα")+'</button>'+
+    (has?'<button type="button" class="btn btn-ghost" style="color:var(--red)" data-action="photo-remove" data-target="'+target+'">'+I.trash+' Αφαίρεση φωτογραφίας</button>':"")+
+    '<span class="photo-note">Προαιρετικό. Χωρίς φωτογραφία φαίνονται τα αρχικά. Η φωτογραφία κόβεται κυκλικά, συμπιέζεται τοπικά και δεν ανεβαίνει σε server.</span>'+
+    '</span></div>';
+}
+function openAddPerson(preserve){
+  if(!preserve)addDraft={name:"",photo:null};
+  var grads=["linear-gradient(140deg,#0b6bff,#00c2ff)","linear-gradient(140deg,#12a150,#34d399)","linear-gradient(140deg,#d97706,#f5a623)","linear-gradient(140deg,#7c3aed,#c04dff)"];
+  var grad=grads[state.people.length%grads.length];
+  openSheet(sheetHead("Νέα καρτέλα","Πρόσθεσε ένα πρόσωπο, με φωτογραφία αν θέλεις. Στο demo τα στοιχεία μένουν μόνο τοπικά σε αυτό το πρόγραμμα περιήγησης.")+
+  '<form class="form" id="personForm">'+photoFormRow(addDraft.photo,addDraft.name,grad,"add")+
+  '<label for="pName">Ονοματεπώνυμο</label><input id="pName" type="text" placeholder="π.χ. Γιάννης Δείγμα" value="'+esc(addDraft.name)+'" required>'+
   '<button class="btn btn-blue" type="submit">Δημιουργία καρτέλας</button></form>'+
   '<p class="note">Χωρίς βαθμό συγγένειας — ξέρεις εσύ ποιους καταχωρείς.</p>');
   document.getElementById("personForm").addEventListener("submit",function(e){e.preventDefault();
     var name=document.getElementById("pName").value.trim();if(!name)return;
-    var grads=["linear-gradient(140deg,#0b6bff,#00c2ff)","linear-gradient(140deg,#12a150,#34d399)","linear-gradient(140deg,#d97706,#f5a623)","linear-gradient(140deg,#7c3aed,#c04dff)"];
-    var p={id:Date.now(),name:name,grad:grads[state.people.length%grads.length],
+    var personNew={id:Date.now(),name:name,grad:grad,
       fields:{personal:[f("Ονοματεπώνυμο",name)],health:[],bank:[],vehicles:[],other:[]}};
-    state.people.push(p);closeSheet();state.personId=p.id;state.filter="all";state.selected={};renderHome();showView("person");renderPerson();toast("Η καρτέλα δημιουργήθηκε ✓");});
+    if(validPhoto(addDraft.photo))personNew.photo=addDraft.photo;
+    addDraft={name:"",photo:null};
+    state.people.push(personNew);savePeople();closeSheet();state.personId=personNew.id;state.filter="all";state.selected={};
+    renderHome();showView("person");renderPerson();toast("Η καρτέλα δημιουργήθηκε ✓");});
+}
+function openEditPerson(id,preserve){
+  var p=person(id);if(!p)return;
+  if(!preserve||!editDraft||editDraft.id!==id)editDraft={id:id,name:p.name,photo:p.photo||null};
+  openSheet(sheetHead("Επεξεργασία καρτέλας","Άλλαξε όνομα ή φωτογραφία. Χωρίς φωτογραφία φαίνονται τα αρχικά του ονόματος.")+
+  '<form class="form" id="editPersonForm">'+photoFormRow(editDraft.photo,editDraft.name,p.grad,"edit")+
+  '<label for="eName">Ονοματεπώνυμο</label><input id="eName" type="text" value="'+esc(editDraft.name)+'" required>'+
+  '<button class="btn btn-blue" type="submit">Αποθήκευση αλλαγών</button></form>');
+  document.getElementById("editPersonForm").addEventListener("submit",function(e){e.preventDefault();
+    var name=document.getElementById("eName").value.trim();if(!name)return;
+    p.name=name;
+    if(validPhoto(editDraft.photo))p.photo=editDraft.photo;else delete p.photo;
+    var nameField=(p.fields.personal||[]).filter(function(x){return x.label==="Ονοματεπώνυμο";})[0];
+    if(nameField)nameField.value=name;
+    editDraft=null;savePeople();closeSheet();renderHome();
+    if(state.personId===p.id&&!document.getElementById("view-person").hidden)renderPerson();
+    toast("Οι αλλαγές αποθηκεύτηκαν ✓");});
+}
+function openPhotoSheet(id){
+  var p=person(id);if(!p)return;
+  var has=validPhoto(p.photo);
+  openSheet(sheetHead("Φωτογραφία προσώπου",esc(p.name)+" — αντί για τα αρχικά, αν θέλεις.")+
+  '<div class="photo-row">'+photoPreviewHTML(p.photo,p.name,p.grad)+
+  '<span class="photo-actions">'+
+  '<button type="button" class="btn btn-blue" data-action="photo-pick" data-source="gallery" data-target="person" data-id="'+p.id+'">'+I.folder+' '+(has?"Αλλαγή από γκαλερί":"Επιλογή από γκαλερί")+'</button>'+
+  '<button type="button" class="btn btn-ghost" data-action="photo-pick" data-source="camera" data-target="person" data-id="'+p.id+'">'+I.camera+' Φωτογραφία με κάμερα</button>'+
+  (has?'<button type="button" class="btn btn-ghost" style="color:var(--red)" data-action="photo-remove" data-target="person" data-id="'+p.id+'">'+I.trash+' Αφαίρεση — επιστροφή στα αρχικά</button>':"")+
+  '</span></div>'+
+  '<p class="note">Η φωτογραφία κόβεται κυκλικά και συμπιέζεται τοπικά (256×256) πριν αποθηκευτεί μόνο σε αυτό το πρόγραμμα περιήγησης για το demo. Δεν ανεβαίνει σε server και μπαίνει στο JSON / κρυπτογραφημένο backup. Χωρίς φωτογραφία φαίνονται τα αρχικά «'+esc(initials(p.name))+'».</p>'+
+  '<button class="btn btn-ghost" style="width:100%;margin-top:8px" data-action="close-sheet">Έτοιμο</button>');
+}
+function returnFromPhoto(target,id){
+  if(target==="person")openPhotoSheet(id);
+  else if(target==="edit")openEditPerson(id,true);
+  else openAddPerson(true);
+}
+function pickPhoto(source,target,id){
+  var input=document.createElement("input");
+  input.type="file";input.accept="image/*";
+  if(source==="camera")input.setAttribute("capture","user");
+  input.addEventListener("change",function(){
+    var file=input.files&&input.files[0];if(!file)return;
+    if(file.type&&file.type.indexOf("image/")!==0){toast("Διάλεξε αρχείο εικόνας.");return;}
+    var url=URL.createObjectURL(file);
+    var img=new Image();
+    img.onload=function(){
+      cropState={img:img,url:url,zoom:1,x:0,y:0,target:target,id:id||null};
+      renderCrop();
+    };
+    img.onerror=function(){URL.revokeObjectURL(url);toast("Η εικόνα δεν διαβάστηκε. Δοκίμασε JPG ή PNG.");};
+    img.src=url;
+  });
+  input.click();
+}
+function clampCrop(){
+  if(!cropState)return;
+  var box=document.getElementById("cropBox");if(!box)return;
+  var size=box.clientWidth||280,img=cropState.img;
+  var base=Math.max(size/img.naturalWidth,size/img.naturalHeight);
+  var dispW=img.naturalWidth*base*cropState.zoom,dispH=img.naturalHeight*base*cropState.zoom;
+  var maxX=Math.max(0,(dispW-size)/2),maxY=Math.max(0,(dispH-size)/2);
+  cropState.x=Math.max(-maxX,Math.min(maxX,cropState.x));
+  cropState.y=Math.max(-maxY,Math.min(maxY,cropState.y));
+  cropState.dispW=dispW;cropState.dispH=dispH;cropState.size=size;
+}
+function updateCrop(){
+  if(!cropState)return;
+  clampCrop();
+  var el=document.getElementById("cropImg");if(!el)return;
+  el.style.width=cropState.dispW+"px";el.style.height=cropState.dispH+"px";
+  el.style.transform="translate(-50%,-50%) translate("+cropState.x+"px,"+cropState.y+"px)";
+}
+function renderCrop(){
+  if(!cropState)return;
+  openSheet(sheetHead("Κόψιμο φωτογραφίας","Σύρε τη φωτογραφία για να κεντράρεις το πρόσωπο και ρύθμισε το ζουμ. Το τελικό avatar θα είναι κυκλικό.")+
+  '<div class="crop-wrap"><div class="crop-box" id="cropBox" aria-label="Περιοχή κυκλικού κοψίματος φωτογραφίας"><img id="cropImg" alt="Φωτογραφία για κόψιμο"></div>'+
+  '<label class="zoom-row">Ζουμ <input type="range" id="cropZoom" min="1" max="3" step="0.01" value="1" aria-label="Ζουμ φωτογραφίας"> +</label></div>'+
+  '<button class="btn btn-blue" style="width:100%;margin-top:16px" data-action="crop-confirm">'+I.check+' Χρήση αυτής της φωτογραφίας</button>'+
+  '<button class="btn btn-ghost" style="width:100%;margin-top:10px" data-action="crop-cancel">Ακύρωση</button>');
+  var el=document.getElementById("cropImg");
+  el.src=cropState.url;
+  document.getElementById("cropZoom").addEventListener("input",function(e){cropState.zoom=parseFloat(e.target.value)||1;updateCrop();});
+  var box=document.getElementById("cropBox"),drag=null;
+  box.addEventListener("pointerdown",function(e){drag={x:e.clientX,y:e.clientY};try{box.setPointerCapture(e.pointerId);}catch(err){}});
+  box.addEventListener("pointermove",function(e){
+    if(!drag)return;
+    cropState.x+=e.clientX-drag.x;cropState.y+=e.clientY-drag.y;
+    drag={x:e.clientX,y:e.clientY};updateCrop();
+  });
+  ["pointerup","pointercancel"].forEach(function(ev){box.addEventListener(ev,function(){drag=null;});});
+  requestAnimationFrame(updateCrop);
+}
+function cleanupCrop(){
+  if(cropState&&cropState.url)URL.revokeObjectURL(cropState.url);
+  cropState=null;
+}
+function confirmCrop(){
+  if(!cropState)return;
+  updateCrop();
+  var size=cropState.size||280,scale=256/size;
+  var canvas=document.createElement("canvas");canvas.width=256;canvas.height=256;
+  var ctx=canvas.getContext("2d");
+  ctx.fillStyle="#ffffff";ctx.fillRect(0,0,256,256);
+  var left=size/2+cropState.x-cropState.dispW/2;
+  var top=size/2+cropState.y-cropState.dispH/2;
+  ctx.drawImage(cropState.img,left*scale,top*scale,cropState.dispW*scale,cropState.dispH*scale);
+  var data=canvas.toDataURL("image/jpeg",0.82);
+  if(data.length>170000)data=canvas.toDataURL("image/jpeg",0.62);
+  if(data.length>170000)data=canvas.toDataURL("image/jpeg",0.48);
+  var target=cropState.target,id=cropState.id;
+  cleanupCrop();
+  if(target==="person"){
+    var p=person(id);if(p){p.photo=data;savePeople();renderHome();
+      if(state.personId===id&&!document.getElementById("view-person").hidden)renderPerson();}
+    openPhotoSheet(id);toast("Η φωτογραφία αποθηκεύτηκε τοπικά ✓");
+  }else if(target==="edit"){
+    if(editDraft)editDraft.photo=data;
+    openEditPerson(id,true);toast("Η φωτογραφία επιλέχθηκε ✓ Πάτα Αποθήκευση.");
+  }else{
+    addDraft.photo=data;openAddPerson(true);toast("Η φωτογραφία επιλέχθηκε ✓");
+  }
+}
+function cancelCrop(){
+  if(!cropState){closeSheet();return;}
+  var target=cropState.target,id=cropState.id;
+  cleanupCrop();returnFromPhoto(target,id);
 }
 function openFieldForm(editing){
   var x=editing?findField():null;
@@ -667,7 +880,7 @@ function openFieldForm(editing){
   '<div class="rows" style="margin-top:18px"><div class="rowitem"><span class="aic" style="background:linear-gradient(140deg,#101828,#344054)">'+I.lock+'</span><span class="grow">Ευαίσθητο πεδίο<small>Κρυμμένο από προεπιλογή, εμφάνιση με Face ID / PIN</small></span>'+
   '<button type="button" class="switch" id="fSens" role="switch" aria-checked="'+(x&&x.sensitive?"true":"false")+'" aria-label="Ευαίσθητο πεδίο"></button></div></div>'+
   '<button class="btn btn-blue" type="submit">'+(editing?"Αποθήκευση αλλαγών":"Προσθήκη πεδίου")+'</button></form>'+
-  (editing?"":'<button class="scan-btn" style="margin:16px 0 0" data-action="scan-open" data-id="'+state.personId+'">'+I.scan+'<span>Ή σκάναρε έγγραφο<small>Η κάμερα διαβάζει τα στοιχεία για σένα</small></span></button>'));
+  (editing?"":'<button class="scan-btn" style="margin:16px 0 0" data-action="scan-open" data-id="'+state.personId+'">'+I.scan+'<span>Ή σκάναρε έγγραφο<small>Πραγματικό OCR στη συσκευή, με έλεγχο πριν την αποθήκευση</small></span></button>'));
   var sw=document.getElementById("fSens");
   sw.addEventListener("click",function(){sw.setAttribute("aria-checked",sw.getAttribute("aria-checked")!=="true"?"true":"false");});
   document.getElementById("fieldForm").addEventListener("submit",function(e){e.preventDefault();
@@ -710,10 +923,11 @@ function openSettings(focusFont){
   '<div class="group">Vault</div><div class="rows accent" style="--accent:rgba(11,107,255,.60)">'+
     '<button class="rowitem" data-action="change-pin"><span class="aic" style="background:linear-gradient(140deg,#d97706,#f5a623)">'+I.key+'</span><span class="grow">Αλλαγή PIN<small>6ψήφιο, με έλεγχο εύκολων συνδυασμών</small></span><span class="chev">'+I.chev+'</span></button>'+
     '<button class="rowitem" data-action="backup"><span class="aic" style="background:linear-gradient(140deg,#0a2a66,#0b6bff)">'+I.shield+'</span><span class="grow">Κρυπτογραφημένο backup<small>Αρχείο + recovery code φυλαγμένο χωριστά</small></span><span class="chev">'+I.chev+'</span></button>'+
+    '<button class="rowitem" data-action="reset-demo"><span class="aic" style="background:linear-gradient(140deg,#667085,#344054)">'+I.trash+'</span><span class="grow">Επαναφορά demo δεδομένων<small>Σβήνει τις τοπικές αλλαγές και τις φωτογραφίες του demo</small></span><span class="chev">'+I.chev+'</span></button>'+
     '<button class="rowitem" data-action="info"><span class="aic" style="background:linear-gradient(140deg,#0b6bff,#00a3ff)">'+I.info+'</span><span class="grow">Τι κάνει η εφαρμογή<small>Όλες οι λειτουργίες με απλά λόγια</small></span><span class="chev">'+I.chev+'</span></button>'+
   '</div>'+
   '<button class="btn btn-ghost" style="width:100%;margin-top:20px" data-action="lock-now">'+I.lock+' Κλείδωμα τώρα</button>'+
-  '<p class="note" style="text-align:center">Demo · μόνο ψεύτικα δεδομένα · τίποτα δεν αποθηκεύεται ή αποστέλλεται.</p>');
+  '<p class="note" style="text-align:center">Demo v1.4 · μόνο ψεύτικα δεδομένα · τοπικά σε αυτό το πρόγραμμα περιήγησης, τίποτα δεν αποστέλλεται σε server.</p>');
   document.getElementById("fontRange").addEventListener("input",function(e){setFont(e.target.value/100,false);});
 }
 function setFont(v,rerenderSheet){
@@ -754,7 +968,7 @@ function deriveKey(code,salt,iterations){
 }
 function encryptBackup(code){
   var iterations=210000,salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
-  var payload=JSON.stringify({app:"prosopika-eggrafa",version:2,demo:true,exportedAt:new Date().toISOString(),people:serializePeople()});
+  var payload=JSON.stringify({app:"prosopika-eggrafa",version:3,demo:true,exportedAt:new Date().toISOString(),people:serializePeople()});
   return deriveKey(code,salt,iterations).then(function(key){
     return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},key,new TextEncoder().encode(payload));
   }).then(function(cipher){
@@ -852,16 +1066,289 @@ function scanTips(docId){
   if(docId==="adt"||docId==="passport")base+='<li>Απόφυγε αντανακλάσεις στο πλαστικοποιημένο μέρος — γείρε ελαφρά το έγγραφο.</li>';
   return '<div class="tips"><b>Για καθαρή ανάγνωση</b><ul>'+base+'</ul></div>';
 }
-function extractedTemplate(docId,pName){
-  function row(label,value,sens){return {label:label,value:value,sensitive:!!sens,include:true};}
-  if(docId==="adt")return [row("Ονοματεπώνυμο",pName),row("ΑΔΤ","ΑΒ 123456",1),row("Ημερομηνία γέννησης","01/01/1990",1),row("Ημερομηνία έκδοσης","01/01/2020")];
-  if(docId==="passport")return [row("Ονοματεπώνυμο",pName),row("Αρ. διαβατηρίου","AB1234567",1),row("Ημερομηνία λήξης","01/01/2030",1)];
-  if(docId==="card")return [row("Αριθμός κάρτας","4242 4242 4242 4242",1),row("Κάτοχος",pName.toUpperCase()),row("Λήξη κάρτας","12/28",1),row("Τράπεζα","Demo Bank")];
-  return [row("Τίτλος εγγράφου",""),row("Αριθμός εγγράφου","",1),row("Ημερομηνία","")];
+/* ---- real on-device OCR (Tesseract.js / WebAssembly, v1.4) ---- */
+var ocrWorker=null,ocrWorkerLangs="",ocrScriptPromise=null,ocrRunId=0;
+var OCR_CDN="https://cdn.jsdelivr.net/npm/tesseract.js@5.0.5/dist/tesseract.min.js";
+function ocrStatusGreek(status){
+  var map={
+    "loading tesseract core":"Φόρτωση μηχανής OCR…",
+    "initializing tesseract":"Αρχικοποίηση μηχανής OCR…",
+    "loading language traineddata":"Κατέβασμα γλώσσας OCR (μόνο την πρώτη φορά)…",
+    "initializing api":"Προετοιμασία OCR…",
+    "recognizing text":"Ανάγνωση κειμένου από τη φωτογραφία…"
+  };
+  return map[status]||"Επεξεργασία OCR…";
+}
+function updateOcrProgress(status,progress){
+  if(!scan)return;
+  scan.ocrStatus=ocrStatusGreek(status);
+  if(typeof progress==="number"&&isFinite(progress))scan.ocrProgress=Math.max(0,Math.min(1,progress));
+  var st=document.getElementById("ocrStatus"),bar=document.getElementById("ocrBar"),pct=document.getElementById("ocrPct");
+  if(st)st.textContent=scan.ocrStatus;
+  if(bar)bar.style.width=Math.round((scan.ocrProgress||0)*100)+"%";
+  if(pct)pct.textContent=Math.round((scan.ocrProgress||0)*100)+"%";
+}
+function loadTesseractScript(){
+  if(window.Tesseract&&window.Tesseract.createWorker)return Promise.resolve(window.Tesseract);
+  if(ocrScriptPromise)return ocrScriptPromise;
+  ocrScriptPromise=new Promise(function(resolve,reject){
+    var script=document.createElement("script");
+    script.src=OCR_CDN;script.async=true;script.id="tesseractCdn";
+    var timer=setTimeout(function(){cleanup();reject(new Error("ocr-load-timeout"));},45000);
+    function cleanup(){clearTimeout(timer);}
+    script.onload=function(){
+      cleanup();
+      if(window.Tesseract&&window.Tesseract.createWorker)resolve(window.Tesseract);
+      else{script.remove();reject(new Error("ocr-load-failed"));}
+    };
+    script.onerror=function(){cleanup();script.remove();reject(new Error("ocr-load-failed"));};
+    document.head.appendChild(script);
+  }).catch(function(e){ocrScriptPromise=null;throw e;});
+  return ocrScriptPromise;
+}
+function resetOcrWorker(){
+  var w=ocrWorker;ocrWorker=null;ocrWorkerLangs="";
+  if(w&&w.terminate){try{var r=w.terminate();if(r&&r.catch)r.catch(function(){});}catch(e){}}
+}
+function withTimeout(promise,ms,label){
+  return Promise.race([promise,new Promise(function(_,reject){
+    setTimeout(function(){reject(new Error(label));},ms);
+  })]);
+}
+function getOcrWorker(langs){
+  if(ocrWorker&&ocrWorkerLangs===langs)return Promise.resolve(ocrWorker);
+  resetOcrWorker();
+  return loadTesseractScript().then(function(Tesseract){
+    return withTimeout(Tesseract.createWorker(langs,undefined,{
+      logger:function(m){updateOcrProgress(m.status,m.progress);}
+    }),90000,"ocr-worker-timeout");
+  }).then(function(worker){
+    ocrWorker=worker;ocrWorkerLangs=langs;return worker;
+  }).catch(function(e){resetOcrWorker();throw e;});
+}
+function luhnValid(digits){
+  if(!/^\d{13,19}$/.test(digits||""))return false;
+  var sum=0,alt=false;
+  for(var i=digits.length-1;i>=0;i--){
+    var d=+digits.charAt(i);
+    if(alt){d*=2;if(d>9)d-=9;}
+    sum+=d;alt=!alt;
+  }
+  return sum%10===0;
+}
+function groupCardNumber(digits){
+  return digits.replace(/(\d{4})(?=\d)/g,"$1 ");
+}
+function findCardNumber(text){
+  var candidates=[];
+  var re=/[0-9OoQIl|][0-9OoQIl|\s-]{11,}[0-9OoQIl|]/g,m;
+  while((m=re.exec(text))!==null){
+    var digits=m[0].replace(/[OoQ]/g,"0").replace(/[Il|]/g,"1").replace(/\D/g,"");
+    if(digits.length>=13&&digits.length<=19)candidates.push(digits);
+    if(m[0].length>40)re.lastIndex=m.index+1;
+  }
+  /* also try all digit runs joined across line breaks */
+  var joined=text.replace(/[OoQ]/g,"0").replace(/[Il|]/g,"1").replace(/[^\d]/g," ");
+  joined.split(/\s+/).forEach(function(part){
+    if(part.length>=13&&part.length<=19)candidates.push(part);
+  });
+  if(!candidates.length)return "";
+  candidates.sort(function(a,b){
+    var la=luhnValid(a)?1:0,lb=luhnValid(b)?1:0;
+    if(lb!==la)return lb-la;
+    return Math.abs(b.length-16)-Math.abs(a.length-16)||b.length-a.length;
+  });
+  return candidates[0];
+}
+function findExpiry(text){
+  var re=/(0[1-9]|1[0-2])\s*[\/\-.]\s*(\d{4}|\d{2})\b/g,m;
+  while((m=re.exec(text))!==null){
+    var yy=m[2].length===4?m[2].slice(2):m[2];
+    return m[1]+"/"+yy;
+  }
+  return "";
+}
+function cleanLines(text){
+  return String(text||"").split(/\r?\n/).map(function(l){return l.replace(/\s+/g," ").trim();})
+    .filter(function(l){return l.length>=2;});
+}
+function findNameLine(lines){
+  var bad=/BANK|CARD|VALID|EXPIRES|EXPIRY|DEBIT|CREDIT|PASSPORT|ΔΙΑΒΑΤΗΡΙΟ|ΤΑΥΤΟΤΗΤΑ|HELLENIC|ΕΛΛΗΝΙΚΗ|ΔΗΜΟΚΡΑΤΙΑ|REPUBLIC|FAKE|ΨΕΥΤΙΚΗ/;
+  var best="";
+  lines.forEach(function(line){
+    var candidate=line.replace(/\b\d{1,2}[\/\-.]\d{2,4}\b/g," ")
+      .replace(/[0-9\/]+/g," ").replace(/\s+/g," ").trim();
+    var words=candidate.split(/\s+/);
+    if(words.length<2||bad.test(candidate))return;
+    if(!/^[A-ZΑ-ΩΆΈΉΊΌΎΏ][A-ZΑ-ΩΆΈΉΊΌΎΏ\s.'-]{4,}$/.test(candidate))return;
+    if(candidate.length>best.length)best=candidate;
+  });
+  return best;
+}
+function ocrRow(label,value,sens,include){
+  return {label:label,value:value||"",sensitive:!!sens,include:include!==false};
+}
+function parseOcrResult(docId,text){
+  var lines=cleanLines(text),rows=[],luhn="notfound";
+  if(docId==="card"){
+    var number=findCardNumber(text);
+    if(number)luhn=luhnValid(number)?"valid":"invalid";
+    rows.push(ocrRow("Αριθμός κάρτας",number?groupCardNumber(number):"",1));
+    var holder=findNameLine(lines);
+    if(holder)rows.push(ocrRow("Κάτοχος",holder,0));
+    var expiry=findExpiry(text);
+    if(expiry)rows.push(ocrRow("Λήξη κάρτας",expiry,1));
+    var bank=lines.filter(function(l){return /BANK|ΤΡΑΠΕΖΑ/i.test(l);})[0];
+    if(bank)rows.push(ocrRow("Τράπεζα",bank,0));
+    if(!number&&!holder&&!expiry){
+      lines.slice(0,6).forEach(function(l,i){rows.push(ocrRow("Γραμμή OCR "+(i+1),l,1));});
+    }
+  }else if(docId==="passport"){
+    var mrz=lines.map(function(l){return l.replace(/\s/g,"");})
+      .filter(function(l){return l.indexOf("<<")>-1||/^[A-Z0-9<]{24,}$/.test(l);});
+    var pnum=(text.match(/\b[A-Z]{1,2}\d{6,9}\b/)||[""])[0];
+    var pname=findNameLine(lines);
+    if(pname)rows.push(ocrRow("Ονοματεπώνυμο",pname,0));
+    if(pnum)rows.push(ocrRow("Αρ. διαβατηρίου",pnum,1));
+    var pexp=findExpiry(text);
+    if(pexp)rows.push(ocrRow("Ημερομηνία λήξης",pexp,1));
+    mrz.slice(0,2).forEach(function(l,i){rows.push(ocrRow("MRZ γραμμή "+(i+1),l,1));});
+    if(!rows.length)lines.slice(0,8).forEach(function(l,i){rows.push(ocrRow("Γραμμή OCR "+(i+1),l,1));});
+  }else if(docId==="adt"){
+    var aname=findNameLine(lines);
+    if(aname)rows.push(ocrRow("Ονοματεπώνυμο",aname,0));
+    var adtMatch=text.match(/(?:^|\s)([Α-ΩA-Z]{1,2}\s?\d{6})(?=\s|$)/m);
+    var adt=adtMatch?adtMatch[1]:"";
+    if(adt)rows.push(ocrRow("ΑΔΤ",adt.replace(/\s+/g," "),1));
+    var dates=text.match(/\b\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}\b/g)||[];
+    dates.slice(0,3).forEach(function(d,i){rows.push(ocrRow(i===0?"Ημερομηνία (έλεγξε ποια είναι)":"Ημερομηνία "+(i+1),d,1));});
+    var used={};rows.forEach(function(r){used[r.value]=true;});
+    lines.filter(function(l){return !used[l];}).slice(0,8)
+      .forEach(function(l,i){rows.push(ocrRow("Γραμμή OCR "+(i+1),l,0,false));});
+    if(!rows.length)rows.push(ocrRow("","",1));
+  }else{
+    if(lines.length)lines.slice(0,10).forEach(function(l,i){rows.push(ocrRow("Γραμμή OCR "+(i+1),l,0,i<4));});
+    else rows.push(ocrRow("","",0));
+  }
+  return {rows:rows,luhn:luhn};
+}
+function ocrScore(docId,text,confidence){
+  var score=typeof confidence==="number"?confidence:0;
+  if(docId==="card"){
+    var number=findCardNumber(text);
+    if(number)score+=10;
+    if(number&&luhnValid(number))score+=25;
+    if(findExpiry(text))score+=5;
+  }
+  return score;
+}
+function loadScanSource(){
+  if(scan&&scan.blob&&window.createImageBitmap){
+    return createImageBitmap(scan.blob,{imageOrientation:"from-image"})
+      .catch(function(){return createImageBitmap(scan.blob);})
+      .then(function(bmp){return {source:bmp,width:bmp.width,height:bmp.height,close:function(){if(bmp.close)bmp.close();}};});
+  }
+  return new Promise(function(resolve,reject){
+    var img=new Image();
+    img.onload=function(){resolve({source:img,width:img.naturalWidth,height:img.naturalHeight,close:function(){}});};
+    img.onerror=function(){reject(new Error("image-load-failed"));};
+    img.src=scan.image;
+  });
+}
+function prepareOcrCanvases(){
+  return loadScanSource().then(function(src){
+    try{
+      var maxDim=Math.max(src.width,src.height);
+      var scale=1;
+      if(maxDim>1800)scale=1800/maxDim;
+      else if(maxDim<1400)scale=Math.min(2,1400/maxDim);
+      var w=Math.max(1,Math.round(src.width*scale)),h=Math.max(1,Math.round(src.height*scale));
+      var original=document.createElement("canvas");original.width=w;original.height=h;
+      var octx=original.getContext("2d");
+      octx.fillStyle="#ffffff";octx.fillRect(0,0,w,h);
+      octx.drawImage(src.source,0,0,w,h);
+      var enhanced=document.createElement("canvas");enhanced.width=w;enhanced.height=h;
+      var ectx=enhanced.getContext("2d");
+      ectx.drawImage(original,0,0);
+      var imgData=ectx.getImageData(0,0,w,h),data=imgData.data,sum=0,count=0;
+      for(var i=0;i<data.length;i+=16){sum+=0.299*data[i]+0.587*data[i+1]+0.114*data[i+2];count++;}
+      var mean=count?sum/count:128,invert=mean<115;
+      for(var j=0;j<data.length;j+=4){
+        var gray=0.299*data[j]+0.587*data[j+1]+0.114*data[j+2];
+        if(invert)gray=255-gray;
+        var v=(gray-128)*1.45+128;
+        v=v<0?0:(v>255?255:v);
+        data[j]=data[j+1]=data[j+2]=v;data[j+3]=255;
+      }
+      ectx.putImageData(imgData,0,0);
+      return {original:original,enhanced:enhanced};
+    }finally{src.close();}
+  });
+}
+function makeSampleCard(){
+  var canvas=document.createElement("canvas");canvas.width=1200;canvas.height=760;
+  var ctx=canvas.getContext("2d");
+  var grad=ctx.createLinearGradient(0,0,1200,760);
+  grad.addColorStop(0,"#f8fafc");grad.addColorStop(0.55,"#dbeafe");grad.addColorStop(1,"#bfdbfe");
+  ctx.fillStyle=grad;
+  if(ctx.roundRect){ctx.beginPath();ctx.roundRect(8,8,1184,744,48);ctx.fill();}
+  else ctx.fillRect(8,8,1184,744);
+  ctx.fillStyle="#0b3b8f";ctx.fillRect(8,8,1184,104);
+  ctx.fillStyle="#ffffff";ctx.font="700 44px Arial, sans-serif";
+  ctx.fillText("DEMO BANK",64,78);
+  ctx.font="700 30px Arial, sans-serif";ctx.textAlign="right";
+  ctx.fillText("FAKE CARD",1136,78);ctx.textAlign="left";
+  ctx.fillStyle="#f5c542";
+  if(ctx.roundRect){ctx.beginPath();ctx.roundRect(64,170,150,112,18);ctx.fill();}
+  else ctx.fillRect(64,170,150,112);
+  ctx.strokeStyle="#b8860b";ctx.lineWidth=4;ctx.strokeRect(64,170,150,112);
+  ctx.fillStyle="#0f172a";ctx.font="700 72px 'Courier New', monospace";
+  ctx.fillText("4242 4242 4242 4242",64,430);
+  ctx.font="600 30px Arial, sans-serif";ctx.fillStyle="#475569";
+  ctx.fillText("CARD HOLDER",64,540);
+  ctx.fillText("VALID THRU",760,540);
+  ctx.fillStyle="#0f172a";ctx.font="700 48px Arial, sans-serif";
+  ctx.fillText("NIKOS DEIGMA",64,610);
+  ctx.fillText("12/28",760,610);
+  ctx.font="600 28px Arial, sans-serif";ctx.fillStyle="#475569";
+  ctx.fillText("ΨΕΥΤΙΚΗ ΚΑΡΤΑ ΜΟΝΟ ΓΙΑ ΔΟΚΙΜΗ OCR",64,692);
+  return canvas;
+}
+function useSampleCard(){
+  if(!scan)openScan(state.personId);
+  clearScanImage();
+  scan.docId="card";scan.catId="bank";scan.isSample=true;
+  scan.fileName="Ψεύτικη κάρτα δοκιμής (δημιουργήθηκε μέσα στην εφαρμογή)";
+  var canvas=makeSampleCard();
+  if(canvas.toBlob){
+    canvas.toBlob(function(blob){
+      if(!scan)return;
+      if(blob){scan.blob=blob;scan.image=URL.createObjectURL(blob);scan.revoke=true;}
+      else{scan.image=canvas.toDataURL("image/png");scan.blob=null;scan.revoke=false;}
+      scan.step=2;renderScan();
+    },"image/png");
+  }else{
+    scan.image=canvas.toDataURL("image/png");scan.blob=null;scan.revoke=false;
+    scan.step=2;renderScan();
+  }
+}
+function clearScanImage(){
+  if(!scan)return;
+  if(scan.revoke&&scan.image)URL.revokeObjectURL(scan.image);
+  scan.image=null;scan.blob=null;scan.revoke=false;scan.fileName="";scan.isSample=false;
+}
+function clearScan(){
+  if(!scan)return;
+  ocrRunId++;
+  clearScanImage();
+  scan=null;
 }
 function openScan(personId){
+  if(scan)clearScan();
   scan={step:1,docId:"adt",personId:personId||state.personId||(state.people[0]&&state.people[0].id),
-    catId:"personal",image:null,fileName:"",keepImage:false,extracted:[],manual:false};
+    catId:"personal",image:null,blob:null,revoke:false,fileName:"",isSample:false,
+    extracted:[],manual:false,rawText:"",confidence:null,luhn:"notfound",errorMsg:"",
+    ocrStatus:"",ocrProgress:0};
   renderScan();
 }
 function scanSelects(prefix){
@@ -882,6 +1369,70 @@ function harvestScan(){
     scan.extracted[i].label=labels[i].value;scan.extracted[i].value=values[i].value;
   }
 }
+function runOcr(){
+  if(!scan||!scan.image)return;
+  var runId=++ocrRunId;
+  scan.manual=false;scan.step="reading";scan.errorMsg="";
+  scan.ocrStatus="Προετοιμασία φωτογραφίας…";scan.ocrProgress=0.02;
+  renderScan();
+  var langs=scan.docId==="card"?"eng":"ell+eng";
+  var canvases=null;
+  prepareOcrCanvases().then(function(prepared){
+    canvases=prepared;
+    if(runId!==ocrRunId||!scan)throw new Error("ocr-cancelled");
+    updateOcrProgress("loading language traineddata",0.05);
+    return getOcrWorker(langs);
+  }).then(function(worker){
+    if(runId!==ocrRunId||!scan)throw new Error("ocr-cancelled");
+    var params=scan.docId==="card"
+      ?{tessedit_pageseg_mode:"6",tessedit_char_whitelist:"0123456789/ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz -"}
+      :{tessedit_pageseg_mode:"3",tessedit_char_whitelist:""};
+    return Promise.resolve(worker.setParameters(params)).catch(function(){}).then(function(){return worker;});
+  }).then(function(worker){
+    updateOcrProgress("recognizing text",0.1);
+    return withTimeout(worker.recognize(canvases.enhanced),120000,"ocr-timeout")
+      .then(function(first){return {worker:worker,first:first};});
+  }).then(function(ctx){
+    if(runId!==ocrRunId||!scan)throw new Error("ocr-cancelled");
+    var data=ctx.first.data||{};
+    var text=data.text||"",confidence=typeof data.confidence==="number"?data.confidence:null;
+    var needSecond=(confidence===null||confidence<60)||
+      (scan.docId==="card"&&(!findCardNumber(text)||!luhnValid(findCardNumber(text))));
+    if(!needSecond)return {text:text,confidence:confidence,attempt:"βελτιωμένη εικόνα"};
+    updateOcrProgress("recognizing text",0.55);
+    var st=document.getElementById("ocrStatus");
+    if(st)st.textContent="Δεύτερη προσπάθεια με την αρχική εικόνα για καλύτερη ανάγνωση…";
+    return withTimeout(ctx.worker.recognize(canvases.original),120000,"ocr-timeout")
+      .then(function(second){
+        var d2=second.data||{},t2=d2.text||"",c2=typeof d2.confidence==="number"?d2.confidence:null;
+        if(ocrScore(scan.docId,t2,c2)>ocrScore(scan.docId,text,confidence))
+          return {text:t2,confidence:c2,attempt:"αρχική εικόνα"};
+        return {text:text,confidence:confidence,attempt:"βελτιωμένη εικόνα"};
+      });
+  }).then(function(result){
+    if(runId!==ocrRunId||!scan)return;
+    var parsed=parseOcrResult(scan.docId,result.text);
+    scan.rawText=result.text||"";
+    scan.confidence=result.confidence;
+    scan.ocrAttempt=result.attempt;
+    scan.luhn=parsed.luhn;
+    scan.extracted=parsed.rows.length?parsed.rows:[ocrRow("","",scan.docId==="card",true)];
+    scan.step=3;renderScan();
+  }).catch(function(e){
+    if(runId!==ocrRunId||!scan||(e&&e.message==="ocr-cancelled"))return;
+    resetOcrWorker();
+    scan.step="error";
+    var offline=(typeof navigator!=="undefined"&&navigator.onLine===false);
+    if(offline||(e&&/load|timeout/.test(e.message||""))){
+      scan.errorMsg="Δεν φορτώθηκε η μηχανή OCR. Την πρώτη φορά χρειάζεται internet για να κατέβουν η μηχανή και οι γλώσσες OCR από CDN — η ίδια η φωτογραφία δεν ανεβαίνει πουθενά. Έλεγξε τη σύνδεση και δοκίμασε ξανά, ή συνέχισε με χειροκίνητη καταχώρηση.";
+    }else if(e&&e.message==="image-load-failed"){
+      scan.errorMsg="Η φωτογραφία δεν διαβάστηκε από το πρόγραμμα περιήγησης. Δοκίμασε άλλη φωτογραφία (JPG/PNG) ή χειροκίνητη καταχώρηση.";
+    }else{
+      scan.errorMsg="Το OCR απέτυχε σε αυτή την προσπάθεια. Δοκίμασε ξανά με καθαρότερη φωτογραφία, ή συνέχισε με χειροκίνητη καταχώρηση.";
+    }
+    renderScan();
+  });
+}
 function renderScan(){
   if(!scan)return;
   if(scan.step===1){
@@ -889,41 +1440,57 @@ function renderScan(){
       return '<button class="doc-opt'+(d.id===scan.docId?" on":"")+'" data-action="scan-doc" data-id="'+d.id+'" aria-pressed="'+(d.id===scan.docId)+'">'+
         '<span class="aic" style="background:'+d.grad+'">'+d.icon+'</span>'+d.name+'</button>';
     }).join("");
-    openSheet(sheetHead("Σκανάρισμα εγγράφου","Διάλεξε τύπο εγγράφου, καρτέλα και κατηγορία — μετά φωτογράφισε ή ανέβασε εικόνα.")+
+    openSheet(sheetHead("Σκανάρισμα εγγράφου","Πραγματικό OCR στη συσκευή. Διάλεξε τύπο εγγράφου, καρτέλα και κατηγορία — μετά φωτογράφισε ή ανέβασε εικόνα.")+
+      '<div class="okbox"><b>Η φωτογραφία μένει στη συσκευή</b> και επεξεργάζεται τοπικά· η εφαρμογή δεν την ανεβάζει σε server. Μόνο την <b>πρώτη φορά</b> χρειάζεται internet για να κατέβουν η μηχανή και οι γλώσσες OCR (Tesseract.js) από CDN.</div>'+
+      '<div class="warnbox">Demo με ψεύτικα δεδομένα: <b>μην στείλεις screenshot πραγματικής κάρτας</b> και μην αποθηκεύσεις ακόμη πραγματικά στοιχεία κάρτας. Ξεκίνα με την ψεύτικη κάρτα δοκιμής.</div>'+
       '<div class="group" style="margin-top:2px">Τύπος εγγράφου</div><div class="doc-grid">'+opts+'</div>'+
       '<div class="form">'+scanSelects("scan")+'</div>'+
       scanTips(scan.docId)+
       '<input class="hidden-file" id="scanCamera" type="file" accept="image/*" capture="environment" aria-label="Φωτογράφιση εγγράφου">'+
       '<input class="hidden-file" id="scanUpload" type="file" accept="image/*" aria-label="Ανέβασμα εικόνας εγγράφου">'+
-      '<button class="btn btn-blue" style="width:100%" data-action="scan-pick-camera">'+I.camera+' Φωτογράφιση με κάμερα</button>'+
+      '<button class="btn btn-blue" style="width:100%" data-action="scan-sample">'+I.bank+' Δοκιμή με ψεύτικη κάρτα</button>'+
+      '<p class="note" style="text-align:center;margin-top:7px">Ασφαλές τεστ: αριθμός 4242…, λήξη 12/28, όνομα NIKOS DEIGMA.</p>'+
+      '<button class="btn btn-ghost" style="width:100%;margin-top:10px" data-action="scan-pick-camera">'+I.camera+' Φωτογράφιση με κάμερα</button>'+
       '<button class="btn btn-ghost" style="width:100%;margin-top:10px" data-action="scan-pick-upload">'+I.upload+' Ανέβασμα εικόνας</button>'+
       '<button class="act" style="margin-top:8px" data-action="scan-manual"><span class="aic">'+I.edit+'</span><span>Χειροκίνητη καταχώρηση<small>Χωρίς φωτογραφία — γράφεις εσύ τα στοιχεία</small></span></button>');
     bindScanSelects("scan");
     ["scanCamera","scanUpload"].forEach(function(id){
       document.getElementById(id).addEventListener("change",function(e){
-        var file=e.target.files&&e.target.files[0];if(!file)return;
-        scan.fileName=file.name;
-        var reader=new FileReader();
-        reader.onload=function(){scan.image=String(reader.result);scan.step=2;renderScan();};
-        reader.readAsDataURL(file);
+        var file=e.target.files&&e.target.files[0];if(!file||!scan)return;
+        clearScanImage();
+        scan.blob=file;scan.image=URL.createObjectURL(file);scan.revoke=true;
+        scan.fileName=file.name;scan.isSample=false;
+        scan.step=2;renderScan();
       });
     });
   }else if(scan.step===2){
     var p=person(scan.personId);
     openSheet(sheetHead("Έλεγχος φωτογραφίας",docType(scan.docId).name+" → "+esc(p?p.name:"")+" · "+cat(scan.catId).name)+
-      '<img class="scan-preview" src="'+scan.image+'" alt="Φωτογραφία εγγράφου για έλεγχο">'+
-      '<p class="note" style="margin-top:4px">'+esc(scan.fileName||"Εικόνα εγγράφου")+' — είναι καθαρή και εστιασμένη, χωρίς γυαλάδα;</p>'+
+      (scan.isSample?'<div class="okbox"><b>Ψεύτικη κάρτα δοκιμής</b> που δημιουργήθηκε μέσα στην εφαρμογή. Αναμενόμενα: <b>4242 4242 4242 4242</b>, λήξη <b>12/28</b>, όνομα <b>NIKOS DEIGMA</b>.</div>':"")+
+      '<img class="scan-preview" src="'+scan.image+'" alt="Η ακριβής φωτογραφία εγγράφου που θα διαβαστεί">'+
+      '<p class="note" style="margin-top:4px">'+esc(scan.fileName||"Εικόνα εγγράφου")+' — αυτή ακριβώς η φωτογραφία θα διαβαστεί. Είναι καθαρή και εστιασμένη, χωρίς γυαλάδα;</p>'+
       scanTips(scan.docId)+
-      '<div class="rows accent" style="--accent:rgba(14,147,132,.6)"><div class="rowitem"><span class="aic" style="background:linear-gradient(140deg,#0e9384,#12b76a)">'+I.folder+'</span>'+
-      '<span class="grow">Αποθήκευση φωτογραφίας<small>Από προεπιλογή <b>όχι</b> — κρατάμε μόνο τα στοιχεία. Άνοιξέ το μόνο αν θέλεις και την εικόνα.</small></span>'+
-      '<button class="switch" role="switch" aria-checked="'+scan.keepImage+'" data-action="scan-keep-toggle" aria-label="Αποθήκευση φωτογραφίας εγγράφου"></button></div></div>'+
-      '<button class="btn btn-blue" style="width:100%;margin-top:16px" data-action="scan-read">'+I.scan+' Ανάγνωση στοιχείων</button>'+
+      '<div class="okbox">Η φωτογραφία <b>δεν αποθηκεύεται</b> και δεν ανεβαίνει σε server. Θα διαγραφεί από τη μνήμη μετά την αποθήκευση, την ακύρωση ή τη διαγραφή. Την πρώτη φορά το OCR χρειάζεται internet μόνο για τη μηχανή/γλώσσες.</div>'+
+      '<button class="btn btn-blue" style="width:100%;margin-top:6px" data-action="scan-read">'+I.scan+' Ανάγνωση με πραγματικό OCR</button>'+
       '<button class="btn btn-ghost" style="width:100%;margin-top:10px" data-action="scan-retake">Αλλαγή φωτογραφίας</button>'+
+      '<button class="btn btn-ghost" style="width:100%;margin-top:10px;color:var(--red)" data-action="scan-delete-photo">'+I.trash+' Διαγραφή φωτογραφίας</button>'+
       '<button class="act" style="margin-top:8px" data-action="scan-manual"><span class="aic">'+I.edit+'</span><span>Χειροκίνητη καταχώρηση<small>Αν η ανάγνωση δεν βγάζει νόημα</small></span></button>');
   }else if(scan.step==="reading"){
-    openSheet(sheetHead("Ανάγνωση στοιχείων","")+
-      '<div style="display:flex;align-items:center;gap:13px;padding:16px 2px"><span class="spin" style="border-color:rgba(11,107,255,.3);border-top-color:var(--blue)"></span>'+
-      '<span><b>Διαβάζω το έγγραφο…</b><br><span style="color:var(--muted);font-size:14px">Στο demo η ανάγνωση είναι προσομοίωση.</span></span></div>');
+    openSheet(sheetHead("Ανάγνωση με OCR","Πραγματική ανάγνωση στη συσκευή με Tesseract.js — η φωτογραφία δεν ανεβαίνει πουθενά.")+
+      '<div style="display:flex;align-items:center;gap:13px;padding:12px 2px 2px"><span class="spin" style="border-color:rgba(11,107,255,.3);border-top-color:var(--blue)"></span>'+
+      '<span><b id="ocrStatus">'+esc(scan.ocrStatus||"Προετοιμασία…")+'</b><br>'+
+      '<span style="color:var(--muted);font-size:14px">Γλώσσα: '+(scan.docId==="card"?"English (αριθμοί/όνομα κάρτας)":"Ελληνικά + English")+' · <span id="ocrPct">'+Math.round((scan.ocrProgress||0)*100)+'%</span></span></span></div>'+
+      '<div class="progress-track"><div class="progress-bar" id="ocrBar" style="width:'+Math.round((scan.ocrProgress||0)*100)+'%"></div></div>'+
+      '<p class="note">Την πρώτη φορά μπορεί να αργήσει, γιατί κατεβαίνουν η μηχανή και οι γλώσσες OCR. Μετά η ανάγνωση γίνεται τοπικά.</p>'+
+      '<button class="btn btn-ghost" style="width:100%;margin-top:12px" data-action="scan-cancel-ocr">Ακύρωση ανάγνωσης</button>');
+  }else if(scan.step==="error"){
+    openSheet(sheetHead("Το OCR δεν ολοκληρώθηκε","")+
+      '<div class="errbox">'+esc(scan.errorMsg)+'</div>'+
+      (scan.image?'<img class="scan-preview" src="'+scan.image+'" alt="Φωτογραφία εγγράφου">'+
+      '<button class="btn btn-blue" style="width:100%;margin-top:12px" data-action="scan-read">'+I.scan+' Δοκιμή ξανά</button>'+
+      '<button class="btn btn-ghost" style="width:100%;margin-top:10px" data-action="scan-retake">Αλλαγή φωτογραφίας</button>'+
+      '<button class="btn btn-ghost" style="width:100%;margin-top:10px;color:var(--red)" data-action="scan-delete-photo">'+I.trash+' Διαγραφή φωτογραφίας</button>':"")+
+      '<button class="act" style="margin-top:8px" data-action="scan-manual"><span class="aic">'+I.edit+'</span><span>Χειροκίνητη καταχώρηση<small>Γράφεις εσύ τα στοιχεία, χωρίς OCR</small></span></button>');
   }else if(scan.step===3){
     var rows=scan.extracted.map(function(r,i){
       return '<div class="extract-row">'+
@@ -933,16 +1500,51 @@ function renderScan(){
         '<button data-action="scan-sens-row" data-i="'+i+'" style="color:'+(r.sensitive?"var(--red)":"var(--muted)")+';font-weight:700;font-size:13px;padding:7px 2px 0;min-height:36px">'+(r.sensitive?"🔒 Ευαίσθητο — κρυμμένο από προεπιλογή":"Ευαίσθητο; Πάτα για κρύψιμο")+'</button></span>'+
         '<button class="row-del" data-action="scan-del-row" data-i="'+i+'" aria-label="Αφαίρεση γραμμής">'+I.trash+'</button></div>';
     }).join("");
-    openSheet(sheetHead("Έλεγχος στοιχείων","Διόρθωσε ό,τι χρειάζεται, ξετίκαρε ό,τι δεν θέλεις, και αποθήκευσε.")+
+    var meta="";
+    if(!scan.manual){
+      var conf=scan.confidence;
+      var confClass=conf===null?"warn":(conf>=75?"good":(conf>=50?"warn":"bad"));
+      meta='<div class="ocr-meta"><span class="ocr-pill '+confClass+'">Βεβαιότητα OCR: '+(conf===null?"—":Math.round(conf)+"%")+'</span>'+
+        (scan.ocrAttempt?'<span class="ocr-pill">Καλύτερη προσπάθεια: '+esc(scan.ocrAttempt)+'</span>':"");
+      if(scan.docId==="card"){
+        if(scan.luhn==="valid")meta+='<span class="ocr-pill good" id="luhnPill">Έλεγχος Luhn: έγκυρος αριθμός ✓</span>';
+        else if(scan.luhn==="invalid")meta+='<span class="ocr-pill bad" id="luhnPill">Έλεγχος Luhn: ΜΗ έγκυρος — κάποιο ψηφίο διαβάστηκε λάθος</span>';
+        else meta+='<span class="ocr-pill warn" id="luhnPill">Έλεγχος Luhn: δεν βρέθηκε αριθμός κάρτας</span>';
+      }
+      meta+='</div>';
+    }
+    openSheet(sheetHead("Έλεγχος στοιχείων","Διόρθωσε ό,τι χρειάζεται, ξετίκαρε ό,τι δεν θέλεις, και αποθήκευσε μόνο ό,τι εγκρίνεις.")+
       (scan.manual?'<div class="okbox">Χειροκίνητη καταχώρηση — γράψε ετικέτα και τιμή για κάθε πεδίο.</div>'
-        :'<div class="warnbox"><b>Demo:</b> η ανάγνωση εδώ είναι <b>προσομοίωση OCR</b> — τα πεδία παρακάτω είναι δείγμα για έλεγχο και διόρθωση, δεν διαβάστηκαν πραγματικά από τη φωτογραφία σου. Στην τελική έκδοση η ανάγνωση θα γίνεται στη συσκευή, χωρίς αποστολή εικόνας.</div>')+
+        :'<div class="warnbox"><b>Πραγματικό OCR, αλλά όχι αλάνθαστο:</b> τα πεδία παρακάτω διαβάστηκαν από τη φωτογραφία στη συσκευή σου. Έλεγξε κάθε ψηφίο — ειδικά σε ανάγλυφες κάρτες — πριν αποθηκεύσεις. Μην στείλεις screenshot πραγματικής κάρτας.</div>')+
+      (scan.isSample?'<div class="okbox"><b>Ψεύτικη κάρτα:</b> σύγκρινε με τα αναμενόμενα 4242 4242 4242 4242 · 12/28 · NIKOS DEIGMA για να δεις αν το OCR δούλεψε σωστά.</div>':"")+
+      (!scan.manual&&scan.confidence!==null&&scan.confidence<60?'<div class="warnbox"><b>Χαμηλή βεβαιότητα ανάγνωσης.</b> Πιθανόν η φωτογραφία είναι θολή, σκοτεινή ή με γυαλάδα. Έλεγξε τα πάντα ή ξαναφωτογράφισε με καλύτερο φως.</div>':"")+
+      meta+
+      (scan.image&&!scan.manual?'<img class="scan-preview" style="max-height:190px" src="'+scan.image+'" alt="Η φωτογραφία που διαβάστηκε από το OCR">':"")+
       rows+
       '<button class="add-dashed" data-action="scan-add-row">'+I.plus+' Προσθήκη γραμμής</button>'+
       '<div class="form">'+scanSelects("scanR")+'</div>'+
-      '<p class="note">'+(scan.keepImage?"Η φωτογραφία θα σημειωθεί ως αποθηκευμένη (demo: μόνο στη μνήμη).":"Η φωτογραφία <b>δεν</b> θα αποθηκευτεί — μόνο τα στοιχεία.")+'</p>'+
+      (!scan.manual?'<div class="group">Όλο το κείμενο που διάβασε το OCR</div><div class="ocr-raw">'+esc(scan.rawText&&scan.rawText.trim()?scan.rawText:"(δεν διαβάστηκε κείμενο)")+'</div>':"")+
+      '<p class="note">Η φωτογραφία του εγγράφου <b>δεν</b> θα αποθηκευτεί — μόνο τα τικαρισμένα, διορθωμένα πεδία. Η φωτογραφία διαγράφεται από τη μνήμη με την αποθήκευση ή το κλείσιμο.</p>'+
       '<button class="btn btn-blue" style="width:100%;margin-top:8px" data-action="scan-save">'+I.check+' Αποθήκευση στην καρτέλα</button>'+
       (scan.image?'<button class="btn btn-ghost" style="width:100%;margin-top:10px" data-action="scan-back-photo">Πίσω στη φωτογραφία</button>':""));
     bindScanSelects("scanR");
+    if(scan.docId==="card"&&!scan.manual){
+      var labels=document.querySelectorAll(".scan-label"),values=document.querySelectorAll(".scan-value");
+      for(var i=0;i<labels.length;i++){
+        if(labels[i].value==="Αριθμός κάρτας"){
+          (function(input){
+            input.addEventListener("input",function(){
+              var digits=input.value.replace(/\D/g,"");
+              var pill=document.getElementById("luhnPill");if(!pill)return;
+              if(!digits){pill.className="ocr-pill warn";pill.textContent="Έλεγχος Luhn: δεν βρέθηκε αριθμός κάρτας";}
+              else if(luhnValid(digits)){pill.className="ocr-pill good";pill.textContent="Έλεγχος Luhn: έγκυρος αριθμός ✓";}
+              else{pill.className="ocr-pill bad";pill.textContent="Έλεγχος Luhn: ΜΗ έγκυρος — κάποιο ψηφίο είναι λάθος";}
+            });
+          })(values[i]);
+          break;
+        }
+      }
+    }
   }
 }
 function saveScan(){
@@ -954,11 +1556,11 @@ function saveScan(){
     if(r.include&&r.label.trim()&&r.value.trim()){p.fields[scan.catId].push(f(r.label.trim(),r.value.trim(),r.sensitive));added++;}
   });
   if(!added){toast("Δεν υπάρχει συμπληρωμένο, τικαρισμένο πεδίο για αποθήκευση.");return;}
-  if(scan.keepImage&&scan.image)p.fields[scan.catId].push(f("Σαρωμένο έγγραφο",docType(scan.docId).name+" · φωτογραφία στη συσκευή (demo)",1));
-  var catId=scan.catId;scan=null;
+  var catId=scan.catId;
+  clearScan();
   closeSheet();state.personId=p.id;state.filter=catId;state.selected={};
   renderHome();showView("person");renderPerson();
-  toast("Αποθηκεύτηκαν "+added+" πεδία από το σκανάρισμα ✓");
+  toast("Αποθηκεύτηκαν "+added+" πεδία από το σκανάρισμα ✓ Η φωτογραφία διαγράφηκε.");
 }
 
 /* ---------------- lock ---------------- */
@@ -1050,12 +1652,13 @@ document.addEventListener("click",function(e){
   else if(a==="scan-doc"){scan.docId=el.getAttribute("data-id");scan.catId=docType(scan.docId).cat;renderScan();}
   else if(a==="scan-pick-camera")document.getElementById("scanCamera").click();
   else if(a==="scan-pick-upload")document.getElementById("scanUpload").click();
-  else if(a==="scan-retake"){scan.step=1;renderScan();}
-  else if(a==="scan-keep-toggle"){scan.keepImage=!scan.keepImage;el.setAttribute("aria-checked",scan.keepImage);}
-  else if(a==="scan-read"){scan.manual=false;scan.step="reading";renderScan();
-    setTimeout(function(){if(!scan)return;var pp=person(scan.personId);
-      scan.extracted=extractedTemplate(scan.docId,pp?pp.name:"");scan.step=3;renderScan();},1100);}
-  else if(a==="scan-manual"){scan.manual=true;scan.extracted=[{label:"",value:"",sensitive:false,include:true}];scan.step=3;renderScan();}
+  else if(a==="scan-sample")useSampleCard();
+  else if(a==="scan-retake"){clearScanImage();scan.step=1;renderScan();}
+  else if(a==="scan-delete-photo"){clearScanImage();scan.step=1;renderScan();toast("Η φωτογραφία του εγγράφου διαγράφηκε.");}
+  else if(a==="scan-read")runOcr();
+  else if(a==="scan-cancel-ocr"){ocrRunId++;resetOcrWorker();if(scan){scan.step=scan.image?2:1;renderScan();}toast("Η ανάγνωση ακυρώθηκε.");}
+  else if(a==="scan-manual"){clearScanImage();scan.manual=true;scan.rawText="";scan.confidence=null;
+    scan.extracted=[{label:"",value:"",sensitive:false,include:true}];scan.step=3;renderScan();}
   else if(a==="scan-toggle-row"){harvestScan();var ri=+el.getAttribute("data-i");scan.extracted[ri].include=!scan.extracted[ri].include;renderScan();}
   else if(a==="scan-sens-row"){harvestScan();var si2=+el.getAttribute("data-i");scan.extracted[si2].sensitive=!scan.extracted[si2].sensitive;renderScan();}
   else if(a==="scan-del-row"){harvestScan();scan.extracted.splice(+el.getAttribute("data-i"),1);renderScan();}
@@ -1074,7 +1677,39 @@ document.addEventListener("click",function(e){
     '<button class="btn btn-ghost" style="width:100%;margin-top:10px" data-action="close-sheet">Ακύρωση</button>');}
   else if(a==="confirm-delete"){var p=person(current.personId);p.fields[current.catId]=p.fields[current.catId].filter(function(y){return y.id!==current.fieldId;});
     delete state.selected[current.fieldId];closeSheet();renderHome();renderPerson();toast("Το πεδίο διαγράφηκε.");}
-  else if(a==="add-person")openAddPerson();
+  else if(a==="add-person")openAddPerson(false);
+  else if(a==="edit-person")openEditPerson(+el.getAttribute("data-id"),false);
+  else if(a==="photo-open")openPhotoSheet(+el.getAttribute("data-id"));
+  else if(a==="photo-pick"){
+    var pTarget=el.getAttribute("data-target"),pId=el.getAttribute("data-id")?+el.getAttribute("data-id"):null;
+    if(pTarget==="add"){var pn=document.getElementById("pName");if(pn)addDraft.name=pn.value;}
+    if(pTarget==="edit"){var en=document.getElementById("eName");if(en&&editDraft){editDraft.name=en.value;pId=editDraft.id;}}
+    pickPhoto(el.getAttribute("data-source"),pTarget,pId);
+  }
+  else if(a==="photo-remove"){
+    var rTarget=el.getAttribute("data-target");
+    if(rTarget==="person"){
+      var rp=person(+el.getAttribute("data-id"));
+      if(rp){delete rp.photo;savePeople();renderHome();
+        if(state.personId===rp.id&&!document.getElementById("view-person").hidden)renderPerson();
+        openPhotoSheet(rp.id);}
+      toast("Η φωτογραφία αφαιρέθηκε — φαίνονται τα αρχικά.");
+    }else if(rTarget==="edit"){
+      var en2=document.getElementById("eName");if(en2&&editDraft)editDraft.name=en2.value;
+      if(editDraft){editDraft.photo=null;openEditPerson(editDraft.id,true);}
+    }else{
+      var pn2=document.getElementById("pName");if(pn2)addDraft.name=pn2.value;
+      addDraft.photo=null;openAddPerson(true);
+    }
+  }
+  else if(a==="crop-confirm")confirmCrop();
+  else if(a==="crop-cancel")cancelCrop();
+  else if(a==="reset-demo"){
+    state.people=JSON.parse(JSON.stringify(DEMO_PEOPLE));
+    state.personId=null;state.selected={};state.revealed={};state.query="";state.viewMode="home";
+    savePeople();closeSheet();renderHome();showView("home");renderSelbar();
+    toast("Τα demo δεδομένα επαναφέρθηκαν ✓");
+  }
   else if(a==="add-field"){openFieldForm.catId=el.getAttribute("data-cat")||"personal";openFieldForm(false);}
   else if(a==="settings")openSettings(false);
   else if(a==="settings-font")openSettings(true);
@@ -1102,7 +1737,7 @@ document.addEventListener("click",function(e){
     }}
   else if(a==="restore-backup")openRestore();
   else if(a==="restore-pick-file")document.getElementById("restoreFile").click();
-  else if(a==="lock-now"){closeSheet();state.locked=true;state.entered="";state.revealed={};state.selected={};renderDots();renderPerson();
+  else if(a==="lock-now"){resetOcrWorker();closeSheet();state.locked=true;state.entered="";state.revealed={};state.selected={};renderDots();renderPerson();
     document.getElementById("lock").classList.remove("gone");toast("Κλειδώθηκε 🔒");}
 });
 document.addEventListener("keydown",function(e){
@@ -1112,7 +1747,7 @@ document.addEventListener("keydown",function(e){
 });
 
 /* ---------------- init ---------------- */
-renderKeypad();renderDots();renderHome();showView("home");
+loadPeople();renderKeypad();renderDots();renderHome();showView("home");
 </script>
 <script>
 if ("serviceWorker" in navigator) {
