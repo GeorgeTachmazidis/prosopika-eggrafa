@@ -1,29 +1,32 @@
 <!doctype html>
-<html lang="el">
+<html lang="el" data-bg="beige">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#2563eb">
+<meta name="theme-color" content="#F3EFE8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Έγγραφα">
-<meta name="description" content="Demo v1.8: προσωπικά έγγραφα μόνο στο κύριο κινητό, με χειροκίνητη καταχώρηση πεδίων, προαιρετική φωτογραφία προσώπου, PIN, Face ID και κρυπτογραφημένο backup. Μόνο ψεύτικα δεδομένα.">
+<meta name="description" content="Προσωπικά Έγγραφα v2.0: τοπικό κρυπτογραφημένο vault στο κινητό σου, χωρίς λογαριασμό, server ή cloud. PIN που ορίζεις εσύ, recovery code και κρυπτογραφημένο backup.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Προσωπικά Έγγραφα — Demo</title>
+<title>Προσωπικά Έγγραφα</title>
 <style>
   :root{
     color-scheme:light dark;
     --blue:#0b6bff; --blue2:#00a3ff; --violet:#7c3aed; --red:#e5484d; --gold:#d97706; --purple:#7c3aed; --green:#12a150;
-    --bg:#EEF1F5; --glow1:rgba(0,163,255,.20); --glow2:rgba(124,58,237,.13); --glow3:rgba(255,145,77,.12); --ink:#101828; --muted:#667085; --card:#ffffff; --card2:#f7f9fc; --line:rgba(16,24,40,.09);
+    --bg:#F3EFE8; --glow1:rgba(217,119,6,.13); --glow2:rgba(180,120,60,.10); --glow3:rgba(11,107,255,.07); --ink:#241a12; --muted:#6b5d4f; --card:#FFFDF9; --card2:#FAF6EE; --line:rgba(60,42,25,.14);
     --glass:rgba(255,255,255,.78); --empty-ink:#475467; --warn-ink:#92400e; --danger-ink:#c81e1e; --shadow:0 18px 45px rgba(20,45,95,.16),0 3px 10px rgba(20,45,95,.08);
     --soft:0 8px 24px rgba(20,45,95,.10); --fs:1;
   }
   @media (prefers-color-scheme:dark){
-    :root{--bg:#070b16;--ink:#f2f6ff;--muted:#9aa7bd;--card:#121a2c;--card2:#0d1424;--line:rgba(255,255,255,.16);--glass:rgba(18,26,44,.86);--shadow:0 16px 40px rgba(0,0,0,.45);--soft:0 6px 18px rgba(0,0,0,.32);--empty-ink:#c7d2e4;--warn-ink:#fcd34d;--danger-ink:#ff8589}
+    :root{--bg:#171310;--ink:#f7f0e6;--muted:#c9b8a4;--card:#26201a;--card2:#1e1915;--line:rgba(255,240,220,.18);--glass:rgba(38,32,26,.90);--shadow:0 16px 40px rgba(0,0,0,.50);--soft:0 6px 18px rgba(0,0,0,.36);--empty-ink:#d8c9b8;--warn-ink:#fcd34d;--danger-ink:#ff9a9e;--glow1:rgba(217,119,6,.16);--glow2:rgba(180,120,60,.12);--glow3:rgba(11,107,255,.08)}
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;min-height:100%}
@@ -79,7 +82,6 @@
   @media (max-width:380px){h2.title{font-size:calc(25px*var(--fs))}}
   .iconbtn{width:44px;height:44px;flex:none;border-radius:15px;background:var(--glass);border:1.5px solid var(--line);display:grid;place-items:center;box-shadow:var(--soft);font-weight:800}
   .iconbtn.info{font-family:Georgia,serif;font-style:italic;font-size:21px;color:var(--blue)}
-  .demo-tag{display:inline-flex;align-items:center;gap:6px;margin-top:9px;padding:5px 10px;border-radius:999px;background:rgba(217,119,6,.14);color:var(--gold);font-size:calc(11.5px*var(--fs));font-weight:800}
   .search{display:flex;align-items:center;gap:10px;background:var(--glass);border:1px solid var(--line);border-radius:17px;padding:0 14px;min-height:50px;box-shadow:var(--soft);margin:16px 0}
   .search input{flex:1;border:0;background:none;outline:none;font-size:calc(15px*var(--fs));min-height:48px;color:var(--ink)}
   .search input::placeholder{color:var(--muted)}
@@ -143,7 +145,6 @@
   .lock .shield{width:76px;height:76px;border-radius:26px;display:grid;place-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(12px);box-shadow:0 20px 40px rgba(0,0,0,.30)}
   .lock h2{margin:18px 0 5px;font-size:27px;letter-spacing:-.03em;text-align:center}
   .lock p{margin:0;color:rgba(255,255,255,.76);font-size:14.5px;text-align:center;line-height:1.5}
-  .lock .demo-tag{background:rgba(255,190,80,.20);color:#ffd28a}
   .pin-dots{display:flex;gap:15px;margin:27px 0 8px}
   .pin-dots i{width:15px;height:15px;border-radius:50%;border:2px solid rgba(255,255,255,.65);transition:background .15s,transform .15s}
   .pin-dots i.fill{background:#fff;transform:scale(1.12)}
@@ -155,8 +156,6 @@
   .key.small{font-size:13px;font-weight:750}
   .key.face{background:rgba(255,255,255,.18)}
   .face-pulse{animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.09);background:rgba(255,255,255,.34)}}
-  .autofill{margin-top:18px;min-height:44px;padding:10px 18px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);color:#fff;font-weight:750;font-size:14px}
-  .autofill b{letter-spacing:.16em}
   /* sheets */
   .backdrop{position:absolute;inset:0;z-index:70;background:rgba(4,10,24,.48);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .28s}
   .backdrop.on{opacity:1;pointer-events:auto}
@@ -170,7 +169,9 @@
   .sheet-head .grow{flex:1;min-width:0}
   .sheet-head h3{margin:0;font-size:calc(20px*var(--fs));letter-spacing:-.025em}
   .sheet-head p{margin:4px 0 0;color:var(--muted);font-size:calc(13.5px*var(--fs));line-height:1.5}
-  .x{width:38px;height:38px;border-radius:50%;background:var(--card2);display:grid;place-items:center;color:var(--muted)}
+  .x{width:44px;height:44px;flex:none;border-radius:50%;background:var(--card2);border:2px solid var(--muted);display:grid;place-items:center;color:var(--ink);box-shadow:var(--soft)}
+  .x:active{background:var(--line)}
+  .x:focus-visible{outline:3px solid rgba(11,107,255,.55);outline-offset:2px}
   .act{width:100%;display:flex;align-items:center;gap:13px;text-align:left;min-height:58px;padding:11px 13px;border-radius:18px;font-weight:700;font-size:calc(15.5px*var(--fs))}
   .act:active{background:var(--card2)}
   .act .aic{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:rgba(11,107,255,.11);color:var(--blue)}
@@ -240,8 +241,6 @@
   .info-item .aic{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;color:#fff;flex:none}
   .share-text{white-space:pre-wrap;word-break:break-word;background:var(--card2);border:1.5px solid var(--line);border-radius:18px;padding:13px 15px;font-size:calc(14.5px*var(--fs));line-height:1.6;margin-bottom:12px;max-height:150px;overflow-y:auto}
   .danger-outline{width:100%;min-height:54px;border:1.5px solid rgba(229,72,77,.55);color:var(--red);border-radius:18px;font-weight:780;display:flex;align-items:center;justify-content:center;gap:9px;background:rgba(229,72,77,.06);margin-top:14px}
-  .lock .demo-tag{font-size:10.5px;padding:4px 9px;opacity:.85;margin-top:12px}
-  .autofill{font-size:12.5px;min-height:40px;opacity:.9}
   /* backup / messages */
 .warnbox{border:1.5px solid rgba(217,119,6,.65);background:rgba(217,119,6,.10);border-radius:18px;padding:12px 14px;font-size:calc(13.5px*var(--fs));line-height:1.55;margin:12px 0}
   .errbox{border:1.5px solid rgba(229,72,77,.65);background:rgba(229,72,77,.09);color:var(--red);border-radius:18px;padding:12px 14px;font-size:calc(14px*var(--fs));font-weight:650;line-height:1.5;margin:12px 0}
@@ -341,7 +340,7 @@
   html[data-bg="beige"]{--bg:#F3EFE8;--card:#FFFDF9;--card2:#FAF6EE;--glow1:rgba(217,119,6,.13);--glow2:rgba(180,120,60,.10);--glow3:rgba(11,107,255,.07)}
   html[data-bg="bluegrey"]{--bg:#E8EEF5;--card:#ffffff;--card2:#F2F6FB;--glow1:rgba(11,107,255,.17);--glow2:rgba(0,163,255,.12);--glow3:rgba(124,58,237,.08)}
   @media (prefers-color-scheme:dark){
-    html[data-bg="grey"],html[data-bg="beige"],html[data-bg="bluegrey"]{--bg:#070b16;--card:#121a2c;--card2:#0d1424;--glow1:rgba(0,163,255,.20);--glow2:rgba(124,58,237,.14);--glow3:rgba(255,145,77,.10)}
+    html[data-bg="grey"],html[data-bg="beige"],html[data-bg="bluegrey"]{--bg:#171310;--card:#26201a;--card2:#1e1915;--ink:#f7f0e6;--muted:#c9b8a4;--line:rgba(255,240,220,.18);--glass:rgba(38,32,26,.90);--glow1:rgba(217,119,6,.16);--glow2:rgba(180,120,60,.12);--glow3:rgba(11,107,255,.08)}
   }
   .bg-choices{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
   .bg-choice{padding:9px 8px 11px;border-radius:19px;background:var(--card);border:2px solid var(--line);box-shadow:var(--soft);text-align:center;font-weight:750;font-size:calc(13px*var(--fs));line-height:1.25}
@@ -360,21 +359,40 @@
   .pa-preview.warn{border-color:rgba(217,119,6,.65);background:rgba(217,119,6,.10)}
   .field-hint-line{display:block;margin-top:3px;font-size:calc(12.5px*var(--fs));font-weight:650;color:var(--warn-ink)}
   .copyright{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:calc(12.5px*var(--fs));line-height:1.55}
+  .lock-inner{width:100%;max-width:430px;display:flex;flex-direction:column;align-items:center}
+  .lock-card{width:100%;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.24);border-radius:24px;padding:18px;margin-top:18px;backdrop-filter:blur(12px);text-align:left}
+  .lock-card h3{margin:0 0 10px;font-size:17px}
+  .lock-card ul{margin:0;padding-left:20px;line-height:1.55;font-size:14.5px;color:rgba(255,255,255,.90)}
+  .lock-card li{margin:7px 0}
+  .lock .btn{width:100%;margin-top:14px}
+  .lock-link{color:#fff;font-weight:750;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:10px}
+  .lock-input{width:100%;min-height:56px;border-radius:16px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;padding:13px 15px;font-size:17px;outline:none;text-align:center;letter-spacing:.08em}
+  .lock-input::placeholder{color:rgba(255,255,255,.55)}
+  .lock label{display:block;width:100%;text-align:left;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.75);margin:16px 0 7px}
+  .ack{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.24);border-radius:18px;padding:14px;margin-top:16px;color:#fff;font-size:14.5px;line-height:1.5}
+  .ack .switch{margin-top:2px;background:rgba(255,255,255,.28);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45)}
+  .ack .switch[aria-checked="true"]{background:var(--green)}
+  .recovery-big{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:clamp(17px,5.4vw,22px);font-weight:800;letter-spacing:.06em;text-align:center;background:rgba(0,0,0,.28);border:1.5px dashed rgba(255,255,255,.55);border-radius:18px;padding:18px 10px;word-break:break-all;width:100%}
+  .lock .btn:disabled{opacity:.45;cursor:default}
+  .pin-dots{flex-wrap:wrap;justify-content:center;max-width:320px}
+  .key.ok{font-size:15px;font-weight:850;background:rgba(255,255,255,.28)}
+  .key:disabled{opacity:.4}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="stage">
-  <aside class="side" aria-label="Παρουσίαση demo">
-    <span class="pill"><i></i> DEMO PROTOTYPE · ΜΟΝΟ ΨΕΥΤΙΚΑ ΔΕΔΟΜΕΝΑ</span>
-    <h1>Προσωπικά έγγραφα,<br><em>χωρίς ψάξιμο</em> σε συρτάρια.</h1>
-    <p class="lead">Μια καρτέλα για κάθε πρόσωπο, με φωτογραφία ή αρχικά και πέντε βασικά πεδία. Οι προαιρετικές κατηγορίες — Τράπεζα, Οχήματα, Άλλο — εμφανίζονται μόνο όταν προσθέσεις πεδίο εκεί. Τα στοιχεία γράφονται χειροκίνητα, χωρίς φωτογραφίες καρτών ή εγγράφων. Όλα μένουν μόνο στο κύριο κινητό — χωρίς λογαριασμό, χωρίς sync, χωρίς καθαρά στοιχεία σε cloud.</p>
+  <aside class="side" aria-label="Παρουσίαση εφαρμογής">
+    <span class="pill"><i></i> ΕΚΔΟΣΗ 2.0 · ΔΩΡΕΑΝ · ΧΩΡΙΣ ΛΟΓΑΡΙΑΣΜΟ</span>
+    <h1>Προσωπικά έγγραφα,<br><em>μόνο στο κινητό σου.</em></h1>
+    <p class="lead">Μια καρτέλα για κάθε πρόσωπο — Ονοματεπώνυμο, ΑΦΜ, ΑΜΚΑ, ΑΔΤ, ομάδα αίματος και, μόνο αν τα χρειάζεσαι, διεύθυνση με ΤΚ, Προσωπικός Αριθμός, διαβατήριο, IBAN, όχημα, ΚΤΕΟ και ΚΕΚ με προειδοποιήσεις λήξης. Χωρίς φωτογραφίες εγγράφων, χωρίς ψάξιμο σε συρτάρια.</p>
     <div class="feat">
-      <div><span class="ic" style="background:linear-gradient(140deg,#0b6bff,#00a3ff)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg></span><div><b>Μόνο στο κύριο κινητό</b><span>Τοπική κρυπτογραφημένη βάση στην τελική έκδοση. Το demo κρατά τα ψεύτικα δεδομένα και τις φωτογραφίες μόνο τοπικά σε αυτό το πρόγραμμα περιήγησης.</span></div></div>
-      <div><span class="ic" style="background:linear-gradient(140deg,#7c3aed,#b04dff)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M9 10h.01M15 10h.01M9.5 15c.7.8 1.6 1.2 2.5 1.2s1.8-.4 2.5-1.2"/></svg></span><div><b>PIN + Face ID</b><span>Ξεκλείδωμα με 6ψήφιο PIN ή βιομετρικά, απόκρυψη ευαίσθητων πεδίων.</span></div></div>
-      <div><span class="ic" style="background:linear-gradient(140deg,#d97706,#f59e0b)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9.5 12l2 2 3.5-4"/></svg></span><div><b>Κρυπτογραφημένο backup</b><span>Πραγματική κρυπτογράφηση AES-256-GCM με recovery code φυλαγμένο χωριστά, για απώλεια κινητού.</span></div></div>
+      <div><span class="ic" style="background:linear-gradient(140deg,#0b6bff,#00a3ff)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg></span><div><b>Τοπικά, κρυπτογραφημένα</b><span>Δεν υπάρχει server, λογαριασμός, cloud ή tracking. Τα στοιχεία αποθηκεύονται μόνο σε αυτή τη συσκευή, κρυπτογραφημένα με AES-256-GCM.</span></div></div>
+      <div><span class="ic" style="background:linear-gradient(140deg,#7c3aed,#b04dff)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span><div><b>PIN που ορίζεις εσύ</b><span>Στο πρώτο άνοιγμα ενημερώνεσαι, μετά δημιουργείς δικό σου PIN 6–12 ψηφίων. Κανένα προεπιλεγμένο PIN, καμία πίσω πόρτα.</span></div></div>
+      <div><span class="ic" style="background:linear-gradient(140deg,#d97706,#f59e0b)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9.5 12l2 2 3.5-4"/></svg></span><div><b>Recovery code + backup</b><span>Κρυπτογραφημένο backup για απώλεια κινητού. Το recovery code φυλάσσεται χωριστά — χωρίς PIN και recovery, τα δεδομένα δεν ανακτώνται.</span></div></div>
     </div>
-    <p class="lead" style="font-size:14px">Demo PIN: <b>246810</b> · μόνο ψεύτικα δεδομένα. Πάτα το <b>i</b> για πληροφορίες και <b>Ρυθμίσεις → Εμφάνιση</b> για να διαλέξεις ανάμεσα σε 3 φόντα πριν την κύρια έκδοση.</p>
+    <div class="row"><button class="btn btn-blue" data-action="copy-forum">Αντιγραφή κειμένου παρουσίασης</button></div>
+    <p class="lead" style="font-size:14px;margin-top:14px">Ζεστό μπεζ φόντο από προεπιλογή. Αν το κινητό είναι σε dark mode, η εφαρμογή ακολουθεί αυτόματα με ζεστό σκούρο θέμα — το μπεζ δεν επιβάλλει φωτεινό.</p>
   </aside>
 
   <main class="phone-wrap">
@@ -395,14 +413,7 @@
         </nav>
 
         <div class="lock" id="lock" role="dialog" aria-label="Οθόνη κλειδώματος">
-          <div class="shield" id="lockIcon"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><rect x="9.2" y="10.5" width="5.6" height="5" rx="1.2"/><path d="M10.4 10.5V9a1.6 1.6 0 0 1 3.2 0v1.5"/></svg></div>
-          <h2>Προσωπικά Έγγραφα</h2>
-          <p>Μόνο σε αυτό το κινητό.<br>Εισάγετε PIN ή χρησιμοποιήστε Face ID.</p>
-          <span class="demo-tag">DEMO v1.8 · ΨΕΥΤΙΚΑ ΔΕΔΟΜΕΝΑ</span>
-          <div class="pin-dots" id="pinDots" aria-label="PIN"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <div class="pin-err" id="pinErr" aria-live="polite"></div>
-          <div class="keypad" id="keypad"></div>
-          <button class="autofill" data-action="autofill">Demo PIN&nbsp; <b>246810</b> · συμπλήρωση</button>
+          <div class="lock-inner" id="lockInner"></div>
         </div>
 
         <div class="backdrop" id="backdrop" data-action="close-sheet"></div>
@@ -448,7 +459,7 @@ var I = {
   moon:   svg('<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',19),
   key:    svg('<circle cx="8" cy="15.5" r="4.5"/><path d="M11.3 12.2L20 3.5M16.5 7l3 3M13.8 9.7l2.4 2.4"/>',19),
   dl:     svg('<path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/>',19),
-  x:      svg('<path d="M6 6l12 12M18 6L6 18"/>',17),
+  x:      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg>',
   clip:   svg('<rect x="6" y="4.5" width="12" height="16.5" rx="2"/><path d="M9.5 4.5a2.5 2.5 0 0 1 5 0"/>',19),
   tag:    svg('<path d="M3.5 12.5v-8a1 1 0 0 1 1-1h8L21 12l-8.5 8.5z"/><circle cx="8" cy="8" r="1.6" fill="currentColor" stroke="none"/>',15),
   camera: svg('<path d="M4 8h3l2-2.5h6L17 8h3a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 8z"/><circle cx="12" cy="13.5" r="3.6"/>',22)
@@ -480,8 +491,8 @@ var OPTIONAL_PRESETS=[
   {label:"Άδεια κυκλοφορίας",cat:"vehicles",sensitive:true,sub:"Στοιχεία άδειας"},
   {label:"Δίπλωμα οδήγησης",cat:"vehicles",sensitive:true,sub:"Αριθμός διπλώματος"},
   {label:"Ασφάλεια οχήματος",cat:"vehicles",sensitive:false,sub:"Εταιρεία / λήξη"},
-  {label:"ΚΤΕΟ οχήματος",cat:"vehicles",sensitive:false,sub:"Πινακίδα / σημείωση + λήξη"},
-  {label:"ΚΕΚ οχήματος",cat:"vehicles",sensitive:false,sub:"Κάρτα Ελέγχου Καυσαερίων + λήξη"}
+  {label:"ΚΤΕΟ οχήματος",cat:"vehicles",sensitive:false,sub:"Ημερομηνία λήξης — πινακίδα προαιρετικά"},
+  {label:"ΚΕΚ οχήματος",cat:"vehicles",sensitive:false,sub:"Κάρτα Ελέγχου Καυσαερίων — λήξη, πινακίδα προαιρετικά"}
 ];
 
 
@@ -588,7 +599,7 @@ var FIELD_RULES={
       if(t.slice(0,2)==="GR"&&t.length!==27)return{error:"Το ελληνικό IBAN έχει ακριβώς 27 χαρακτήρες (έχεις γράψει "+t.length+"/27)."};
       if(t.length<15)return{error:"Το IBAN φαίνεται ελλιπές ("+t.length+" χαρακτήρες)."};
       if(!ibanMod97Ok(t))return{warning:"Ο έλεγχος εγκυρότητας (mod-97) του IBAN δεν ταιριάζει — πιθανό τυπογραφικό."};return{};}},
-  card:{max:19,inputmode:"numeric",hint:"Μόνο αριθμός κάρτας — ποτέ CVV",count:digitsOnly,
+  card:{max:19,inputmode:"numeric",hint:"Μόνο αριθμός κάρτας — ποτέ CVV ή PIN κάρτας",count:digitsOnly,
     normalize:function(v){return group4(digitsOnly(v).slice(0,19));},
     validate:function(v){var t=digitsOnly(v);if(!t)return{};
       if(t.length<13)return{error:"Ο αριθμός κάρτας φαίνεται ελλιπής ("+t.length+" ψηφία, συνήθως 16)."};
@@ -599,10 +610,10 @@ var FIELD_RULES={
   vehicleDoc:{max:15,inputmode:"text",hint:"Γράμματα, ψηφία και παύλα",count:function(v){return upperAlnum(v,true);},
     normalize:function(v){return upperAlnum(v,true).slice(0,15);},
     validate:function(){return{};}},
-  kteo:{max:60,inputmode:"text",hint:"Πινακίδα ή σημείωση — ή άφησέ το κενό και βάλε μόνο λήξη",count:function(v){return String(v||"");},
+  kteo:{max:60,inputmode:"text",hint:"Η βασική πληροφορία είναι η ημερομηνία λήξης παρακάτω",count:function(v){return String(v||"");},
     normalize:function(v){return String(v||"").slice(0,60);},
     validate:function(v){if(v.length>60)return{error:"Η σημείωση ΚΤΕΟ μπορεί να έχει έως 60 χαρακτήρες."};return{};}},
-  kek:{max:60,inputmode:"text",hint:"Κάρτα Ελέγχου Καυσαερίων — πινακίδα ή σημείωση, ή μόνο λήξη",count:function(v){return String(v||"");},
+  kek:{max:60,inputmode:"text",hint:"Η βασική πληροφορία είναι η ημερομηνία λήξης παρακάτω",count:function(v){return String(v||"");},
     normalize:function(v){return String(v||"").slice(0,60);},
     validate:function(v){if(v.length>60)return{error:"Η σημείωση ΚΕΚ μπορεί να έχει έως 60 χαρακτήρες."};return{};}},
   tk:{max:5,exact:5,inputmode:"numeric",hint:"Ταχυδρομικός κώδικας — 5 ψηφία",count:digitsOnly,
@@ -788,11 +799,17 @@ function personExpiryAlerts(p){
   });});
   return out.sort(function(a,b){return a.info.days-b.info.days;});
 }
-function expiryControlHTML(value){
-  return '<label for="fExpiry">Ημερομηνία λήξης (προαιρετικά)</label>'+
-    '<div class="expiry-row"><input id="fExpiry" type="date" aria-label="Ημερομηνία λήξης" value="'+esc(value||"")+'">'+
-    '<button type="button" class="btn btn-ghost" id="clearExpiry">Καθαρισμός</button></div>'+
-    '<p class="note" style="margin-top:7px">Παρελθούσα ημερομηνία επιτρέπεται — θα σημαίνεται ως ληγμένο.</p>';
+function expiryControlHTML(value,required,label){
+  return '<label for="fExpiry">Ημερομηνία λήξης'+(label?" "+esc(label):"")+(required?' * (υποχρεωτική)':' (προαιρετικά)')+'</label>'+
+    '<div class="expiry-row"><input id="fExpiry" type="date" aria-label="Ημερομηνία λήξης" value="'+esc(value||"")+'"' +'>'+
+    (required?"":'<button type="button" class="btn btn-ghost" id="clearExpiry">Καθαρισμός</button>')+'</div>'+
+    '<p class="note" style="margin-top:7px">'+(required?"Αυτή είναι η βασική πληροφορία του πεδίου. ":"")+'Παρελθούσα ημερομηνία επιτρέπεται — θα σημαίνεται ως ληγμένο.</p>';
+}
+function isKteoKekLabel(label){var n=normalizeLabel(label).replace(/\u03c2/g,"\u03c3");return n==="κτεοοχηματοσ"||n==="κτεο"||n==="κεκοχηματοσ"||n==="κεκ";}
+function fieldHasContent(x){return !!x&&(!!String(x.value||"").trim()||validExpiry(x.expiryDate));}
+function isForbiddenSecretLabel(label){
+  var n=normalizeLabel(label);
+  return n==="cvv"||n==="cvc"||n.indexOf("cvv")>-1||n.indexOf("cvc")>-1||n==="pinκαρτασ"||n==="κωδικοσκαρτασ"||n==="pin"||n==="κωδικοσpin";
 }
 function wireExpiry(){
   var btn=document.getElementById("clearExpiry"),input=document.getElementById("fExpiry");
@@ -874,7 +891,7 @@ function fieldHintLineHTML(x,p){
 function addressInputsHTML(prefix,sub){
   sub=sub||{street:"",postalCode:"",city:""};
   return '<label for="'+prefix+'Street">Διεύθυνση (οδός & αριθμός)</label>'+
-    '<input id="'+prefix+'Street" type="text" placeholder="π.χ. Οδός Παραδείγματος 1" value="'+esc(sub.street||"")+'" autocomplete="street-address">'+
+    '<input id="'+prefix+'Street" type="text" placeholder="π.χ. Οδός και αριθμός" value="'+esc(sub.street||"")+'" autocomplete="street-address">'+
     '<div class="addr-grid"><div><label for="'+prefix+'Tk">ΤΚ</label>'+
     '<input id="'+prefix+'Tk" type="text" placeholder="12345" value="'+esc(sub.postalCode||"")+'" autocomplete="postal-code"></div>'+
     '<div><label for="'+prefix+'City">Πόλη (προαιρετικά)</label>'+
@@ -898,9 +915,13 @@ function readAddressInputs(prefix,msgEl){
   return{value:formatAddress(sub),address:sub};
 }
 
-/* ---------------- fake demo data ---------------- */
+/* ---------------- data model ---------------- */
 var seq = 100;
-function f(label,value,sensitive,core,expiry,address){var out={id:++seq,label:label,value:value,sensitive:!!sensitive};if(core)out.core=core;if(expiry)out.expiryDate=expiry;if(address)out.address=address;return out;}
+function randomId(){
+  if(window.crypto&&crypto.getRandomValues){var a=new Uint32Array(1);crypto.getRandomValues(a);return 100000+(a[0]%2000000000);}
+  return Date.now()+Math.floor(Math.random()*100000);
+}
+function f(label,value,sensitive,core,expiry,address){var out={id:randomId(),label:label,value:value,sensitive:!!sensitive};if(core)out.core=core;if(expiry)out.expiryDate=expiry;if(address)out.address=address;return out;}
 function normalizeLabel(label){
   var t=String(label||"").toLowerCase();
   if(t.normalize)t=t.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
@@ -975,42 +996,21 @@ function coreField(p,key){
   return null;
 }
 var state = {
-  pin:"246810", locked:true, entered:"", personId:null, filter:"all", query:"", viewMode:"home",
-  revealed:{}, selected:{}, selectionMode:false, settings:{biometrics:true, hideSensitive:true, clipboardClear:true, font:1, expiryDays:90, background:"grey"},
-  people:[
-    {id:1,name:"Νίκος Δείγμα",color:"#1d6fb8",grad:"linear-gradient(140deg,#0b6bff,#00c2ff)",fields:{
-      personal:[f("Ονοματεπώνυμο","Νίκος Δείγμα"),f("ΑΦΜ","123456783",1),f("Προσωπικός Αριθμός (Π.Α.)","AB1",1),f("ΑΔΤ","ΑΒ123456",1),f("Διαβατήριο","AB1234567",1,null,"2030-03-12"),f("Ημερομηνία γέννησης","01/01/1990",1),f("Διεύθυνση","Οδός Παραδείγματος 1, 10431 Αθήνα",0,null,null,{street:"Οδός Παραδείγματος 1",postalCode:"10431",city:"Αθήνα"})],
-      health:[f("ΑΜΚΑ","01019012341",1),f("ΑΜΑ","1234567",1),f("Ασφάλιση","Demo Ασφαλιστική"),f("Ομάδα αίματος","0+")],
-      bank:[f("IBAN","GR38 0110 1234 5678 9012 3456 789",1),f("Κάρτα","4242 4242 4242 4242",1,null,"2028-06-30"),f("Τράπεζα","Demo Bank")],
-      vehicles:[f("Πινακίδα","ΑΒΓ-1234"),f("Άδεια οδήγησης","123456789",1),f("Ασφάλεια οχήματος","DEMO-12345",0,null,"2027-01-20"),f("ΚΤΕΟ οχήματος","ΑΒΓ-1234",0,null,"2027-06-15"),f("ΚΕΚ οχήματος","ΑΒΓ-1234",0,null,"2027-02-10")],
-      other:[f("Αρ. παροχής ρεύματος","0000000000",1),f("Κάρτα βιβλιοθήκης","DEMO-001")]
-    }},
-    {id:2,name:"Μαρία Δείγμα",color:"#b91c1c",grad:"linear-gradient(140deg,#e5484d,#ff8a5c)",fields:{
-      personal:[f("Ονοματεπώνυμο","Μαρία Δείγμα"),f("ΑΦΜ","987654324",1),f("ΑΔΤ","ΓΔ654321",1)],
-      health:[f("ΑΜΚΑ","02029254329",1),f("Ομάδα αίματος","Α+")],
-      bank:[f("IBAN","GR46 0170 1234 5678 9012 3456 789",1)],
-      vehicles:[f("Πινακίδα","ΔΕΖ-5678")],
-      other:[]
-    }},
-    {id:3,name:"Άννα Δείγμα",color:"#6d28d9",grad:"linear-gradient(140deg,#7c3aed,#c04dff)",fields:{
-      personal:[f("Ονοματεπώνυμο","Άννα Δείγμα"),f("Ημερομηνία γέννησης","15/06/2016",1)],
-      health:[f("ΑΜΚΑ","15061698765",1),f("Παιδίατρος","Demo Ιατρείο")],
-      bank:[], vehicles:[], other:[f("Αρ. μαθητή","DEMO-2026")]
-    }}
-  ]
+  locked:true, entered:"", personId:null, filter:"all", query:"", viewMode:"home",
+  revealed:{}, selected:{}, selectionMode:false,
+  settings:{hideSensitive:true, clipboardClear:true, font:1, expiryDays:90, background:"beige", autoLockMinutes:5},
+  people:[]
 };
 function person(id){for(var i=0;i<state.people.length;i++)if(state.people[i].id===id)return state.people[i];return null;}
-function initials(name){return name.split(/\s+/).slice(0,2).map(function(w){return w.charAt(0);}).join("").toUpperCase();}
+function initials(name){return String(name||"?").split(/\s+/).slice(0,2).map(function(w){return w.charAt(0);}).join("").toUpperCase();}
 function validPhoto(v){return typeof v==="string"&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)&&v.length<500000;}
 function avatarInner(p){return validPhoto(p.photo)?'<img src="'+p.photo+'" alt="Φωτογραφία '+esc(p.name)+'">':esc(initials(p.name));}
 function avatarButton(p,hero){
-  return '<button type="button" class="avatar" data-action="photo-open" data-id="'+p.id+'" style="background:'+(p.color||"#1d6fb8")+'"'+
+  return '<button type="button" class="avatar" data-action="photo-open" data-id="'+p.id+'" style="background:'+(validColor(p.color)?p.color:"#1d6fb8")+'"'+
     ' aria-label="'+(validPhoto(p.photo)?"Αλλαγή φωτογραφίας":"Προσθήκη φωτογραφίας — Σέλφι ή Από γκαλερί")+' για '+esc(p.name)+'" title="Φωτογραφία προσώπου: Σέλφι ή Από γκαλερί">'+avatarInner(p)+(hero?'<span class="avatar-badge" aria-hidden="true">'+I.camera+'</span>':"")+'</button>';
 }
-state.people.forEach(ensureCoreFields);assignAvatarColors(state.people);
-var DEMO_PEOPLE=JSON.parse(JSON.stringify(state.people));
-var STORAGE_KEY="prosopika-eggrafa-demo-v14";
-var SETTINGS_KEY="prosopika-eggrafa-settings-v18";
+var VAULT_KEY="prosopika-eggrafa-vault-v2";
+var PREFS_KEY="prosopika-eggrafa-prefs-v2";
 var BG_CHOICES=[
   {id:"grey",name:"Απαλό γκρι",hex:"#EEF1F5"},
   {id:"beige",name:"Ζεστό μπεζ",hex:"#F3EFE8"},
@@ -1018,22 +1018,21 @@ var BG_CHOICES=[
 ];
 function validBackground(id){return BG_CHOICES.some(function(b){return b.id===id;});}
 function applyBackground(id){
-  if(!validBackground(id))id="grey";
+  if(!validBackground(id))id="beige";
   state.settings.background=id;
   document.documentElement.setAttribute("data-bg",id);
 }
 function saveSettings(){
-  try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(state.settings));}catch(e){}
+  try{localStorage.setItem(PREFS_KEY,JSON.stringify({background:state.settings.background,font:state.settings.font}));}catch(e){}
+  if(typeof schedulePersist==="function")schedulePersist(true);
 }
 function loadSettings(){
   try{
-    var raw=localStorage.getItem(SETTINGS_KEY);
+    var raw=localStorage.getItem(PREFS_KEY);
     if(raw){
       var saved=JSON.parse(raw);
       if(saved&&typeof saved==="object"){
-        ["biometrics","hideSensitive","clipboardClear"].forEach(function(k){if(typeof saved[k]==="boolean")state.settings[k]=saved[k];});
         if(typeof saved.font==="number"&&saved.font>=0.85&&saved.font<=1.25)state.settings.font=saved.font;
-        if([30,60,90].indexOf(saved.expiryDays)>-1)state.settings.expiryDays=saved.expiryDays;
         if(validBackground(saved.background))state.settings.background=saved.background;
       }
     }
@@ -1041,28 +1040,17 @@ function loadSettings(){
   applyBackground(state.settings.background);
   document.getElementById("app").style.setProperty("--fs",state.settings.font);
 }
-function savePeople(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({version:18,people:state.people}));}catch(e){}}
-function loadPeople(){
-  try{
-    var raw=localStorage.getItem(STORAGE_KEY);if(!raw)return;
-    var data=JSON.parse(raw);if(!data||!Array.isArray(data.people))return;
-    var grads=["linear-gradient(140deg,#0b6bff,#00c2ff)","linear-gradient(140deg,#e5484d,#ff8a5c)","linear-gradient(140deg,#7c3aed,#c04dff)","linear-gradient(140deg,#12a150,#34d399)"];
-    state.people=data.people.filter(function(p){return p&&typeof p.name==="string"&&p.name.trim();}).map(function(p,i){
-      var fields={};
-      CATS.forEach(function(c){
-        fields[c.id]=(p.fields&&Array.isArray(p.fields[c.id])?p.fields[c.id]:[]).filter(function(x){return x&&typeof x.label==="string"&&typeof x.value==="string";})
-          .map(function(x){var id=(typeof x.id==="number"&&x.id>0)?x.id:++seq;if(id>seq)seq=id;var out={id:id,label:x.label,value:x.value,sensitive:!!x.sensitive};if(coreDef(x.core))out.core=x.core;if(validExpiry(x.expiryDate))out.expiryDate=x.expiryDate;if(x.address&&typeof x.address==="object")out.address={street:String(x.address.street||"").slice(0,160),postalCode:digitsOnly(x.address.postalCode||x.address.tk||"").slice(0,5),city:String(x.address.city||"").slice(0,60)};return migrateField(out);});
-      });
-      var out={id:(typeof p.id==="number"&&p.id>0)?p.id:Date.now()+i,name:p.name.trim().slice(0,80),
-        color:validColor(p.color)?p.color:null,
-        grad:/^linear-gradient\(140deg,#[0-9a-fA-F]{6},#[0-9a-fA-F]{6}\)$/.test(p.grad||"")?p.grad:grads[i%grads.length],fields:fields};
-      ensureCoreFields(out);
-      if(validPhoto(p.photo))out.photo=p.photo;
-      return out;
-    });
-    assignAvatarColors(state.people);
-  }catch(e){}
+function sanitizeSettings(saved){
+  if(!saved||typeof saved!=="object")return;
+  ["hideSensitive","clipboardClear"].forEach(function(k){if(typeof saved[k]==="boolean")state.settings[k]=saved[k];});
+  if(typeof saved.font==="number"&&saved.font>=0.85&&saved.font<=1.25)state.settings.font=saved.font;
+  if([30,60,90].indexOf(saved.expiryDays)>-1)state.settings.expiryDays=saved.expiryDays;
+  if([1,5,15].indexOf(saved.autoLockMinutes)>-1)state.settings.autoLockMinutes=saved.autoLockMinutes;
+  if(validBackground(saved.background))state.settings.background=saved.background;
+  applyBackground(state.settings.background);
+  document.getElementById("app").style.setProperty("--fs",state.settings.font);
 }
+function savePeople(){if(typeof schedulePersist==="function")schedulePersist(false);}
 function fieldCount(p){return CATS.reduce(function(n,c){return n+p.fields[c.id].length;},0);}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function masked(v){var t=String(v).replace(/\s/g,"");return t.length>4?"•••• "+t.slice(-4):"••••";}
@@ -1071,10 +1059,18 @@ function isShown(field){return !field.sensitive || !state.settings.hideSensitive
 /* ---------------- toast / sheet ---------------- */
 var toastTimer=null;
 function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("on");},2600);}
-function openSheet(html){document.getElementById("sheetBody").innerHTML=html;document.getElementById("backdrop").classList.add("on");document.getElementById("sheet").classList.add("on");document.getElementById("sheetBody").scrollTop=0;}
-function closeSheet(){
+function openSheet(html){
+  if(state.locked)return;
+  document.getElementById("sheetBody").innerHTML=html;document.getElementById("backdrop").classList.add("on");document.getElementById("sheet").classList.add("on");document.getElementById("sheetBody").scrollTop=0;
+}
+function closeSheet(clearNow){
   document.getElementById("backdrop").classList.remove("on");document.getElementById("sheet").classList.remove("on");
   if(typeof cropState!=="undefined"&&cropState)cleanupCrop();
+  if(clearNow){document.getElementById("sheetBody").innerHTML="";return;}
+  setTimeout(function(){
+    if(!document.getElementById("sheet").classList.contains("on"))
+      document.getElementById("sheetBody").innerHTML="";
+  },400);
 }
 function sheetHead(title,sub){return '<div class="sheet-head"><div class="grow"><h3>'+title+'</h3>'+(sub?'<p>'+sub+'</p>':'')+'</div><button class="x" data-action="close-sheet" aria-label="Κλείσιμο">'+I.x+'</button></div>';}
 
@@ -1094,7 +1090,7 @@ function expiryAlertsHTML(){
     (all.length>5?'<p class="note" style="margin:4px 10px 10px">…και '+(all.length-5)+' ακόμη λήξεις στις καρτέλες.</p>':"")+'</div>';
 }
 function renderHome(){
-  savePeople();
+  if(typeof schedulePersist==="function")schedulePersist(false);
   var searching=state.viewMode==="search";
   var q=state.query.trim().toLowerCase();
   var qn=stripTonos(q).toLowerCase();
@@ -1103,7 +1099,8 @@ function renderHome(){
     if(stripTonos(p.name).toLowerCase().indexOf(qn)>-1)return true;
     return CATS.some(function(c){return p.fields[c.id].some(function(x){
       var info=expiryInfo(x);
-      var hay=x.label+" "+x.value+" "+displayValue(x,p)+(info?" λήξη λήγει ληγμένο "+fmtExpiry(x.expiryDate)+" "+info.text:"");
+      var canSearchValue=!x.sensitive||!state.settings.hideSensitive;
+      var hay=x.label+(canSearchValue?" "+x.value+" "+displayValue(x,p):"")+(info?" λήξη λήγει ληγμένο "+fmtExpiry(x.expiryDate)+" "+info.text:"");
       return stripTonos(hay).toLowerCase().indexOf(qn)>-1;
     });});
   });
@@ -1119,13 +1116,13 @@ function renderHome(){
     '<div class="header"><div class="header-top"><span class="eyebrow">Τοπικό vault</span><span class="header-actions">'+
     '<button class="iconbtn info" data-action="info" aria-label="Τι κάνει η εφαρμογή">i</button>'+
     '</span></div>'+
-    '<h2 class="title">'+(searching?"Αναζήτηση":"Προσωπικά Έγγραφα")+'</h2><span class="demo-tag">● DEMO v1.8 · μόνο ψεύτικα δεδομένα</span></div>'+
+    '<h2 class="title">'+(searching?"Αναζήτηση":"Προσωπικά Έγγραφα")+'</h2></div>'+
     '<div class="search">'+I.search+'<input id="searchInput" type="text" placeholder="Αναζήτηση προσώπου ή πεδίου…" value="'+esc(state.query)+'" aria-label="Αναζήτηση"></div>'+
     (searching?"":expiryAlertsHTML())+
-    (searching?"":'<div class="vault"><span style="position:relative;z-index:1">'+I.shield+'</span><h3>Μόνο σε αυτό το κινητό</h3><p>Χωρίς λογαριασμό και χωρίς sync. Για απώλεια συσκευής: κρυπτογραφημένο backup + recovery code χωριστά.</p>'+
+    (searching?"":'<div class="vault"><span style="position:relative;z-index:1">'+I.shield+'</span><h3>Μόνο σε αυτό το κινητό</h3><p>'+backupReminderText()+'</p>'+
     '<button class="btn btn-white" data-action="backup">Κρυπτογραφημένο backup</button></div>')+
     '<div class="sec-head"><h3>'+(searching?(q?"Αποτελέσματα":"Όλες οι καρτέλες"):"Οι καρτέλες μου")+'</h3><span>'+list.length+' πρόσωπα</span></div>'+
-    (cards||'<div class="empty">Δεν βρέθηκε καρτέλα για «'+esc(state.query)+'».</div>')+
+    (cards||(q?'<div class="empty">Δεν βρέθηκε καρτέλα για «'+esc(state.query)+'».</div>':'<div class="empty"><b>Δεν υπάρχουν ακόμη καρτέλες.</b><br>Πάτα «Νέα καρτέλα προσώπου» και συμπλήρωσε μόνο όσα στοιχεία ξέρεις — τα υπόλοιπα μπορούν να μπουν αργότερα.</div>'))+
     (searching?"":'<button class="add-dashed" data-action="add-person">'+I.plus+' Νέα καρτέλα προσώπου</button>');
   var si=document.getElementById("searchInput");
   si.addEventListener("input",function(){state.query=si.value;var pos=si.selectionStart;renderHome();var n=document.getElementById("searchInput");n.focus();n.setSelectionRange(pos,pos);});
@@ -1133,6 +1130,7 @@ function renderHome(){
 
 /* ---------------- person detail ---------------- */
 function renderPerson(){
+  if(typeof schedulePersist==="function")schedulePersist(false);
   var p=person(state.personId); if(!p)return;
   ensureCoreFields(p);
   var visibleCats=CATS.filter(function(c){return p.fields[c.id].length>0;});
@@ -1145,12 +1143,12 @@ function renderPerson(){
   var sections=visibleCats.filter(function(c){return state.filter==="all"||state.filter===c.id;}).map(function(c){
     var items=p.fields[c.id];
     var rows=items.map(function(x){
-      var empty=!String(x.value||"").trim(),shown=isShown(x),sel=!!state.selected[x.id];
+      var empty=!fieldHasContent(x),shown=isShown(x),sel=!!state.selected[x.id];
       var selecting=state.selectionMode;
       return '<div class="field'+(sel&&selecting?' selected':'')+'">'+
         (selecting?'<button class="check" role="checkbox" aria-checked="'+sel+'" '+(empty?'disabled aria-disabled="true" ':'data-action="toggle-select" data-cat="'+c.id+'" data-id="'+x.id+'" ')+'aria-label="'+(empty?esc(x.label)+" — κενό, δεν επιλέγεται":"Επιλογή πεδίου "+esc(x.label))+'"><span class="box" style="'+(sel?'background:'+c.color:'')+'">'+I.check+'</span></button>':"")+
         '<button class="field-main" data-action="'+(selecting?(empty?"select-empty":"toggle-select"):"field")+'" data-cat="'+c.id+'" data-id="'+x.id+'" aria-label="'+esc(x.label)+(selecting?(empty?" — κενό, δεν επιλέγεται":(sel?" — επιλεγμένο, πάτα για απεπιλογή":" — πάτα για επιλογή")):(empty?" — δεν έχει συμπληρωθεί, πάτα για συμπλήρωση":(x.sensitive&&!shown?" — κρυμμένο ευαίσθητο πεδίο, πάτα για επιλογές":" — πάτα για επιλογές")))+'"><span class="grow"><span class="field-label">'+esc(x.label)+'</span>'+
-        '<span class="val'+(empty?' val-empty':(shown?'':' masked'))+'">'+esc(empty?"Δεν έχει συμπληρωθεί":(shown?displayValue(x,p):maskedValue(x,p)))+'</span>'+fieldHintLineHTML(x,p)+expiryLineHTML(x)+'</span>'+
+        '<span class="val'+(empty?' val-empty':(shown?'':' masked'))+'">'+esc(empty?"Δεν έχει συμπληρωθεί":(!String(x.value||"").trim()?"Μόνο ημερομηνία λήξης":(shown?displayValue(x,p):maskedValue(x,p))))+'</span>'+fieldHintLineHTML(x,p)+expiryLineHTML(x)+'</span>'+
         '<span class="ficon">'+(empty?I.edit:(x.sensitive?(shown?I.eyeOff:I.lock):I.chev))+'</span></button></div>';
     }).join("");
     return '<div class="cat" id="cat-'+c.id+'"><div class="cat-head"><span class="cdot emoji-icon" style="background:'+c.tint+';box-shadow:inset 0 0 0 1.5px '+c.color+'44" aria-hidden="true">'+c.emoji+'</span><h4>'+c.name+'</h4><span>'+items.length+' πεδία</span>'+
@@ -1190,7 +1188,7 @@ function selectedFields(){
 }
 function fieldText(x,p){
   var info=expiryInfo(x),owner=p||person(state.personId);
-  var text=x.label+": "+(String(x.value||"").trim()?displayValue(x,owner):"Δεν έχει συμπληρωθεί");
+  var text=x.label+": "+(String(x.value||"").trim()?displayValue(x,owner):(validExpiry(x.expiryDate)?"Μόνο ημερομηνία λήξης":"Δεν έχει συμπληρωθεί"));
   if(isPersonalNumberField(x)&&String(x.value||"").trim()&&!personAfm(owner))text+="\n  Συμπλήρωσε ΑΦΜ για πλήρη Π.Α.";
   if(info)text+="\n  Λήξη: "+fmtExpiry(x.expiryDate)+" ("+info.text.replace(/^⚠ /,"")+")";
   return text;
@@ -1211,8 +1209,8 @@ function guardSensitive(list,next){
   var hidden=list.filter(function(it){return it.field.sensitive&&String(it.field.value||"").trim()&&!isShown(it.field);});
   if(!hidden.length){next();return;}
   pendingConfirm=next;
-  openSheet(sheetHead("Ευαίσθητα πεδία","Στην επιλογή υπάρχουν "+hidden.length+" κρυμμένα ευαίσθητα πεδία ("+hidden.map(function(it){return esc(it.field.label);}).join(", ")+"). Στην πραγματική εφαρμογή εδώ θα ζητηθεί Face ID / PIN πριν την αντιγραφή ή αποστολή.")+
-    '<button class="btn btn-blue" style="width:100%" data-action="confirm-sensitive">'+I.face+' Επιβεβαίωση με Face ID (demo)</button>'+
+  openSheet(sheetHead("Ευαίσθητα πεδία","Στην επιλογή υπάρχουν "+hidden.length+" κρυμμένα ευαίσθητα πεδία ("+hidden.map(function(it){return esc(it.field.label);}).join(", ")+"). Αν συνεχίσεις, οι τιμές τους θα αντιγραφούν ή θα σταλούν εκεί που θα διαλέξεις. Βεβαιώσου ότι ο παραλήπτης και η εφαρμογή είναι οι σωστοί.")+
+    '<button class="btn btn-blue" style="width:100%" data-action="confirm-sensitive">'+I.shield+' Καταλαβαίνω, συνέχεια</button>'+
     '<button class="btn btn-ghost" style="width:100%;margin-top:10px" data-action="close-sheet">Ακύρωση</button>');
 }
 var sharePayload={title:"",text:""};
@@ -1223,32 +1221,56 @@ function openShareSheet(title,text){
   openSheet(sheetHead("Αποστολή","Διάλεξε πού θα σταλούν τα στοιχεία. Οι διαθέσιμες εφαρμογές εξαρτώνται από το κινητό σου.")+
     '<div class="share-text">'+esc(text)+'</div>'+
     row("share-native",I.share,"linear-gradient(140deg,#0b6bff,#00a3ff)","Κοινή χρήση κινητού","Viber, Messenger, Bluetooth, Files κ.ά. — ό,τι έχει η συσκευή")+
-    '<a class="act" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="https://mail.google.com/mail/?view=cm&fs=1&su='+su+'&body='+bo+'"><span class="aic" style="background:linear-gradient(140deg,#e5484d,#f59e0b);color:#fff">'+I.mail+'</span><span>Gmail<small>Ανοίγει σύνθεση email στο Gmail</small></span></a>'+
     '<a class="act" style="text-decoration:none;color:inherit" href="mailto:?subject='+su+'&body='+bo+'"><span class="aic" style="background:linear-gradient(140deg,#344054,#101828);color:#fff">'+I.mail+'</span><span>Email<small>Με την προεπιλεγμένη εφαρμογή email</small></span></a>'+
     row("share-viber",I.phone,"linear-gradient(140deg,#7c3aed,#b04dff)","Viber","Ανοίγει το Viber αν είναι εγκατεστημένο, αλλιώς κοινή χρήση")+
     row("share-messenger",I.chat,"linear-gradient(140deg,#0b6bff,#7c3aed)","Messenger","Μέσω μενού κοινής χρήσης του κινητού")+
     row("share-file",I.folder,"linear-gradient(140deg,#12a150,#34d399)","Files / Bluetooth","Κατεβάζει αρχείο .txt για αποθήκευση ή αποστολή με Bluetooth")+
-    row("share-json-file",I.doc,"linear-gradient(140deg,#d97706,#f5a623)","Αρχείο JSON","Κατεβάζει τα επιλεγμένα πεδία ως .json")+
+
     row("share-copy",I.copy,"linear-gradient(140deg,#667085,#344054)","Αντιγραφή κειμένου","Για επικόλληση οπουδήποτε"));
 }
+var FORUM_TEXT=[
+"Προσωπικά Έγγραφα — δωρεάν εφαρμογή για τα απαραίτητα στοιχεία, μόνο στο κινητό σου",
+"",
+"Πόσες φορές χρειάστηκες ΑΦΜ, ΑΜΚΑ, αριθμό ταυτότητας, IBAN ή ημερομηνία λήξης ΚΤΕΟ και έψαχνες σε συρτάρια, φωτογραφίες και μηνύματα; Τα «Προσωπικά Έγγραφα» τα βάζουν όλα σε καρτέλες, μία για κάθε πρόσωπο της οικογένειας, για να τα βρίσκεις σε δευτερόλεπτα.",
+"",
+"Τι κάνει:",
+"• Κάθε καρτέλα ξεκινά με 5 βασικά πεδία: Ονοματεπώνυμο, ΑΦΜ, ΑΜΚΑ, ΑΔΤ και ομάδα αίματος. Όσα δεν ξέρεις μένουν κενά και συμπληρώνονται αργότερα.",
+"• Προαιρετικά, μόνο αν τα χρειάζεσαι: διεύθυνση με ΤΚ και πόλη, Προσωπικός Αριθμός (αποθηκεύονται μόνο τα 3 πρώτα στοιχεία — τα υπόλοιπα 9 είναι ο ΑΦΜ), διαβατήριο, ΑΜΑ, IBAN, κάρτα, πινακίδα, δίπλωμα, ασφάλεια, ΚΤΕΟ και ΚΕΚ.",
+"• Στο ΚΤΕΟ και το ΚΕΚ η βασική πληροφορία είναι η ημερομηνία λήξης· η πινακίδα είναι προαιρετική, για όσους έχουν περισσότερα οχήματα.",
+"• Προειδοποιήσεις μέσα στην εφαρμογή όταν ταυτότητα, διαβατήριο, δίπλωμα, ασφάλεια, κάρτα, ΚΤΕΟ ή ΚΕΚ πλησιάζουν να λήξουν.",
+"• Έλεγχοι εγκυρότητας σε ΑΦΜ, ΑΜΚΑ, IBAN και κάρτα, για να πιάνεις τα τυπογραφικά πριν αποθηκεύσεις.",
+"• Αντιγραφή και αποστολή ενός ή πολλών πεδίων μαζί, αναζήτηση, φωτογραφία προσώπου ή αρχικά, ρύθμιση μεγέθους γραμμάτων, ζεστό μπεζ φόντο και αυτόματο dark mode ανάλογα με το κινητό.",
+"• Χωρίς φωτογραφίες καρτών ή εγγράφων — μόνο χειροκίνητη καταχώρηση των λίγων στοιχείων που πραγματικά χρειάζεσαι.",
+"",
+"ΑΣΦΑΛΕΙΑ — το σημαντικότερο:",
+"• Δεν υπάρχει λογαριασμός, server, cloud, συγχρονισμός ή tracking. Η εφαρμογή δεν στέλνει τα στοιχεία σου πουθενά.",
+"• Στο πρώτο άνοιγμα ενημερώνεσαι αναλυτικά και μετά ορίζεις εσύ το δικό σου PIN (6–12 ψηφία). Δεν υπάρχει προεπιλεγμένο PIN ούτε πίσω πόρτα.",
+"• Οι καρτέλες και οι φωτογραφίες αποθηκεύονται μόνο στη συσκευή, κρυπτογραφημένες με AES-256-GCM. Το κλειδί του vault προστατεύεται χωριστά από το PIN σου και από ένα recovery code υψηλής εντροπίας, με PBKDF2-HMAC-SHA256 (600.000 επαναλήψεις).",
+"• Τα ευαίσθητα πεδία είναι κρυμμένα από προεπιλογή, η εφαρμογή κλειδώνει αυτόματα και οι λάθος προσπάθειες PIN επιβραδύνονται προοδευτικά.",
+"• Για απώλεια κινητού υπάρχει μόνο κρυπτογραφημένο backup — όχι απλό αρχείο με καθαρά στοιχεία. Το backup ανοίγει μόνο με το recovery code, το οποίο φυλάσσεται χωριστά από το αρχείο.",
+"• Με ειλικρίνεια: αν χάσεις και το PIN και το recovery code, τα δεδομένα δεν ανακτώνται — ούτε από εμάς, γιατί δεν τα έχουμε. Γι' αυτό το backup και η χωριστή φύλαξη του recovery code είναι απαραίτητα. Επίσης, ένα ξεκλείδωτο κινητό με γνωστό PIN δίνει πρόσβαση, οπότε κράτα τη συσκευή κλειδωμένη και ενημερωμένη και προτίμησε PIN 8+ ψηφίων.",
+"",
+"Είναι δωρεάν, απλή και φτιαγμένη για πραγματική καθημερινή χρήση. © 2026 Γιώργος & Muse — Προσωπικά Έγγραφα"
+].join("\n");
 function openInfo(){
-  function item(icon,grad,accent,title,text){return '<div class="info-item" style="--accent:'+accent+'"><span class="aic emoji-icon" style="background:'+grad+'">'+icon+'</span><span><b>'+title+'</b><span>'+text+'</span></span></div>';}
-  openSheet(sheetHead("Τι κάνει η εφαρμογή","Προσωπικά Έγγραφα — όλα τα απαραίτητα στοιχεία σε ένα μέρος, μόνο στο κύριο κινητό σου.")+
+  function item(icon,grad,title,text){return '<div class="info-item"><span class="aic emoji-icon" style="background:'+grad+'">'+icon+'</span><span><b>'+title+'</b><span>'+text+'</span></span></div>';}
+  openSheet(sheetHead("Τι κάνει η εφαρμογή","Προσωπικά Έγγραφα v2.0 — τα απαραίτητα στοιχεία σε καρτέλες, κρυπτογραφημένα μόνο σε αυτό το κινητό.")+
   '<div class="info-list">'+
-  item(I.shield,"linear-gradient(140deg,#0b6bff,#00a3ff)","rgba(11,107,255,.55)","Τοπικό vault, χωρίς sync","Οι καρτέλες μένουν μόνο σε αυτό το κινητό. Χωρίς λογαριασμό και χωρίς καθαρά στοιχεία σε cloud.")+
-  item(I.face,"linear-gradient(140deg,#7c3aed,#b04dff)","rgba(124,58,237,.55)","PIN + βιομετρικά","Ξεκλείδωμα με 6ψήφιο PIN ή Face ID / δακτυλικό αποτύπωμα. Τα ευαίσθητα πεδία είναι κρυμμένα από προεπιλογή.")+
-  item("👤","rgba(11,107,255,.13)","rgba(11,107,255,.55)","Καρτέλα για κάθε πρόσωπο","Πάτα τα αρχικά για Σέλφι ή φωτογραφία Από γκαλερί αντί για αρχικά. Κάθε νέα καρτέλα έχει πέντε βασικά πεδία: Ονοματεπώνυμο, ΑΦΜ, ΑΜΚΑ, ΑΔΤ και Ομάδα αίματος. Όσα δεν ξέρεις μένουν «Δεν έχει συμπληρωθεί» και συμπληρώνονται αργότερα. Το ΑΦΜ έχει 9 ψηφία και το ΑΜΚΑ 11 — με έλεγχο εγκυρότητας πριν την αποθήκευση, για να πιάνεις τα τυπογραφικά.")+
-  item("📁","rgba(14,147,132,.14)","rgba(14,147,132,.55)","Προαιρετικά μόνο όταν τα χρειάζεσαι","Διεύθυνση (με ΤΚ και πόλη), Διαβατήριο, ΑΜΑ, IBAN, κάρτα και στοιχεία οχήματος δεν δημιουργούνται αυτόματα. Στον Προσωπικό Αριθμό αποθηκεύονται μόνο τα 3 πρώτα γράμματα/ψηφία — τα υπόλοιπα 9 είναι ο ΑΦΜ, και ολόκληρος ο Π.Α. φαίνεται, αντιγράφεται και στέλνεται ως 3 πρώτα + ΑΦΜ. Πάτα «Προσθήκη προαιρετικού / δικού σου πεδίου», διάλεξε έτοιμο πεδίο ή φτιάξε δικό σου σε 👤 Προσωπικά, 🏥 Υγεία, 🏦 Τράπεζα, 🚗 Οχήματα ή 📁 Άλλο. Μια κατηγορία εμφανίζεται μόνο όταν έχει πεδία και κρύβεται ξανά αν διαγράψεις το τελευταίο προαιρετικό πεδίο της. Σε ΑΔΤ, Διαβατήριο, δίπλωμα, ασφάλεια, κάρτα, ΚΤΕΟ και ΚΕΚ (Κάρτα Ελέγχου Καυσαερίων, χωριστά από το ΚΤΕΟ) μπορείς να βάλεις ημερομηνία λήξης — η εφαρμογή προειδοποιεί στην αρχική και στην καρτέλα όταν πλησιάζει ή έχει λήξει (όριο 30/60/90 ημερών στις Ρυθμίσεις, χωρίς push στο demo). Χωρίς φωτογραφίες καρτών ή εγγράφων — μόνο προαιρετική φωτογραφία προσώπου.")+
-  item(I.copy,"linear-gradient(140deg,#12a150,#34d399)","rgba(18,161,80,.55)","Αντιγραφή & αποστολή","Πάτα ένα πεδίο για αντιγραφή, αποστολή (Gmail, Email, Viber, Messenger, Bluetooth, Files), επεξεργασία ή διαγραφή. Πάτα «Επιλογή» στην καρτέλα για να τικάρεις πολλά πεδία και να τα στείλεις μαζί — τα κουτάκια φαίνονται μόνο τότε.")+
-  item(I.doc,"linear-gradient(140deg,#d97706,#f5a623)","rgba(217,119,6,.55)","Εισαγωγή / εξαγωγή JSON","Εξαγωγή όλων των στοιχείων σε αρχείο JSON και εισαγωγή από αρχείο. Προσοχή: το JSON είναι μη κρυπτογραφημένο — όποιος το ανοίξει βλέπει τα πάντα.")+
-  item(I.key,"linear-gradient(140deg,#e5484d,#ff7a59)","rgba(229,72,77,.55)","Κρυπτογραφημένο backup","Ναι, θα υπάρχει στην τελική έκδοση — και εδώ δουλεύει ήδη πραγματικά: AES-256-GCM με κλειδί από το recovery code σου. Χωρίς τον κωδικό, το αρχείο δεν ανοίγει.")+
-  item(I.moon,"linear-gradient(140deg,#344054,#101828)","rgba(52,64,84,.55)","Φόντο για να διαλέξεις","Στις Ρυθμίσεις → Εμφάνιση υπάρχουν 3 φωτεινά φόντα — Απαλό γκρι, Ζεστό μπεζ και Απαλό μπλε-γκρι — με ζωντανή προεπισκόπηση. Η επιλογή μένει αποθηκευμένη σε αυτό το κινητό· το σκοτεινό θέμα συνεχίζει να ακολουθεί το κινητό.")+
-  '</div><p class="note"><b>Demo:</b> αυτή η έκδοση έχει ψεύτικα δεδομένα· ό,τι αλλάξεις (και οι φωτογραφίες) μένει μόνο τοπικά σε αυτό το πρόγραμμα περιήγησης, χωρίς αποστολή σε server, αλλά <b>χωρίς κρυπτογράφηση</b>. Μην βάλεις πραγματικά ΑΦΜ, ΑΔΤ, IBAN ή κάρτες μέχρι την τελική, κρυπτογραφημένη έκδοση.</p>'+
-  '<div class="copyright">© 2026 Γιώργος &amp; Muse — Προσωπικά Έγγραφα</div>');
+  item(I.shield,"linear-gradient(140deg,#0b6bff,#00a3ff)","Τοπικό κρυπτογραφημένο vault","Χωρίς λογαριασμό, server, cloud, sync ή tracking. Οι καρτέλες και οι φωτογραφίες αποθηκεύονται μόνο εδώ, κρυπτογραφημένες με AES-256-GCM. Στη μνήμη του προγράμματος περιήγησης μένουν μόνο κρυπτογραφημένα δεδομένα, άλατα και κλειδωμένα κλειδιά — όχι καθαρά στοιχεία.")+
+  item(I.lock,"linear-gradient(140deg,#7c3aed,#b04dff)","PIN που όρισες εσύ","PIN 6–12 ψηφίων, χωρίς προεπιλεγμένο κωδικό και χωρίς πίσω πόρτα. Το κλειδί του vault ξεκλειδώνει με PBKDF2-HMAC-SHA256 (600.000 επαναλήψεις). Οι λάθος προσπάθειες επιβραδύνονται προοδευτικά και η εφαρμογή κλειδώνει αυτόματα (1/5/15 λεπτά στις Ρυθμίσεις). Δεν χρησιμοποιούνται ψεύτικα βιομετρικά.")+
+  item("👤","rgba(11,107,255,.13)","Καρτέλα για κάθε πρόσωπο","Πέντε βασικά πεδία: Ονοματεπώνυμο, ΑΦΜ, ΑΜΚΑ, ΑΔΤ, ομάδα αίματος — με ελέγχους εγκυρότητας. Προαιρετική φωτογραφία προσώπου αντί για αρχικά· χωρίς φωτογραφίες καρτών ή εγγράφων.")+
+  item("📁","rgba(14,147,132,.14)","Προαιρετικά μόνο όταν τα χρειάζεσαι","Διεύθυνση με ΤΚ/πόλη, Προσωπικός Αριθμός (μόνο τα 3 πρώτα + ΑΦΜ), διαβατήριο, ΑΜΑ, IBAN, κάρτα, όχημα. Στο ΚΤΕΟ/ΚΕΚ η λήξη είναι υποχρεωτική και η πινακίδα προαιρετική — μπορείς να βάλεις περισσότερα οχήματα με διαφορετική πινακίδα. Ποτέ μην καταχωρείς CVV ή PIN κάρτας· η εφαρμογή τα απορρίπτει.")+
+  item(I.key,"linear-gradient(140deg,#e5484d,#ff7a59)","Recovery code & κρυπτογραφημένο backup","Μόνο κρυπτογραφημένο backup, ποτέ απλό αρχείο με καθαρά στοιχεία. Φύλαξε το recovery code χωριστά από το backup. Αν χαθούν και PIN και recovery code, τα δεδομένα δεν ανακτώνται.")+
+  item(I.moon,"linear-gradient(140deg,#344054,#101828)","Ζεστό μπεζ & dark mode","Το ζεστό μπεζ είναι το προεπιλεγμένο φωτεινό φόντο (υπάρχουν και ανοιχτό γκρι / μπλε-γκρι). Αν το κινητό είναι σε dark mode, η εφαρμογή γίνεται αυτόματα ζεστή σκούρα — σκούρο καφέ-μαύρο φόντο, σκούρες κάρτες, ανοιχτό κείμενο. Το μπεζ δεν επιβάλλει φωτεινό θέμα.")+
+  item(I.eyeOff,"linear-gradient(140deg,#d97706,#f5a623)","Ειλικρινή όρια","Ένα 6ψήφιο PIN είναι πιο αδύναμο αν κάποιος εξαγάγει τα κρυπτογραφημένα δεδομένα και δοκιμάζει εκτός συσκευής — προτίμησε 8+ ψηφία. Η αποθήκευση του browser μπορεί να καθαριστεί, γι' αυτό το backup είναι απαραίτητο. Ξεκλείδωτο κινητό + γνωστό PIN = πρόσβαση· κράτα τη συσκευή κλειδωμένη και ενημερωμένη.")+
+  '</div>'+
+  '<button class="btn btn-blue" style="width:100%;margin-top:16px" data-action="copy-forum">'+I.copy+' Αντιγραφή κειμένου παρουσίασης</button>'+
+  '<p class="note">Το κείμενο παρουσίασης είναι έτοιμο για ανάρτηση σε forum, με έμφαση στην ασφάλεια.</p>'+
+  '<div class="copyright">© 2026 Γιώργος &amp; Muse — Προσωπικά Έγγραφα · Έκδοση 2.0</div>');
 }
 function openDeletePerson(id){
   var p=person(id);if(!p)return;
-  openSheet(sheetHead("Διαγραφή καρτέλας;","Η καρτέλα «"+esc(p.name)+"» με "+fieldCount(p)+" πεδία θα διαγραφεί οριστικά. Στο demo δεν υπάρχει αναίρεση.")+
+  openSheet(sheetHead("Διαγραφή καρτέλας;","Η καρτέλα «"+esc(p.name)+"» με "+fieldCount(p)+" πεδία θα διαγραφεί οριστικά. Δεν υπάρχει αναίρεση — μόνο επαναφορά από κρυπτογραφημένο backup, αν έχεις.")+
     '<button class="btn" style="width:100%;background:var(--red);color:#fff" data-action="confirm-delete-person" data-id="'+p.id+'">'+I.trash+' Ναι, διαγραφή καρτέλας</button>'+
     '<button class="btn btn-ghost" style="width:100%;margin-top:10px" data-action="close-sheet">Ακύρωση</button>');
 }
@@ -1257,25 +1279,14 @@ function serializePeople(){
   return state.people.map(function(p){var fields={};CATS.forEach(function(c){fields[c.id]=(p.fields[c.id]||[]).map(function(x){var out={label:x.label,value:x.value,sensitive:!!x.sensitive};if(x.core)out.core=x.core;if(validExpiry(x.expiryDate))out.expiryDate=x.expiryDate;if(isAddressField(x)&&x.address)out.address={street:x.address.street||"",postalCode:x.address.postalCode||"",city:x.address.city||""};return out;});});
     var out={name:p.name,color:p.color||null,grad:p.grad,fields:fields};if(validPhoto(p.photo))out.photo=p.photo;return out;});
 }
-function exportJSON(){
-  openSheet(sheetHead("Εξαγωγή JSON — προσοχή","Το αρχείο JSON είναι <b>μη κρυπτογραφημένο</b>: όποιος το ανοίξει βλέπει όλα τα στοιχεία σε καθαρό κείμενο. Για ασφαλή φύλαξη προτίμησε το κρυπτογραφημένο backup.")+
-    '<div class="warnbox">Μην το στέλνεις με email ή μηνύματα και μην το αφήνεις σε κοινόχρηστους φακέλους. Στο demo περιέχει μόνο ψεύτικα δεδομένα.</div>'+
-    '<button class="btn btn-blue" style="width:100%" data-action="export-json-confirm">'+I.dl+' Καταλαβαίνω, εξαγωγή JSON</button>'+
-    '<button class="btn btn-ghost" style="width:100%;margin-top:10px" data-action="backup">'+I.shield+' Αντ\u2019 αυτού: κρυπτογραφημένο backup</button>'+
-    '<button class="btn btn-ghost" style="width:100%;margin-top:10px" data-action="close-sheet">Ακύρωση</button>');
-}
-function doExportJSON(){
-  var data={app:"prosopika-eggrafa",version:6,demo:true,encrypted:false,exportedAt:new Date().toISOString(),settings:{background:state.settings.background,font:state.settings.font,expiryDays:state.settings.expiryDays},people:serializePeople()};
-  download("prosopika-eggrafa.json",JSON.stringify(data,null,2),"application/json");
-  closeSheet();
-  toast("Εξήχθη JSON ✓ — μη κρυπτογραφημένο, πρόσεχέ το");
-}
 var pendingImport=null,pendingImportSettings=null;
 var importError="",importWarnings=[],importSettings=null;
-function validateImport(data){
+function validateImport(data,allowEmpty){
   importError="";importWarnings=[];importSettings=null;
   if(data&&data.settings&&typeof data.settings==="object")importSettings=data.settings;
-  if(!data||!Array.isArray(data.people)){importError="Το αρχείο δεν περιέχει καρτέλες της εφαρμογής.";return null;}
+  if(!data||typeof data!=="object"||Array.isArray(data)||!Array.isArray(data.people)){importError="Το αρχείο δεν περιέχει καρτέλες της εφαρμογής.";return null;}
+  if(data.people.length>100){importError="Το αρχείο περιέχει υπερβολικά πολλές καρτέλες (όριο 100). Η εισαγωγή σταμάτησε χωρίς αλλαγές.";return null;}
+  var totalFields=0;
   var grads=["linear-gradient(140deg,#0b6bff,#00c2ff)","linear-gradient(140deg,#e5484d,#ff8a5c)","linear-gradient(140deg,#7c3aed,#c04dff)","linear-gradient(140deg,#12a150,#34d399)","linear-gradient(140deg,#d97706,#f5a623)"];
   var out=[];
   for(var i=0;i<data.people.length;i++){
@@ -1289,10 +1300,14 @@ function validateImport(data){
       var arr=p.fields[CATS[j].id];fields[CATS[j].id]=[];
       if(arr===undefined)continue;
       if(!Array.isArray(arr)){importError="Η κατηγορία «"+CATS[j].name+"» της καρτέλας «"+p.name+"» δεν έχει έγκυρη μορφή.";return null;}
+      if(arr.length>200){importError="Η κατηγορία «"+CATS[j].name+"» έχει υπερβολικά πολλά πεδία (όριο 200). Η εισαγωγή σταμάτησε χωρίς αλλαγές.";return null;}
+      totalFields+=arr.length;
+      if(totalFields>2000){importError="Το αρχείο περιέχει υπερβολικά πολλά πεδία (όριο 2000). Η εισαγωγή σταμάτησε χωρίς αλλαγές.";return null;}
       for(var k=0;k<arr.length;k++){
         var x=arr[k];
         if(!x||typeof x.label!=="string"||typeof x.value!=="string"){
           importError="Ένα πεδίο της καρτέλας «"+p.name+"» δεν έχει έγκυρη μορφή.";return null;}
+        if(isForbiddenSecretLabel(x.label)){importError="Το πεδίο «"+x.label.slice(0,40)+"» δεν επιτρέπεται: ποτέ CVV ή PIN κάρτας. Η εισαγωγή σταμάτησε χωρίς αλλαγές.";return null;}
         if(x.label.length>50||x.value.length>500){
           importError="Το πεδίο «"+x.label.slice(0,40)+"» ("+p.name+") ξεπερνά τα όρια (ετικέτα 50 / τιμή 500 χαρακτήρες). Δεν κόπηκε αυτόματα· η εισαγωγή σταμάτησε.";return null;}
         var coreKey=coreDef(x.core)?x.core:null;
@@ -1319,14 +1334,14 @@ function validateImport(data){
         fields[CATS[j].id].push(imported);
       }
     }
-    var personOut={id:Date.now()+i,name:p.name.trim(),
+    var personOut={id:randomId(),name:p.name.trim(),
       color:validColor(p.color)?p.color:null,
       grad:/^linear-gradient\(140deg,#[0-9a-fA-F]{6},#[0-9a-fA-F]{6}\)$/.test(p.grad||"")?p.grad:grads[out.length%grads.length],fields:fields};
     ensureCoreFields(personOut);
     if(validPhoto(p.photo))personOut.photo=p.photo;
     out.push(personOut);
   }
-  if(!out.length){importError="Το αρχείο δεν περιέχει καμία καρτέλα.";return null;}
+  if(!out.length&&!allowEmpty){importError="Το αρχείο δεν περιέχει καμία καρτέλα.";return null;}
   assignAvatarColors(out);
   return out;
 }
@@ -1335,54 +1350,35 @@ function openImportConfirm(people){
   pendingImport=people;pendingImportSettings=importSettings;
   var total=people.reduce(function(n,p){return n+fieldCount(p);},0);
   var warnHTML=importWarnings.length?'<div class="warnbox"><b>Έλεγχοι εγκυρότητας:</b><br>'+importWarnings.slice(0,5).map(esc).join("<br>")+(importWarnings.length>5?"<br>…και "+(importWarnings.length-5)+" ακόμη.":"")+'<br>Μπορείς να συνεχίσεις, αλλά έλεγξε αυτά τα πεδία μετά την εισαγωγή.</div>':"";
-  openSheet(sheetHead("Εισαγωγή από JSON","Βρέθηκαν "+people.length+" καρτέλες με "+total+" πεδία: "+people.map(function(p){return esc(p.name);}).join(", ")+".")+warnHTML+
+  openSheet(sheetHead("Επαναφορά από κρυπτογραφημένο backup","Βρέθηκαν "+people.length+" καρτέλες με "+total+" πεδία: "+people.map(function(p){return esc(p.name);}).join(", ")+".")+warnHTML+
     '<button class="btn btn-blue" style="width:100%" data-action="import-merge">Προσθήκη στις υπάρχουσες</button>'+
     '<button class="btn" style="width:100%;margin-top:10px;background:var(--red);color:#fff" data-action="import-replace">Αντικατάσταση όλων</button>'+
     '<button class="btn btn-ghost" style="width:100%;margin-top:10px" data-action="close-sheet">Ακύρωση</button>'+
-    '<p class="note">Η αντικατάσταση σβήνει τις τωρινές καρτέλες. Στο demo τα δεδομένα μένουν μόνο τοπικά σε αυτό το πρόγραμμα περιήγησης.</p>');
+    '<p class="note">Η αντικατάσταση σβήνει τις τωρινές καρτέλες και δεν αναιρείται. Η προσθήκη κρατά και τις υπάρχουσες. Μετά την επαναφορά, τα δεδομένα αποθηκεύονται ξανά κρυπτογραφημένα σε αυτό το κινητό.</p>');
 }
 function applyImportedSettings(){
   var saved=pendingImportSettings;pendingImportSettings=null;
-  if(!saved||typeof saved!=="object")return;
-  if(validBackground(saved.background))applyBackground(saved.background);
-  if(typeof saved.font==="number"&&saved.font>=0.85&&saved.font<=1.25){state.settings.font=saved.font;document.getElementById("app").style.setProperty("--fs",saved.font);}
-  if([30,60,90].indexOf(saved.expiryDays)>-1)state.settings.expiryDays=saved.expiryDays;
-  saveSettings();
-}
-function pickImportFile(){
-  var input=document.createElement("input");input.type="file";input.accept="application/json,.json";
-  input.addEventListener("change",function(){
-    var file=input.files&&input.files[0];if(!file)return;
-    var reader=new FileReader();
-    reader.onload=function(){
-      try{var people=validateImport(JSON.parse(String(reader.result)));
-        if(!people){toast(importError||"Το αρχείο δεν είναι έγκυρο JSON της εφαρμογής.");return;}
-        openImportConfirm(people);
-      }catch(e){toast("Δεν διαβάστηκε το αρχείο — έλεγξε ότι είναι JSON.");}
-    };
-    reader.readAsText(file);
-  });
-  input.click();
+  sanitizeSettings(saved);saveSettings();
 }
 
 /* ---------------- field actions ---------------- */
 var current=null; /* {personId,catId,fieldId} */
 function findField(){var p=person(current.personId);var arr=p.fields[current.catId];for(var i=0;i<arr.length;i++)if(arr[i].id===current.fieldId)return arr[i];return null;}
 function openFieldSheet(){
-  var x=findField(),c=cat(current.catId),shown=isShown(x),empty=!String(x.value||"").trim();
+  var x=findField(),c=cat(current.catId),shown=isShown(x),empty=!fieldHasContent(x);
   openSheet(sheetHead(esc(x.label),c.emoji+" "+c.name+" · "+esc(person(current.personId).name))+
-    '<div class="preview"><label>'+esc(x.label)+(x.sensitive&&!empty?" · ευαίσθητο":"")+'</label><b>'+esc(empty?"Δεν έχει συμπληρωθεί":(shown?displayValue(x,person(current.personId)):maskedValue(x,person(current.personId))))+'</b>'+fieldHintLineHTML(x,person(current.personId))+expiryLineHTML(x)+
+    '<div class="preview"><label>'+esc(x.label)+(x.sensitive&&!empty?" · ευαίσθητο":"")+'</label><b>'+esc(empty?"Δεν έχει συμπληρωθεί":(!String(x.value||"").trim()?"Μόνο ημερομηνία λήξης":(shown?displayValue(x,person(current.personId)):maskedValue(x,person(current.personId)))))+'</b>'+fieldHintLineHTML(x,person(current.personId))+expiryLineHTML(x)+
     (isPersonalNumberField(x)&&!empty?'<p class="note" style="margin-top:7px">Αποθηκεύονται μόνο τα 3 πρώτα ('+esc(upperAlnum(x.value).slice(0,3))+') — τα υπόλοιπα 9 είναι ο ΑΦΜ.</p>':"")+'</div>'+
-    (x.sensitive&&!empty?'<button class="act" data-action="toggle-reveal"><span class="aic">'+(shown?I.eyeOff:I.eye)+'</span><span>'+(shown?"Απόκρυψη":"Εμφάνιση")+'<small>'+(shown?"Κρύψε ξανά την τιμή":"Με Face ID / PIN στην πραγματική εφαρμογή")+'</small></span></button>':"")+
+    (x.sensitive&&!empty?'<button class="act" data-action="toggle-reveal"><span class="aic">'+(shown?I.eyeOff:I.eye)+'</span><span>'+(shown?"Απόκρυψη":"Εμφάνιση")+'<small>'+(shown?"Κρύψε ξανά την τιμή":"Εμφάνιση μόνο όσο η εφαρμογή είναι ξεκλείδωτη")+'</small></span></button>':"")+
     '<button class="act" data-action="copy-field"><span class="aic">'+I.copy+'</span><span>Αντιγραφή<small>'+(state.settings.clipboardClear?"Το clipboard καθαρίζεται μετά από 30 δευτερόλεπτα":"Αντιγραφή στο clipboard")+'</small></span></button>'+
     '<button class="act" data-action="share-field"><span class="aic">'+I.share+'</span><span>Αποστολή<small>Gmail, Email, Viber, Messenger, Bluetooth, Files</small></span></button>'+
     '<button class="act" data-action="edit-field"><span class="aic">'+I.edit+'</span><span>'+(empty?"Συμπλήρωση":"Επεξεργασία")+(x.core?'<small>Μπορείς να το αδειάσεις· δεν διαγράφεται</small>':'')+'</span></button>'+
     (x.core?'<p class="note">Βασικό πεδίο της καρτέλας — συμπληρώνεται ή αδειάζει, δεν διαγράφεται.</p>':
       '<button class="act danger" data-action="delete-field"><span class="aic">'+I.trash+'</span><span>Διαγραφή</span></button>'));
 }
-function copyText(text,msg){
+function copyText(text,msg,keep){
   function done(){toast(msg||"Αντιγράφηκε ✓");
-    if(state.settings.clipboardClear&&navigator.clipboard){setTimeout(function(){navigator.clipboard.writeText("").catch(function(){});},30000);}}
+    if(!keep&&state.settings.clipboardClear&&navigator.clipboard){setTimeout(function(){navigator.clipboard.writeText("").catch(function(){});},30000);}}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(function(){fallback();});}
   else fallback();
   function fallback(){var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done();}catch(e){toast("Δεν έγινε αντιγραφή σε αυτό το πρόγραμμα.");}document.body.removeChild(ta);}
@@ -1431,7 +1427,7 @@ function openAddPerson(preserve){
   '<form class="form" id="personForm">'+photoFormRow(addDraft.photo,addDraft.name,color,"add")+
   '<div class="group">Βασικά στοιχεία</div>'+
   '<div class="core-grid">'+
-  '<div class="wide"><label for="pName">👤 Ονοματεπώνυμο</label><input id="pName" type="text" placeholder="π.χ. Γιάννης Δείγμα" value="'+esc(addDraft.name)+'" required autocomplete="off"></div>'+
+  '<div class="wide"><label for="pName">👤 Ονοματεπώνυμο</label><input id="pName" type="text" placeholder="Ονοματεπώνυμο" value="'+esc(addDraft.name)+'" required autocomplete="off"></div>'+
   '<div><label for="core-afm">👤 ΑΦΜ</label><input id="core-afm" type="text" placeholder="9 ψηφία" value="'+esc(v.afm||"")+'" autocomplete="off"></div>'+
   '<div><label for="core-amka">👤 ΑΜΚΑ</label><input id="core-amka" type="text" placeholder="11 ψηφία" value="'+esc(v.amka||"")+'" autocomplete="off"></div>'+
   '<div><label for="core-adt">👤 ΑΔΤ</label><input id="core-adt" type="text" placeholder="Προαιρετικό" value="'+esc(v.adt||"")+'" autocomplete="off"></div>'+
@@ -1457,7 +1453,7 @@ function openAddPerson(preserve){
     if(!warningGate(e.target,msg,warnings.join(" ")))return;
     var taken=state.people.some(function(q){return q.color===addDraft.color;});
     var personColor=taken?nextAvatarColor():addDraft.color;
-    var personNew={id:Date.now(),name:name,color:personColor,grad:gradForColor(personColor),
+    var personNew={id:randomId(),name:name,color:personColor,grad:gradForColor(personColor),
       fields:{personal:[],health:[],bank:[],vehicles:[],other:[]}};
     ensureCoreFields(personNew);
     ["afm","amka","adt"].forEach(function(k){
@@ -1499,7 +1495,7 @@ function openPhotoSheet(id){
   '<button type="button" class="btn btn-ghost" data-action="photo-pick" data-source="gallery" data-target="person" data-id="'+p.id+'">'+I.folder+' '+(has?"Αλλαγή από γκαλερί":"Από γκαλερί")+'</button>'+
   (has?'<button type="button" class="btn btn-ghost" style="color:var(--red)" data-action="photo-remove" data-target="person" data-id="'+p.id+'">'+I.trash+' Αφαίρεση — επιστροφή στα αρχικά</button>':"")+
   '</span></div>'+
-  '<p class="note">Η φωτογραφία κόβεται κυκλικά και συμπιέζεται τοπικά (256×256) πριν αποθηκευτεί μόνο σε αυτό το πρόγραμμα περιήγησης για το demo. Δεν ανεβαίνει σε server και μπαίνει στο JSON / κρυπτογραφημένο backup. Χωρίς φωτογραφία φαίνονται τα αρχικά «'+esc(initials(p.name))+'».</p>'+
+  '<p class="note">Η φωτογραφία κόβεται κυκλικά και συμπιέζεται τοπικά (256×256) και αποθηκεύεται κρυπτογραφημένη μέσα στο vault αυτής της συσκευής. Δεν ανεβαίνει σε server· μπαίνει μόνο στο κρυπτογραφημένο backup που θα δημιουργήσεις εσύ. Χωρίς φωτογραφία φαίνονται τα αρχικά «'+esc(initials(p.name))+'».</p>'+
   '<button class="btn btn-ghost" style="width:100%;margin-top:8px" data-action="close-sheet">Έτοιμο</button>');
 }
 
@@ -1644,7 +1640,7 @@ function attachCategoryChoices(initial,onChange){
   return function(){return selected;};
 }
 function sensitiveSwitchHTML(on){
-  return '<div class="rows" style="margin-top:18px"><div class="rowitem"><span class="aic" style="background:linear-gradient(140deg,#101828,#344054)">'+I.lock+'</span><span class="grow">Ευαίσθητο πεδίο<small>Κρυμμένο από προεπιλογή, εμφάνιση με Face ID / PIN</small></span>'+
+  return '<div class="rows" style="margin-top:18px"><div class="rowitem"><span class="aic" style="background:linear-gradient(140deg,#101828,#344054)">'+I.lock+'</span><span class="grow">Ευαίσθητο πεδίο<small>Κρυμμένο από προεπιλογή όσο η εφαρμογή είναι ανοιχτή</small></span>'+
   '<button type="button" class="switch" id="fSens" role="switch" aria-checked="'+(!!on)+'" aria-label="Ευαίσθητο πεδίο"></button></div></div>';
 }
 function attachSensitiveSwitch(){
@@ -1663,25 +1659,26 @@ function presetGridHTML(initialCat){
     var exists=p&&p.fields[preset.cat].some(function(x){return normalizeLabel(x.label)===normalizeLabel(preset.label);});
     return '<button type="button" class="preset-card" data-action="preset-field" data-index="'+i+'" aria-label="Προσθήκη προαιρετικού πεδίου '+esc(preset.label)+' στην κατηγορία '+c.name+'">'+categoryTileHTML(c)+
       '<span><b>'+esc(preset.label)+'</b><small>'+c.emoji+' '+c.name+' · '+esc(preset.sub)+'</small>'+
-      (exists?'<small class="exists">✓ Ήδη υπάρχει — πάτα για άνοιγμα</small>':'')+'</span></button>';
+      (exists?'<small class="exists">✓ '+(isKteoKekLabel(preset.label)?"Υπάρχει ήδη — πάτα για άλλο όχημα":"Ήδη υπάρχει — πάτα για άνοιγμα")+'</small>':'')+'</span></button>';
   }).join("")+'</div>';
 }
 function openPresetForm(index){
   var preset=OPTIONAL_PRESETS[index];if(!preset)return;
   var c=cat(preset.cat),p=person(state.personId);if(!p)return;
   var existing=null;
-  p.fields[preset.cat].forEach(function(x){if(normalizeLabel(x.label)===normalizeLabel(preset.label))existing=x;});
+  if(!isKteoKekLabel(preset.label))p.fields[preset.cat].forEach(function(x){if(normalizeLabel(x.label)===normalizeLabel(preset.label))existing=x;});
   if(existing){
     current={personId:p.id,catId:preset.cat,fieldId:existing.id};
     openFieldSheet();toast("Το «"+preset.label+"» υπάρχει ήδη — άνοιξα το υπάρχον πεδίο.");return;
   }
   var rule=ruleFor(preset.label);
   var isAddr=normalizeLabel(preset.label)==="διευθυνση";
-  openSheet(sheetHead(esc(preset.label),"Προαιρετικό πεδίο · "+esc(p.name)+". Γράψε την τιμή με το χέρι· η κατηγορία "+c.emoji+" "+c.name+" θα εμφανιστεί στην καρτέλα μόλις αποθηκεύσεις.")+
+  var isKK=isKteoKekLabel(preset.label);
+  openSheet(sheetHead(esc(preset.label),"Προαιρετικό πεδίο · "+esc(p.name)+". "+(isKK?"Η βασική πληροφορία είναι η ημερομηνία λήξης. Η πινακίδα χρειάζεται μόνο αν έχεις περισσότερα οχήματα, για να τα ξεχωρίζεις.":"Γράψε την τιμή με το χέρι· η κατηγορία "+c.emoji+" "+c.name+" θα εμφανιστεί στην καρτέλα μόλις αποθηκεύσεις."))+
   '<form class="form" id="presetForm"><label>Κατηγορία</label>'+fixedCategoryHTML(preset.cat)+
   (isAddr?addressInputsHTML("addr",null):
-  '<label for="presetValue">Τιμή</label><input id="presetValue" type="text" placeholder="Τιμή για '+esc(preset.label)+'" autocomplete="off">')+
-  (expiryRelevant(preset.label)?expiryControlHTML(""):"")+
+  '<label for="presetValue">'+(isKK?"Όχημα / πινακίδα (προαιρετικό)":"Τιμή")+'</label><input id="presetValue" type="text" placeholder="'+(isKK?"π.χ. ΑΒΓ-1234 — άφησέ το κενό αν έχεις ένα όχημα":"Τιμή για "+esc(preset.label))+'" autocomplete="off">')+
+  (expiryRelevant(preset.label)?expiryControlHTML("",isKK,preset.label.split(" ")[0]):"")+
   sensitiveSwitchHTML(preset.sensitive)+
   '<p class="note" id="presetMsg" aria-live="polite"></p>'+
   '<button class="btn btn-blue" type="submit">Προσθήκη πεδίου</button></form>'+
@@ -1701,10 +1698,13 @@ function openPresetForm(index){
     }
     var valueEl=document.getElementById("presetValue");
     var isNote=rule===FIELD_RULES.kteo||rule===FIELD_RULES.kek;
-    var r=validateFieldValue(preset.label,null,valueEl.value,!(isNote&&expiry),paContextFor(valueEl));
-    if(r.error){showFormError(msg,isNote?"Γράψε πινακίδα/σημείωση ή βάλε ημερομηνία λήξης "+preset.label.split(" ")[0]+".":r.error,valueEl);return;}
+    if(isNote&&!expiry){showFormError(msg,"Βάλε ημερομηνία λήξης "+preset.label.split(" ")[0]+" — αυτή είναι η βασική πληροφορία. Η πινακίδα μπορεί να μείνει κενή.",document.getElementById("fExpiry"));return;}
+    var r=validateFieldValue(preset.label,null,valueEl.value,!isNote,paContextFor(valueEl));
+    if(r.error){showFormError(msg,r.error,valueEl);return;}
+    if(isNote&&r.value&&p.fields[preset.cat].some(function(y){return normalizeLabel(y.label)===normalizeLabel(preset.label)&&normalizeLabel(y.value)===normalizeLabel(r.value);})){
+      showFormError(msg,"Υπάρχει ήδη "+preset.label.split(" ")[0]+" για «"+r.value+"». Άνοιξε το υπάρχον πεδίο για να αλλάξεις τη λήξη.",valueEl);return;}
     if(!warningGate(e.target,msg,r.warning))return;
-    var newField=f(preset.label,r.value||preset.label.split(" ")[0],sw&&sw.getAttribute("aria-checked")==="true",null,expiry);
+    var newField=f(preset.label,r.value,sw&&sw.getAttribute("aria-checked")==="true",null,expiry);
     p.fields[preset.cat].push(newField);
     ensureCoreFields(p);
     closeSheet();renderHome();renderPerson();toast("Προστέθηκε: "+preset.label+" ✓");});
@@ -1756,7 +1756,7 @@ function openFieldForm(editing){
   var catId=editing?current.catId:(openFieldForm.catId||"personal");
   var formHTML='<form class="form" id="fieldForm"><label>Κατηγορία</label>'+categoryChoicesHTML(catId)+
     '<label for="fLabel">Ετικέτα</label><input id="fLabel" type="text" placeholder="π.χ. Αριθμός παροχής" value="'+(x?esc(x.label):"")+'" required autocomplete="off">'+
-    '<div id="valueWrap"><label for="fValue">Τιμή</label><input id="fValue" type="text" placeholder="Τιμή πεδίου" value="'+(x?esc(x.value):"")+'" autocomplete="off"></div>'+
+    '<div id="valueWrap"><label for="fValue" id="valueLabel">Τιμή</label><input id="fValue" type="text" placeholder="Τιμή πεδίου" value="'+(x?esc(x.value):"")+'" autocomplete="off"></div>'+
     '<div id="addressWrap" hidden>'+addressInputsHTML("gaddr",x&&isAddressField(x)?parseAddress(x.value,x.address):null)+'</div>'+
     '<div class="rows" style="margin-top:18px"><div class="rowitem"><span class="aic" style="background:linear-gradient(140deg,#d97706,#f5a623)">📅</span><span class="grow">Έχει ημερομηνία λήξης<small>Προειδοποίηση στην καρτέλα και στην αρχική όταν πλησιάζει</small></span>'+
     '<button type="button" class="switch" id="fExpiryToggle" role="switch" aria-checked="false" aria-label="Έχει ημερομηνία λήξης"></button></div></div>'+
@@ -1780,6 +1780,9 @@ function openFieldForm(editing){
   wireRule(labelEl,FIELD_RULES.label);
   function applyValueRule(){
     var rule=ruleFor(labelEl.value),isDate=rule===FIELD_RULES.birthdate;
+    var vl=document.getElementById("valueLabel");
+    if(isKteoKekLabel(labelEl.value)){vl.textContent="Όχημα / πινακίδα (προαιρετικό)";valueEl.placeholder="π.χ. ΑΒΓ-1234 — άφησέ το κενό αν έχεις ένα όχημα";}
+    else{vl.textContent="Τιμή";valueEl.placeholder="Τιμή πεδίου";}
     if(isDate&&valueEl.type!=="date"){
       valueEl.type="date";valueEl.value=dateToInput(valueEl.value);
       valueEl.max=new Date().toISOString().slice(0,10);
@@ -1828,7 +1831,11 @@ function openFieldForm(editing){
       showFormError(msg,"Το «"+core.label+"» υπάρχει ήδη ως βασικό πεδίο σε κάθε καρτέλα. Κλείσε αυτό και πάτα το πεδίο στην καρτέλα για να το συμπληρώσεις — δεν χρειάζεται δεύτερο.",labelEl);
       return;
     }
-    var dup=p.fields[newCat].some(function(y){
+    if(isForbiddenSecretLabel(label)){
+      showFormError(msg,"Ποτέ CVV ή PIN κάρτας στην εφαρμογή. Καταχώρησε μόνο τον αριθμό κάρτας, αν τον χρειάζεσαι.",labelEl);
+      return;
+    }
+    var dup=!isKteoKekLabel(label)&&p.fields[newCat].some(function(y){
       return normalizeLabel(y.label)===normalizeLabel(label)&&(!editing||y.id!==current.fieldId);
     });
     if(dup){
@@ -1848,64 +1855,85 @@ function openFieldForm(editing){
       closeSheet();renderHome();renderPerson();toast(editing?"Οι αλλαγές αποθηκεύτηκαν ✓":"Το πεδίο προστέθηκε ✓");return;
     }
     var isNote=ruleFor(label)===FIELD_RULES.kteo||ruleFor(label)===FIELD_RULES.kek;
-    var r=validateFieldValue(label,null,valueEl.value,!(isNote&&expiryVal),paContextFor(valueEl));
-    if(r.error){showFormError(msg,isNote?"Γράψε πινακίδα/σημείωση ή βάλε ημερομηνία λήξης.":r.error,valueEl);return;}
+    if(isNote&&!expiryVal){
+      setExpiryOn(true);
+      showFormError(msg,"Βάλε ημερομηνία λήξης — αυτή είναι η βασική πληροφορία. Η πινακίδα μπορεί να μείνει κενή.",document.getElementById("fExpiry"));
+      return;
+    }
+    var r=validateFieldValue(label,null,valueEl.value,!isNote,paContextFor(valueEl));
+    if(r.error){showFormError(msg,r.error,valueEl);return;}
+    if(isNote&&r.value&&p.fields[newCat].some(function(y){return normalizeLabel(y.label)===normalizeLabel(label)&&normalizeLabel(y.value)===normalizeLabel(r.value)&&(!editing||y.id!==current.fieldId);})){
+      showFormError(msg,"Υπάρχει ήδη τέτοιο πεδίο για «"+r.value+"». Άνοιξε το υπάρχον για να αλλάξεις τη λήξη.",valueEl);return;}
     if(!warningGate(e.target,msg,r.warning))return;
     if(editing){
-      var old=findField();old.label=label;old.value=r.value||label.split(" ")[0];old.sensitive=sens;delete old.address;applyExpiry(old,expiryVal);
+      var old=findField();old.label=label;old.value=r.value;old.sensitive=sens;delete old.address;applyExpiry(old,expiryVal);
       if(newCat!==current.catId){p.fields[current.catId]=p.fields[current.catId].filter(function(y){return y.id!==old.id;});p.fields[newCat].push(old);}
     }else{
-      p.fields[newCat].push(f(label,r.value||label.split(" ")[0],sens,null,expiryVal));
+      p.fields[newCat].push(f(label,r.value,sens,null,expiryVal));
     }
     ensureCoreFields(p);
     closeSheet();renderHome();renderPerson();toast(editing?"Οι αλλαγές αποθηκεύτηκαν ✓":"Το πεδίο προστέθηκε ✓");});
 }
 
-/* ---------------- settings / backup / pin ---------------- */
+/* ---------------- settings / vault / backup / pin ---------------- */
+var PBKDF2_ITERATIONS=600000;
+var vaultRecord=null,vaultKey=null;
+var vaultMeta={createdAt:null,lastBackupAt:null,changesSinceBackup:0};
+var lastContentHash=null,persistChain=Promise.resolve(),persistTimer=null,persistForcePending=false,persistErrorShown=false;
+var lockMode="unlock",setupState=null,cooldownTimer=null,autoLockTimer=null,hiddenAt=null,lockBusy=false;
 function switchRow(icon,grad,title,sub,key){
   return '<div class="rowitem"><span class="aic" style="background:'+grad+'">'+icon+'</span><span class="grow">'+title+'<small>'+sub+'</small></span>'+
   '<button class="switch" role="switch" aria-checked="'+state.settings[key]+'" data-action="toggle-setting" data-key="'+key+'" aria-label="'+title+'"></button></div>';
 }
+function backupReminderText(){
+  if(!state.people.length)return "Χωρίς λογαριασμό και χωρίς sync. Μόλις βάλεις καρτέλες, κάνε κρυπτογραφημένο backup και φύλαξε το recovery code χωριστά.";
+  var changes=vaultMeta.changesSinceBackup||0;
+  var last=vaultMeta.lastBackupAt?new Date(vaultMeta.lastBackupAt):null;
+  var days=last?Math.floor((Date.now()-last.getTime())/86400000):null;
+  if(!last)return "Δεν έχεις κάνει ακόμη κρυπτογραφημένο backup. Κάνε ένα τώρα και φύλαξε το recovery code χωριστά από το αρχείο.";
+  if(changes>=5)return "Έχουν γίνει "+changes+" αλλαγές από το τελευταίο backup. Ώρα για νέο κρυπτογραφημένο backup.";
+  if(days>=30)return "Το τελευταίο backup ήταν πριν "+days+" ημέρες. Ώρα για νέο κρυπτογραφημένο backup.";
+  return "Κρυπτογραφημένο backup: τελευταίο "+last.toLocaleDateString("el-GR")+(changes?" · "+changes+" αλλαγές από τότε":" · ενημερωμένο")+".";
+}
 function openSettings(focusFont){
   var pct=Math.round(state.settings.font*100);
-  openSheet(sheetHead("Ρυθμίσεις","Θέμα αυτόματο από το κινητό · δεδομένα μόνο τοπικά")+
+  openSheet(sheetHead("Ρυθμίσεις","Θέμα αυτόματο από το κινητό · δεδομένα κρυπτογραφημένα μόνο εδώ")+
   '<div class="group" id="fontGroup">Μέγεθος γραμμάτων</div>'+
   '<div class="seg" role="group" aria-label="Μέγεθος γραμμάτων">'+
     '<button data-action="font" data-v="0.92" class="'+(state.settings.font<0.97?"on":"")+'">Αα Μικρά</button>'+
     '<button data-action="font" data-v="1" class="'+(state.settings.font>=0.97&&state.settings.font<1.07?"on":"")+'">Αα Κανονικά</button>'+
     '<button data-action="font" data-v="1.14" class="'+(state.settings.font>=1.07?"on":"")+'">Αα Μεγάλα</button></div>'+
   '<div class="aa-row"><span class="s">Αα</span><input type="range" id="fontRange" min="88" max="122" step="2" value="'+pct+'" aria-label="Μέγεθος χαρακτήρων"><span class="l">Αα</span></div>'+
-  '<div class="font-preview"><span class="fp-label">ΑΦΜ · προεπισκόπηση</span><div class="fp-value">123456783</div>'+
+  '<div class="font-preview"><span class="fp-label">Προεπισκόπηση</span><div class="fp-value">Αα 0123456789</div>'+
   '<div class="fp-text">Έτσι θα φαίνονται τα πεδία στις καρτέλες σου. Τρέχον μέγεθος: <b id="fontPct">'+pct+'%</b></div></div>'+
   '<div class="group">Εμφάνιση · φόντο</div>'+
-  '<p class="note" style="margin:0 0 10px">Διάλεξε φωτεινό φόντο — εφαρμόζεται αμέσως για να το δεις ζωντανά και μένει αποθηκευμένο σε αυτό το κινητό. Οι κάρτες μένουν λευκές/σχεδόν λευκές. Το σκοτεινό θέμα συνεχίζει να ακολουθεί το κινητό.</p>'+
+  '<p class="note" style="margin:0 0 10px">Προεπιλογή το <b>ζεστό μπεζ</b>. Διάλεξε φωτεινό φόντο — εφαρμόζεται αμέσως. Αν το κινητό είναι σε <b>dark mode</b>, η εφαρμογή γίνεται αυτόματα ζεστή σκούρα (σκούρο καφέ-μαύρο, σκούρες κάρτες, ανοιχτό κείμενο)· το μπεζ δεν επιβάλλει φωτεινό θέμα.</p>'+
   '<div class="bg-choices" role="group" aria-label="Επιλογή φόντου">'+BG_CHOICES.map(function(b){
     var on=state.settings.background===b.id;
     return '<button type="button" class="bg-choice'+(on?" on":"")+'" data-action="bg-choice" data-v="'+b.id+'" aria-pressed="'+on+'" aria-label="Φόντο '+b.name+' '+b.hex+'">'+
       '<span class="swatch" style="background:'+b.hex+'"><i></i><i class="short"></i></span>'+
       '<span>'+b.name+'<small>'+b.hex+'</small><span class="bg-check">✓ Επιλεγμένο</span></span></button>';
   }).join("")+'</div>'+
-  '<div class="rows accent" style="--accent:rgba(52,64,84,.55);margin-top:12px"><div class="rowitem"><span class="aic" style="background:linear-gradient(140deg,#344054,#101828)">'+I.moon+'</span><span class="grow">Χρωματικό θέμα<small>Αυτόματο — ακολουθεί το φωτεινό/σκοτεινό του κινητού</small></span><b style="color:var(--blue)">Αυτόματο</b></div></div>'+
   '<div class="group">Υπενθυμίσεις λήξης</div>'+
   '<div class="seg" role="group" aria-label="Προειδοποίηση λήξης">'+
     [30,60,90].map(function(d){return '<button data-action="expiry-days" data-v="'+d+'" class="'+(state.settings.expiryDays===d?"on":"")+'">'+d+' ημέρες</button>';}).join("")+'</div>'+
-  '<p class="note">Προειδοποίηση μέσα στην εφαρμογή όταν κάτι λήγει εντός αυτού του διαστήματος. Τα ήδη ληγμένα φαίνονται πάντα. Χωρίς push ειδοποιήσεις στο demo.</p>'+
-  '<div class="group">Ασφάλεια</div><div class="rows accent" style="--accent:rgba(124,58,237,.60)">'+
-    switchRow(I.face,"linear-gradient(140deg,#7c3aed,#b04dff)","Face ID / βιομετρικά","Ξεκλείδωμα και εμφάνιση ευαίσθητων πεδίων","biometrics")+
+  '<p class="note">Προειδοποίηση μέσα στην εφαρμογή όταν κάτι λήγει εντός αυτού του διαστήματος. Τα ήδη ληγμένα φαίνονται πάντα. Χωρίς push ειδοποιήσεις.</p>'+
+  '<div class="group">Αυτόματο κλείδωμα</div>'+
+  '<div class="seg" role="group" aria-label="Αυτόματο κλείδωμα">'+
+    [1,5,15].map(function(m){return '<button data-action="autolock" data-v="'+m+'" class="'+(state.settings.autoLockMinutes===m?"on":"")+'">'+m+' λεπτά</button>';}).join("")+'</div>'+
+  '<p class="note">Κλείδωμα μετά από αδράνεια, και όταν η εφαρμογή μείνει στο παρασκήνιο πάνω από 30 δευτερόλεπτα.</p>'+
+  '<div class="group">Ασφάλεια</div><div class="rows accent">'+
     switchRow(I.eyeOff,"linear-gradient(140deg,#0b6bff,#00a3ff)","Απόκρυψη ευαίσθητων","ΑΦΜ, ΑΜΚΑ, IBAN κ.ά. κρυμμένα από προεπιλογή","hideSensitive")+
     switchRow(I.clip,"linear-gradient(140deg,#12a150,#34d399)","Καθαρισμός clipboard","Διαγραφή αντιγραμμένου μετά από 30 δευτερόλεπτα","clipboardClear")+
   '</div>'+
-  '<div class="group">Δεδομένα · JSON</div><div class="rows accent" style="--accent:rgba(217,119,6,.65)">'+
-    '<button class="rowitem" data-action="export-json"><span class="aic" style="background:linear-gradient(140deg,#d97706,#f5a623)">'+I.dl+'</span><span class="grow">Εξαγωγή σε JSON<small>Μη κρυπτογραφημένο αρχείο με όλες τις καρτέλες — πολύ ευαίσθητο</small></span><span class="chev">'+I.chev+'</span></button>'+
-    '<button class="rowitem" data-action="import-json"><span class="aic" style="background:linear-gradient(140deg,#12a150,#34d399)">'+I.upload+'</span><span class="grow">Εισαγωγή από JSON<small>Διάλεξε αρχείο· θα σου ζητηθεί επιβεβαίωση πριν αλλάξει κάτι</small></span><span class="chev">'+I.chev+'</span></button>'+
-  '</div>'+
-  '<div class="group">Vault</div><div class="rows accent" style="--accent:rgba(11,107,255,.60)">'+
-    '<button class="rowitem" data-action="change-pin"><span class="aic" style="background:linear-gradient(140deg,#d97706,#f5a623)">'+I.key+'</span><span class="grow">Αλλαγή PIN<small>6ψήφιο, με έλεγχο εύκολων συνδυασμών</small></span><span class="chev">'+I.chev+'</span></button>'+
-    '<button class="rowitem" data-action="backup"><span class="aic" style="background:linear-gradient(140deg,#0a2a66,#0b6bff)">'+I.shield+'</span><span class="grow">Κρυπτογραφημένο backup<small>Αρχείο + recovery code φυλαγμένο χωριστά</small></span><span class="chev">'+I.chev+'</span></button>'+
-    '<button class="rowitem" data-action="reset-demo"><span class="aic" style="background:linear-gradient(140deg,#667085,#344054)">'+I.trash+'</span><span class="grow">Επαναφορά demo δεδομένων<small>Σβήνει τις τοπικές αλλαγές και τις φωτογραφίες του demo</small></span><span class="chev">'+I.chev+'</span></button>'+
+  '<div class="group">Vault</div><div class="rows accent">'+
+    '<button class="rowitem" data-action="change-pin"><span class="aic" style="background:linear-gradient(140deg,#d97706,#f5a623)">'+I.key+'</span><span class="grow">Αλλαγή PIN<small>6–12 ψηφία, με τρέχον PIN και έλεγχο εύκολων συνδυασμών</small></span><span class="chev">'+I.chev+'</span></button>'+
+    '<button class="rowitem" data-action="regen-recovery"><span class="aic" style="background:linear-gradient(140deg,#7c3aed,#b04dff)">'+I.key+'</span><span class="grow">Νέο recovery code<small>Με τρέχον PIN· το παλιό παύει να ξεκλειδώνει το vault</small></span><span class="chev">'+I.chev+'</span></button>'+
+    '<button class="rowitem" data-action="backup"><span class="aic" style="background:linear-gradient(140deg,#0a2a66,#0b6bff)">'+I.shield+'</span><span class="grow">Κρυπτογραφημένο backup<small>'+esc(backupReminderText())+'</small></span><span class="chev">'+I.chev+'</span></button>'+
+    '<button class="rowitem" data-action="erase-vault"><span class="aic" style="background:linear-gradient(140deg,#e5484d,#ff7a59)">'+I.trash+'</span><span class="grow">Διαγραφή όλων<small>Σβήνει οριστικά το vault από αυτή τη συσκευή</small></span><span class="chev">'+I.chev+'</span></button>'+
   '</div>'+
   '<button class="btn btn-ghost" style="width:100%;margin-top:20px" data-action="lock-now">'+I.lock+' Κλείδωμα τώρα</button>'+
-  '<p class="note" style="text-align:center">Demo v1.8 · μόνο ψεύτικα δεδομένα · τοπικά σε αυτό το πρόγραμμα περιήγησης, τίποτα δεν αποστέλλεται σε server.</p>');
+  '<p class="note" style="text-align:center">Έκδοση 2.0 · τοπικό κρυπτογραφημένο vault · χωρίς λογαριασμό, server ή tracking.<br>© 2026 Γιώργος Ταχμαζίδης — Προσωπικά Έγγραφα</p>');
   document.getElementById("fontRange").addEventListener("input",function(e){setFont(e.target.value/100,false);});
 }
 function setFont(v,rerenderSheet){
@@ -1915,115 +1943,461 @@ function setFont(v,rerenderSheet){
   var r=document.getElementById("fontRange");if(r)r.value=Math.round(v*100);
   if(rerenderSheet)openSettings(true);
 }
-function openChangePin(){
-  openSheet(sheetHead("Αλλαγή PIN","Demo: η αλλαγή ισχύει μόνο όσο η σελίδα είναι ανοιχτή.")+
-  '<form class="form" id="pinForm"><label for="pinCur">Τρέχον PIN</label><input id="pinCur" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" required>'+
-  '<label for="pinNew">Νέο PIN (6 ψηφία)</label><input id="pinNew" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" required>'+
-  '<label for="pinConf">Επιβεβαίωση νέου PIN</label><input id="pinConf" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" required>'+
-  '<p class="note" id="pinMsg" aria-live="polite"></p><button class="btn btn-blue" type="submit">Αλλαγή PIN</button></form>');
-  ["pinCur","pinNew","pinConf"].forEach(function(id){
-    var el=document.getElementById(id);
-    el.addEventListener("input",function(){el.value=digitsOnly(el.value).slice(0,6);});
-  });
-  document.getElementById("pinForm").addEventListener("submit",function(e){e.preventDefault();
-    var cur=document.getElementById("pinCur").value,nw=document.getElementById("pinNew").value,cf=document.getElementById("pinConf").value,msg=document.getElementById("pinMsg");
-    var weak=["123456","654321","000000","111111","123123","112233","246810"];
-    if(cur!==state.pin){msg.textContent="Το τρέχον PIN δεν είναι σωστό.";return;}
-    if(!/^\d{6}$/.test(nw)){msg.textContent="Το νέο PIN πρέπει να έχει ακριβώς 6 ψηφία.";return;}
-    if(weak.indexOf(nw)>-1||/^(\d)\1{5}$/.test(nw)){msg.textContent="Αυτό το PIN είναι πολύ εύκολο. Διάλεξε κάτι λιγότερο προβλέψιμο.";return;}
-    if(nw!==cf){msg.textContent="Η επιβεβαίωση δεν ταιριάζει με το νέο PIN.";return;}
-    state.pin=nw;closeSheet();toast("Το PIN άλλαξε ✓ (demo)");});
-}
-function recoveryCode(){
-  var chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",out=[];
-  for(var g=0;g<5;g++){var s="";for(var i=0;i<4;i++)s+=chars[Math.floor(Math.random()*chars.length)];out.push(s);}
-  return out.join("-");
-}
-var currentRecovery=null;
+
+/* ---------------- crypto primitives ---------------- */
+function cryptoReady(){return !!(window.crypto&&crypto.subtle&&crypto.getRandomValues&&window.isSecureContext!==false);}
 function normalizeCode(code){return String(code||"").replace(/[\s-]/g,"").toUpperCase();}
 function b64encode(buf){var bytes=new Uint8Array(buf),out="";for(var i=0;i<bytes.length;i+=8192){out+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));}return btoa(out);}
 function b64decode(str){var bin=atob(str),bytes=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return bytes;}
-function deriveKey(code,salt,iterations){
-  return crypto.subtle.importKey("raw",new TextEncoder().encode(normalizeCode(code)),"PBKDF2",false,["deriveKey"]).then(function(base){
-    return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:iterations,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+function b64decodeStrict(str,minBytes,maxBytes){
+  if(typeof str!=="string"||str.length>Math.ceil(maxBytes*4/3)+8||!/^[A-Za-z0-9+/]+={0,2}$/.test(str))throw new Error("bad-b64");
+  var bytes=b64decode(str);
+  if(bytes.length<minBytes||bytes.length>maxBytes)throw new Error("bad-b64-len");
+  return bytes;
+}
+function aadBytes(text){return new TextEncoder().encode(text);}
+function deriveKEK(secret,salt,iterations){
+  return crypto.subtle.importKey("raw",new TextEncoder().encode(secret),"PBKDF2",false,["deriveKey"]).then(function(base){
+    return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:iterations,hash:"SHA-256"},base,
+      {name:"AES-GCM",length:256},false,["wrapKey","unwrapKey","encrypt","decrypt"]);
   });
 }
-function encryptBackup(code){
-  var iterations=210000,salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
-  var payload=JSON.stringify({app:"prosopika-eggrafa",version:6,demo:true,exportedAt:new Date().toISOString(),settings:{background:state.settings.background,font:state.settings.font,expiryDays:state.settings.expiryDays},people:serializePeople()});
-  return deriveKey(code,salt,iterations).then(function(key){
-    return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},key,new TextEncoder().encode(payload));
-  }).then(function(cipher){
-    return {app:"prosopika-eggrafa",format:"prosopika-eggrafa-encrypted-backup",version:1,demo:true,
-      note:"Κρυπτογραφημένο backup (AES-256-GCM). Ανοίγει μόνο με το recovery code. Στο demo τα δεδομένα είναι ψεύτικα.",
-      createdAt:new Date().toISOString(),
-      encryption:{algorithm:"AES-256-GCM",kdf:"PBKDF2-SHA256",iterations:iterations,salt:b64encode(salt),iv:b64encode(iv)},
-      ciphertext:b64encode(cipher)};
+function pinSecret(pin){return "prosopika-eggrafa-pin-v2\u0000"+pin;}
+function recoverySecret(code){return "prosopika-eggrafa-recovery-v2\u0000"+normalizeCode(code);}
+function wrapVaultKeyWith(secret,iterations){
+  var salt=crypto.getRandomValues(new Uint8Array(32)),iv=crypto.getRandomValues(new Uint8Array(12));
+  return deriveKEK(secret,salt,iterations).then(function(kek){
+    return crypto.subtle.wrapKey("raw",vaultKey,kek,{name:"AES-GCM",iv:iv});
+  }).then(function(wrapped){
+    return {salt:b64encode(salt),iv:b64encode(iv),ciphertext:b64encode(wrapped)};
   });
 }
-function decryptBackup(obj,code){
-  if(!obj||obj.format!=="prosopika-eggrafa-encrypted-backup"||!obj.encryption||!obj.ciphertext)
-    return Promise.reject(new Error("not-backup"));
-  var enc=obj.encryption;
-  return deriveKey(code,b64decode(enc.salt),enc.iterations||210000).then(function(key){
-    return crypto.subtle.decrypt({name:"AES-GCM",iv:b64decode(enc.iv)},key,b64decode(obj.ciphertext));
-  }).then(function(plain){return JSON.parse(new TextDecoder().decode(plain));});
+function unwrapVaultKeyWith(secret,wrap,iterations){
+  var salt=b64decodeStrict(wrap.salt,16,64),iv=b64decodeStrict(wrap.iv,12,12);
+  var wrapped=b64decodeStrict(wrap.ciphertext,32,128);
+  return deriveKEK(secret,salt,iterations).then(function(kek){
+    return crypto.subtle.unwrapKey("raw",wrapped,kek,{name:"AES-GCM",iv:iv},
+      {name:"AES-GCM",length:256},true,["encrypt","decrypt"]);
+  });
 }
-function cryptoReady(){return !!(window.crypto&&crypto.subtle&&crypto.getRandomValues);}
+function encryptText(key,text,aad){
+  var iv=crypto.getRandomValues(new Uint8Array(12));
+  return crypto.subtle.encrypt({name:"AES-GCM",iv:iv,additionalData:aadBytes(aad)},key,new TextEncoder().encode(text))
+    .then(function(cipher){return {iv:b64encode(iv),ciphertext:b64encode(cipher)};});
+}
+function decryptText(key,box,aad){
+  var iv=b64decodeStrict(box.iv,12,12),cipher=b64decodeStrict(box.ciphertext,16,15*1024*1024);
+  return crypto.subtle.decrypt({name:"AES-GCM",iv:iv,additionalData:aadBytes(aad)},key,cipher)
+    .then(function(plain){return new TextDecoder().decode(plain);});
+}
+function generateRecoveryCode(){
+  var chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",bytes=new Uint8Array(24),out=[];
+  crypto.getRandomValues(bytes);
+  for(var g=0;g<6;g++){var s="";for(var i=0;i<4;i++)s+=chars[bytes[g*4+i]&31];out.push(s);}
+  return out.join("-");
+}
+function validRecoveryFormat(code){return /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{24}$/.test(normalizeCode(code));}
+function validatePin(pin){
+  if(!/^\d{6,12}$/.test(pin))return "Το PIN πρέπει να έχει 6 έως 12 ψηφία. Προτίμησε 8 ή περισσότερα.";
+  if(/^(\d)\1+$/.test(pin))return "Αυτό το PIN είναι πολύ εύκολο. Διάλεξε κάτι λιγότερο προβλέψιμο.";
+  var asc=true,desc=true;
+  for(var i=1;i<pin.length;i++){var d=+pin[i]-+pin[i-1];if(d!==1)asc=false;if(d!==-1)desc=false;}
+  if(asc||desc)return "Μην βάζεις PIN σε σειρά (π.χ. 123456). Διάλεξε κάτι λιγότερο προβλέψιμο.";
+  for(var len=2;len<=4;len++){
+    if(pin.length%len===0&&pin===pin.slice(0,len).repeat(pin.length/len))
+      return "Μην επαναλαμβάνεις το ίδιο μοτίβο (π.χ. 121212). Διάλεξε κάτι λιγότερο προβλέψιμο.";
+  }
+  var common=["123456","654321","123123","112233","111222","123321","1234567","7654321","12345678","87654321","12341234","11223344","123456789","987654321","1234567890","0987654321","135790","024680","102030","112358"];
+  if(common.indexOf(pin)>-1||pin.indexOf("123456")>-1||pin.indexOf("654321")>-1)
+    return "Αυτό το PIN είναι από τα πιο συνηθισμένα. Διάλεξε κάτι λιγότερο προβλέψιμο.";
+  return "";
+}
+
+/* ---------------- vault storage ---------------- */
+function contentHash(){
+  var text=JSON.stringify(serializePeople()),h=5381;
+  for(var i=0;i<text.length;i++)h=((h<<5)+h+text.charCodeAt(i))>>>0;
+  return h+":"+text.length;
+}
+function vaultPayload(){
+  return {app:"prosopika-eggrafa",version:2,people:serializePeople(),
+    settings:{hideSensitive:state.settings.hideSensitive,clipboardClear:state.settings.clipboardClear,
+      font:state.settings.font,expiryDays:state.settings.expiryDays,background:state.settings.background,
+      autoLockMinutes:state.settings.autoLockMinutes},
+    meta:vaultMeta};
+}
+function writeVaultRecord(){
+  localStorage.setItem(VAULT_KEY,JSON.stringify(vaultRecord));
+}
+function persistVault(force){
+  if(!vaultKey||!vaultRecord||state.locked)return Promise.resolve(false);
+  var hash=contentHash(),changed=hash!==lastContentHash;
+  if(!changed&&!force)return Promise.resolve(false);
+  if(changed&&lastContentHash!==null)vaultMeta.changesSinceBackup=(vaultMeta.changesSinceBackup||0)+1;
+  lastContentHash=hash;
+  var payload=JSON.stringify(vaultPayload()),key=vaultKey;
+  persistChain=persistChain.then(function(){
+    return encryptText(key,payload,"prosopika-eggrafa-vault-v2").then(function(box){
+      vaultRecord.data=box;vaultRecord.updatedAt=new Date().toISOString();writeVaultRecord();
+      return true;
+    });
+  }).catch(function(){
+    if(!persistErrorShown){persistErrorShown=true;toast("Δεν αποθηκεύτηκε τοπικά — έλεγξε τον χώρο της συσκευής και κάνε backup.");}
+    return false;
+  });
+  return persistChain;
+}
+function schedulePersist(force){
+  if(!vaultKey||!vaultRecord||state.locked)return;
+  if(force)persistForcePending=true;
+  if(persistTimer)clearTimeout(persistTimer);
+  persistTimer=setTimeout(function(){
+    persistTimer=null;var f=persistForcePending;persistForcePending=false;persistVault(f);
+  },200);
+}
+function flushPersist(){
+  if(persistTimer){clearTimeout(persistTimer);persistTimer=null;}
+  var f=persistForcePending;persistForcePending=false;
+  return persistVault(f).then(function(){return persistChain;});
+}
+function validWrapShape(w){
+  if(!w||typeof w!=="object")return false;
+  try{b64decodeStrict(w.salt,16,64);b64decodeStrict(w.iv,12,12);b64decodeStrict(w.ciphertext,32,128);return true;}
+  catch(e){return false;}
+}
+function parseVaultRecord(raw){
+  var rec=JSON.parse(raw);
+  if(!rec||rec.format!=="prosopika-eggrafa-vault"||rec.version!==2)throw new Error("bad-vault");
+  if(!rec.kdf||rec.kdf.name!=="PBKDF2"||rec.kdf.hash!=="SHA-256"||
+     !Number.isInteger(rec.kdf.iterations)||rec.kdf.iterations<100000||rec.kdf.iterations>2000000)
+    throw new Error("bad-kdf");
+  if(!validWrapShape(rec.pinWrap)||!validWrapShape(rec.recoveryWrap))throw new Error("bad-wrap");
+  if(!rec.data||typeof rec.data!=="object")throw new Error("bad-data");
+  b64decodeStrict(rec.data.iv,12,12);b64decodeStrict(rec.data.ciphertext,16,15*1024*1024);
+  if(!rec.attempts||typeof rec.attempts!=="object")rec.attempts={fails:0,lockedUntil:0};
+  rec.attempts.fails=Math.max(0,Math.min(1000,parseInt(rec.attempts.fails,10)||0));
+  rec.attempts.lockedUntil=Math.max(0,parseInt(rec.attempts.lockedUntil,10)||0);
+  return rec;
+}
+function loadVaultRecord(){
+  var raw=null;
+  try{raw=localStorage.getItem(VAULT_KEY);}catch(e){}
+  if(!raw){vaultRecord=null;return "none";}
+  try{vaultRecord=parseVaultRecord(raw);return "ok";}
+  catch(e){vaultRecord=null;return "corrupt";}
+}
+function cooldownSeconds(){
+  if(!vaultRecord||!vaultRecord.attempts)return 0;
+  return Math.max(0,Math.ceil((vaultRecord.attempts.lockedUntil-Date.now())/1000));
+}
+function registerFailedAttempt(){
+  if(!vaultRecord)return;
+  vaultRecord.attempts.fails=(vaultRecord.attempts.fails||0)+1;
+  var fails=vaultRecord.attempts.fails;
+  if(fails>=3){
+    var secs=Math.min(300,5*Math.pow(2,fails-3));
+    vaultRecord.attempts.lockedUntil=Date.now()+secs*1000;
+  }
+  try{writeVaultRecord();}catch(e){}
+}
+function resetAttempts(){
+  if(!vaultRecord)return;
+  vaultRecord.attempts={fails:0,lockedUntil:0};
+  try{writeVaultRecord();}catch(e){}
+}
+function decryptVaultData(){
+  return decryptText(vaultKey,vaultRecord.data,"prosopika-eggrafa-vault-v2").then(function(text){
+    var payload=JSON.parse(text);
+    if(!payload||payload.app!=="prosopika-eggrafa"||payload.version!==2)throw new Error("bad-payload");
+    var people=validateImport(payload,true);
+    if(!people)throw new Error("bad-people");
+    state.people=people;
+    sanitizeSettings(payload.settings);
+    if(payload.meta&&typeof payload.meta==="object"){
+      vaultMeta={createdAt:payload.meta.createdAt||null,lastBackupAt:payload.meta.lastBackupAt||null,
+        changesSinceBackup:Math.max(0,parseInt(payload.meta.changesSinceBackup,10)||0)};
+    }
+    lastContentHash=contentHash();
+  });
+}
+function enterApp(message){
+  state.locked=false;state.entered="";lockBusy=false;setupState=null;
+  document.getElementById("lock").classList.add("gone");
+  setTimeout(function(){
+    if(!state.locked)document.getElementById("lockInner").innerHTML="";
+  },500);
+  renderHome();showView("home");renderSelbar();resetAutoLock();
+  if(message)toast(message);
+}
+function clearSensitiveState(){
+  state.people=[];state.revealed={};state.selected={};state.selectionMode=false;
+  state.query="";state.personId=null;state.entered="";current=null;
+  sharePayload={title:"",text:""};pendingImport=null;pendingImportSettings=null;pendingConfirm=null;
+  addDraft={name:"",photo:null,color:null,values:{afm:"",amka:"",adt:"",blood:""}};editDraft=null;
+  lastContentHash=null;
+}
+function lockNow(message){
+  if(state.locked)return Promise.resolve();
+  var flushing=flushPersist();
+  state.locked=true;setupState=null;
+  if(autoLockTimer)clearTimeout(autoLockTimer);
+  closeSheet(true);clearSensitiveState();
+  renderHome();showView("home");renderSelbar();
+  renderLock(vaultRecord?"unlock":"welcome");
+  document.getElementById("lock").classList.remove("gone");
+  if(message)toast(message);
+  return flushing.then(function(){vaultKey=null;});
+}
+function resetAutoLock(){
+  if(autoLockTimer)clearTimeout(autoLockTimer);
+  if(state.locked)return;
+  autoLockTimer=setTimeout(function(){lockNow("Κλειδώθηκε αυτόματα 🔒");},
+    (state.settings.autoLockMinutes||5)*60000);
+}
+["pointerdown","keydown"].forEach(function(ev){
+  document.addEventListener(ev,function(){if(!state.locked)resetAutoLock();},{passive:true});
+});
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden){
+    hiddenAt=Date.now();state.revealed={};closeSheet();
+    if(!state.locked){flushPersist();renderPerson();}
+  }else{
+    if(!state.locked&&hiddenAt&&Date.now()-hiddenAt>30000)lockNow("Κλειδώθηκε για ασφάλεια 🔒");
+    else if(!state.locked)resetAutoLock();
+    hiddenAt=null;
+  }
+});
+window.addEventListener("pagehide",function(){
+  state.revealed={};
+  if(!state.locked)flushPersist();
+});
+
+/* ---------------- PIN / recovery management ---------------- */
+function verifyCurrentPin(pin){
+  return unwrapVaultKeyWith(pinSecret(pin),vaultRecord.pinWrap,vaultRecord.kdf.iterations)
+    .then(function(){return true;}).catch(function(){return false;});
+}
+function openChangePin(){
+  openSheet(sheetHead("Αλλαγή PIN","Χρειάζεται το τρέχον PIN. Το νέο PIN ξεκλειδώνει το ίδιο vault — τα δεδομένα δεν αλλάζουν.")+
+  '<form class="form" id="pinForm"><label for="pinCur">Τρέχον PIN</label><input id="pinCur" type="password" inputmode="numeric" maxlength="12" placeholder="••••••" required autocomplete="current-password">'+
+  '<label for="pinNew">Νέο PIN (6–12 ψηφία, προτίμησε 8+)</label><input id="pinNew" type="password" inputmode="numeric" maxlength="12" placeholder="••••••••" required autocomplete="new-password">'+
+  '<label for="pinConf">Επιβεβαίωση νέου PIN</label><input id="pinConf" type="password" inputmode="numeric" maxlength="12" placeholder="••••••••" required autocomplete="new-password">'+
+  '<p class="note" id="pinMsg" aria-live="polite"></p><button class="btn btn-blue" type="submit" id="pinSubmit">Αλλαγή PIN</button></form>');
+  ["pinCur","pinNew","pinConf"].forEach(function(id){
+    var el=document.getElementById(id);
+    el.addEventListener("input",function(){el.value=digitsOnly(el.value).slice(0,12);});
+  });
+  document.getElementById("pinForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var cur=document.getElementById("pinCur").value,nw=document.getElementById("pinNew").value,
+        cf=document.getElementById("pinConf").value,msg=document.getElementById("pinMsg"),
+        btn=document.getElementById("pinSubmit");
+    var err=validatePin(nw);
+    if(err){msg.textContent=err;return;}
+    if(nw!==cf){msg.textContent="Η επιβεβαίωση δεν ταιριάζει με το νέο PIN.";return;}
+    if(nw===cur){msg.textContent="Το νέο PIN είναι ίδιο με το τρέχον.";return;}
+    btn.disabled=true;msg.textContent="Έλεγχος…";
+    verifyCurrentPin(cur).then(function(ok){
+      if(!ok){btn.disabled=false;msg.textContent="Το τρέχον PIN δεν είναι σωστό.";return null;}
+      return wrapVaultKeyWith(pinSecret(nw),PBKDF2_ITERATIONS).then(function(wrap){
+        vaultRecord.pinWrap=wrap;vaultRecord.kdf.iterations=PBKDF2_ITERATIONS;writeVaultRecord();
+        closeSheet();toast("Το PIN άλλαξε ✓");
+      });
+    }).catch(function(){btn.disabled=false;msg.textContent="Η αλλαγή PIN απέτυχε. Δοκίμασε ξανά.";});
+  });
+}
+function openRegenRecovery(){
+  openSheet(sheetHead("Νέο recovery code","Χρειάζεται το τρέχον PIN. Μόλις ολοκληρώσεις, το παλιό recovery code παύει να ξεκλειδώνει αυτό το vault. Παλιά αρχεία backup συνεχίζουν να ανοίγουν μόνο με τον κωδικό που είχαν όταν δημιουργήθηκαν.")+
+  '<form class="form" id="regenForm"><label for="regenPin">Τρέχον PIN</label><input id="regenPin" type="password" inputmode="numeric" maxlength="12" placeholder="••••••" required autocomplete="current-password">'+
+  '<p class="note" id="regenMsg" aria-live="polite"></p><button class="btn btn-blue" type="submit" id="regenSubmit">Έλεγχος PIN & δημιουργία κωδικού</button></form>');
+  var pinEl=document.getElementById("regenPin");
+  pinEl.addEventListener("input",function(){pinEl.value=digitsOnly(pinEl.value).slice(0,12);});
+  document.getElementById("regenForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var msg=document.getElementById("regenMsg"),btn=document.getElementById("regenSubmit");
+    btn.disabled=true;msg.textContent="Έλεγχος…";
+    verifyCurrentPin(pinEl.value).then(function(ok){
+      if(!ok){btn.disabled=false;msg.textContent="Το τρέχον PIN δεν είναι σωστό.";return;}
+      showNewRecoverySheet(generateRecoveryCode());
+    }).catch(function(){btn.disabled=false;msg.textContent="Ο έλεγχος απέτυχε. Δοκίμασε ξανά.";});
+  });
+}
+function showNewRecoverySheet(code){
+  openSheet(sheetHead("Νέο recovery code","Γράψ' το ή αποθήκευσέ το χωριστά από το κινητό και από τα backup. Θα φανεί μόνο τώρα.")+
+  '<div class="codebox">'+esc(code)+'</div>'+
+  '<button class="act" id="regenCopy"><span class="aic">'+I.copy+'</span><span>Αντιγραφή κωδικού</span></button>'+
+  '<button class="act" id="regenDownload"><span class="aic">'+I.dl+'</span><span>Λήψη ως αρχείο κειμένου<small>Για εκτύπωση ή φύλαξη σε ασφαλές σημείο</small></span></button>'+
+  '<button class="ack" id="regenAck" role="checkbox" aria-checked="false" style="background:var(--card2);border-color:var(--line);color:var(--ink)"><span class="switch" aria-hidden="true"></span><span>Το φύλαξα χωριστά και καταλαβαίνω ότι το παλιό recovery code θα πάψει να ξεκλειδώνει το vault.</span></button>'+
+  '<button class="btn btn-blue" id="regenFinish" disabled style="width:100%;margin-top:14px">Ολοκλήρωση — ενεργοποίηση νέου κωδικού</button>'+
+  '<button class="btn btn-ghost" id="regenCancel" style="width:100%;margin-top:10px">Ακύρωση — κράτα το παλιό</button>');
+  document.getElementById("regenCopy").addEventListener("click",function(){copyText(code,"Recovery code αντιγράφηκε ✓");});
+  document.getElementById("regenDownload").addEventListener("click",function(){downloadRecoveryCode(code);});
+  var ack=document.getElementById("regenAck"),finish=document.getElementById("regenFinish");
+  ack.addEventListener("click",function(){
+    var on=ack.getAttribute("aria-checked")!=="true";
+    ack.setAttribute("aria-checked",on);
+    ack.querySelector(".switch").setAttribute("aria-checked",on);
+    finish.disabled=!on;
+  });
+  document.getElementById("regenCancel").addEventListener("click",closeSheet);
+  finish.addEventListener("click",function(){
+    finish.disabled=true;finish.textContent="Ενεργοποίηση…";
+    wrapVaultKeyWith(recoverySecret(code),PBKDF2_ITERATIONS).then(function(wrap){
+      vaultRecord.recoveryWrap=wrap;vaultRecord.kdf.iterations=PBKDF2_ITERATIONS;writeVaultRecord();
+      closeSheet();toast("Νέο recovery code ενεργό ✓ Το παλιό δεν ξεκλειδώνει πια το vault.");
+    }).catch(function(){finish.disabled=false;finish.textContent="Ολοκλήρωση — ενεργοποίηση νέου κωδικού";toast("Η ενεργοποίηση απέτυχε. Δοκίμασε ξανά.");});
+  });
+}
+function downloadRecoveryCode(code){
+  download("prosopika-eggrafa-recovery-code.txt",
+    "Προσωπικά Έγγραφα — Recovery Code\n\n"+code+"\n\nΦύλαξέ το χωριστά από το κινητό και από τα αρχεία backup.\nΧωρίς PIN και recovery code, τα δεδομένα δεν ανακτώνται.\n",
+    "text/plain;charset=utf-8");
+}
+function openEraseVault(){
+  openSheet(sheetHead("Διαγραφή όλων;","Θα σβηστεί οριστικά το κρυπτογραφημένο vault από αυτή τη συσκευή, μαζί με όλες τις καρτέλες και τις φωτογραφίες. Δεν υπάρχει αναίρεση — μόνο επαναφορά από κρυπτογραφημένο backup, αν έχεις κρατήσει αρχείο και recovery code.")+
+  '<form class="form" id="eraseForm"><label for="erasePin">Τρέχον PIN για επιβεβαίωση</label><input id="erasePin" type="password" inputmode="numeric" maxlength="12" placeholder="••••••" required autocomplete="current-password">'+
+  '<p class="note" id="eraseMsg" aria-live="polite"></p>'+
+  '<button class="btn" type="submit" id="eraseSubmit" style="width:100%;background:var(--red);color:#fff">'+I.trash+' Ναι, διαγραφή όλων</button></form>'+
+  '<button class="btn btn-ghost" style="width:100%;margin-top:10px" data-action="close-sheet">Ακύρωση</button>');
+  var pinEl=document.getElementById("erasePin");
+  pinEl.addEventListener("input",function(){pinEl.value=digitsOnly(pinEl.value).slice(0,12);});
+  document.getElementById("eraseForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var msg=document.getElementById("eraseMsg"),btn=document.getElementById("eraseSubmit");
+    btn.disabled=true;msg.textContent="Έλεγχος…";
+    verifyCurrentPin(pinEl.value).then(function(ok){
+      if(!ok){btn.disabled=false;msg.textContent="Το PIN δεν είναι σωστό. Τίποτα δεν διαγράφηκε.";return;}
+      eraseVaultEverywhere();
+    }).catch(function(){btn.disabled=false;msg.textContent="Ο έλεγχος απέτυχε. Τίποτα δεν διαγράφηκε.";});
+  });
+}
+function eraseVaultEverywhere(){
+  try{localStorage.removeItem(VAULT_KEY);localStorage.removeItem(PREFS_KEY);}catch(e){}
+  vaultRecord=null;vaultKey=null;setupState=null;
+  vaultMeta={createdAt:null,lastBackupAt:null,changesSinceBackup:0};
+  state.locked=true;state.settings={hideSensitive:true,clipboardClear:true,font:1,expiryDays:90,background:"beige",autoLockMinutes:5};
+  applyBackground("beige");document.getElementById("app").style.setProperty("--fs",1);
+  closeSheet();clearSensitiveState();renderHome();showView("home");renderSelbar();
+  renderLock("welcome");
+  document.getElementById("lock").classList.remove("gone");
+  toast("Το vault διαγράφηκε από αυτή τη συσκευή.");
+}
+
+/* ---------------- encrypted backup ---------------- */
 function openBackup(){
-  if(!currentRecovery)currentRecovery=recoveryCode();
-  openSheet(sheetHead("Κρυπτογραφημένο backup","Ναι — θα υπάρχει στην τελική έκδοση, και εδώ δουλεύει ήδη πραγματικά: το αρχείο κρυπτογραφείται στη συσκευή με AES-256-GCM και κλειδί από το recovery code. Χωρίς τον κωδικό δεν ανοίγει. Μόνο τα δεδομένα είναι ψεύτικα (demo).")+
-  '<div class="group">Recovery code</div>'+
-  '<div class="form" style="margin-top:-6px"><input id="recCodeInput" type="text" value="'+esc(currentRecovery)+'" aria-label="Recovery code" autocomplete="off" style="text-align:center;font-family:ui-monospace,Menlo,monospace;font-weight:750;letter-spacing:.06em"></div>'+
-  '<p class="note">Φύλαξέ το <b>χωριστά</b> από το αρχείο backup — π.χ. σε χαρτί σε ασφαλές σημείο. Μπορείς και να γράψεις δική σου φράση πρόσβασης αντί για τον κωδικό. Αν τον χάσεις, το backup <b>δεν</b> ανακτάται.</p>'+
-  '<button class="act" data-action="copy-recovery"><span class="aic">'+I.copy+'</span><span>Αντιγραφή recovery code</span></button>'+
-  '<button class="act" data-action="new-recovery"><span class="aic">'+I.key+'</span><span>Δημιουργία νέου κωδικού<small>Για το επόμενο backup· τα παλιά ανοίγουν με τον δικό τους κωδικό</small></span></button>'+
-  '<div class="group">Αρχείο backup</div><div id="backupMsg"></div>'+
-  '<button class="btn btn-blue" style="width:100%" data-action="download-backup">'+I.dl+' Δημιουργία κρυπτογραφημένου backup</button>'+
+  var last=vaultMeta.lastBackupAt?new Date(vaultMeta.lastBackupAt).toLocaleString("el-GR"):"ποτέ";
+  openSheet(sheetHead("Κρυπτογραφημένο backup","Το αρχείο κρυπτογραφείται στη συσκευή με AES-256-GCM και κλειδί από το recovery code σου (PBKDF2-HMAC-SHA256, 600.000 επαναλήψεις, φρέσκο salt και IV κάθε φορά). Χωρίς τον σωστό κωδικό δεν ανοίγει — και δεν υπάρχει απλό, ακρυπτογράφητο αντίγραφο.")+
+  '<div class="okbox" id="backupStatus">'+esc(backupReminderText())+'<br><small>Τελευταίο backup: '+esc(last)+' · αλλαγές από τότε: '+(vaultMeta.changesSinceBackup||0)+'</small></div>'+
+  '<form class="form" id="backupForm"><label for="backupCode">Recovery code</label>'+
+  '<input id="backupCode" type="text" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-align:center;font-family:ui-monospace,Menlo,monospace;font-weight:750;letter-spacing:.05em">'+
+  '<p class="note">Γράψε το recovery code που φύλαξες χωριστά. Ελέγχεται πριν δημιουργηθεί το αρχείο, ώστε το backup να ανοίγει σίγουρα με αυτόν τον κωδικό. Αν τον έχεις χάσει αλλά θυμάσαι το PIN, φτιάξε πρώτα νέο recovery code από τις Ρυθμίσεις.</p>'+
+  '<div id="backupMsg"></div>'+
+  '<button class="btn btn-blue" type="submit" id="backupSubmit">'+I.dl+' Δημιουργία κρυπτογραφημένου backup</button></form>'+
   '<button class="btn btn-ghost" style="width:100%;margin-top:10px" data-action="restore-backup">Επαναφορά από backup</button>'+
-  '<p class="note">Το αρχείο που κατεβαίνει είναι κρυπτογραφημένο — αν το ανοίξεις θα δεις μόνο ακατανόητο κείμενο. Δοκίμασέ το: κάνε επαναφορά με λάθος κωδικό και μετά με τον σωστό.</p>'+
-  '<div class="group">Δεδομένα · JSON (ξεχωριστό)</div>'+
-  '<button class="act" data-action="export-json"><span class="aic">'+I.dl+'</span><span>Εξαγωγή σε JSON<small>Μη κρυπτογραφημένο — πολύ ευαίσθητο, μόνο για μεταφορά/έλεγχο</small></span></button>'+
-  '<button class="act" data-action="import-json"><span class="aic">'+I.upload+'</span><span>Εισαγωγή από JSON<small>Με έλεγχο αρχείου και επιβεβαίωση</small></span></button>');
+  '<p class="note">Φύλαξε το αρχείο backup και το recovery code σε διαφορετικά μέρη. Αν αλλάξεις recovery code αργότερα, τα παλιά backup ανοίγουν μόνο με τον παλιό τους κωδικό.</p>');
+  document.getElementById("backupForm").addEventListener("submit",function(e){
+    e.preventDefault();exportBackup();
+  });
+}
+function exportBackup(){
+  var codeEl=document.getElementById("backupCode"),code=codeEl?codeEl.value:"",
+      msg=document.getElementById("backupMsg"),btn=document.getElementById("backupSubmit");
+  function err(t){if(msg)msg.innerHTML='<div class="errbox">'+esc(t)+'</div>';if(btn)btn.disabled=false;}
+  if(!cryptoReady()){err("Αυτό το περιβάλλον δεν υποστηρίζει WebCrypto, οπότε η κρυπτογράφηση δεν μπορεί να γίνει εδώ.");return;}
+  if(!validRecoveryFormat(code)){err("Γράψε ολόκληρο το recovery code (6 ομάδες των 4 χαρακτήρων).");return;}
+  if(btn)btn.disabled=true;
+  if(msg)msg.innerHTML='<div class="okbox">Έλεγχος κωδικού & κρυπτογράφηση…</div>';
+  unwrapVaultKeyWith(recoverySecret(code),vaultRecord.recoveryWrap,vaultRecord.kdf.iterations)
+  .then(function(){
+    var salt=crypto.getRandomValues(new Uint8Array(32));
+    return deriveKEK(recoverySecret(code),salt,PBKDF2_ITERATIONS).then(function(key){
+      var payload=JSON.stringify({app:"prosopika-eggrafa",version:2,exportedAt:new Date().toISOString(),
+        people:serializePeople(),settings:vaultPayload().settings});
+      return encryptText(key,payload,"prosopika-eggrafa-backup-v2").then(function(box){
+        return {app:"prosopika-eggrafa",format:"prosopika-eggrafa-encrypted-backup",version:2,
+          note:"Κρυπτογραφημένο backup (AES-256-GCM). Ανοίγει μόνο με το recovery code με το οποίο δημιουργήθηκε.",
+          createdAt:new Date().toISOString(),
+          encryption:{algorithm:"AES-256-GCM",kdf:"PBKDF2-HMAC-SHA256",iterations:PBKDF2_ITERATIONS,
+            salt:b64encode(salt),iv:box.iv},
+          ciphertext:box.ciphertext};
+      });
+    });
+  }).then(function(obj){
+    download("prosopika-eggrafa-backup.json",JSON.stringify(obj,null,2),"application/json");
+    vaultMeta.lastBackupAt=new Date().toISOString();vaultMeta.changesSinceBackup=0;
+    return flushPersist().then(function(){return persistVault(true);});
+  }).then(function(){
+    if(msg)msg.innerHTML='<div class="okbox">Το κρυπτογραφημένο backup κατέβηκε ✓ Φύλαξε το recovery code χωριστά από το αρχείο.</div>';
+    var status=document.getElementById("backupStatus");
+    if(status)status.innerHTML=esc(backupReminderText())+'<br><small>Τελευταίο backup: '+esc(new Date(vaultMeta.lastBackupAt).toLocaleString("el-GR"))+' · αλλαγές από τότε: 0</small>';
+    if(btn)btn.disabled=false;
+    toast("Κρυπτογραφημένο backup ✓");
+    renderHome();
+  }).catch(function(){
+    err("Το recovery code δεν ταιριάζει με αυτό το vault, οπότε δεν δημιουργήθηκε backup. Έλεγξε τον κωδικό ή φτιάξε νέο από τις Ρυθμίσεις με το PIN σου.");
+  });
 }
 var restoreText=null,restoreName="";
 function openRestore(){
   restoreText=null;restoreName="";
-  openSheet(sheetHead("Επαναφορά από backup","Διάλεξε το κρυπτογραφημένο αρχείο backup και γράψε το recovery code με το οποίο δημιουργήθηκε.")+
+  openSheet(sheetHead("Επαναφορά από backup","Διάλεξε το κρυπτογραφημένο αρχείο backup και γράψε το recovery code με το οποίο δημιουργήθηκε. Πριν αλλάξει οτιδήποτε, θα σου ζητηθεί επιβεβαίωση.")+
   '<input class="hidden-file" id="restoreFile" type="file" accept="application/json,.json" aria-label="Αρχείο backup">'+
   '<button class="btn btn-ghost" style="width:100%" data-action="restore-pick-file">'+I.folder+' Επιλογή αρχείου backup</button>'+
   '<p class="note" id="restoreFileName">Δεν έχει επιλεγεί αρχείο.</p>'+
-  '<form class="form" id="restoreForm"><label for="restoreCode">Recovery code / φράση πρόσβασης</label>'+
-  '<input id="restoreCode" type="text" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off">'+
+  '<form class="form" id="restoreForm"><label for="restoreCode">Recovery code</label>'+
+  '<input id="restoreCode" type="text" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">'+
   '<div id="restoreMsg"></div>'+
-  '<button class="btn btn-blue" type="submit">'+I.shield+' Αποκρυπτογράφηση & επαναφορά</button></form>'+
+  '<button class="btn btn-blue" type="submit" id="restoreSubmit">'+I.shield+' Αποκρυπτογράφηση & έλεγχος</button></form>'+
   '<button class="btn btn-ghost" style="width:100%;margin-top:10px" data-action="backup">Πίσω στο backup</button>');
   document.getElementById("restoreFile").addEventListener("change",function(e){
     var file=e.target.files&&e.target.files[0];if(!file)return;
+    var nameEl=document.getElementById("restoreFileName");
+    if(file.size>10*1024*1024){restoreText=null;nameEl.textContent="Το αρχείο είναι υπερβολικά μεγάλο (όριο 10 MB) και δεν διαβάστηκε.";return;}
     restoreName=file.name;
     var reader=new FileReader();
     reader.onload=function(){restoreText=String(reader.result);
-      document.getElementById("restoreFileName").textContent="Επιλέχθηκε: "+restoreName;};
+      nameEl.textContent="Επιλέχθηκε: "+restoreName;};
+    reader.onerror=function(){restoreText=null;nameEl.textContent="Το αρχείο δεν διαβάστηκε.";};
     reader.readAsText(file);
   });
   document.getElementById("restoreForm").addEventListener("submit",function(e){
     e.preventDefault();
-    var msg=document.getElementById("restoreMsg"),code=document.getElementById("restoreCode").value;
-    function err(t){msg.innerHTML='<div class="errbox">'+t+'</div>';}
+    var msg=document.getElementById("restoreMsg"),code=document.getElementById("restoreCode").value,
+        btn=document.getElementById("restoreSubmit");
+    function err(t){msg.innerHTML='<div class="errbox">'+esc(t)+'</div>';btn.disabled=false;}
     if(!cryptoReady()){err("Αυτό το περιβάλλον δεν υποστηρίζει WebCrypto, οπότε η αποκρυπτογράφηση δεν μπορεί να γίνει εδώ.");return;}
     if(!restoreText){err("Διάλεξε πρώτα το αρχείο backup.");return;}
-    if(normalizeCode(code).length<8){err("Γράψε το recovery code (τουλάχιστον 8 χαρακτήρες).");return;}
+    if(!validRecoveryFormat(code)){err("Γράψε ολόκληρο το recovery code (6 ομάδες των 4 χαρακτήρων).");return;}
     var obj;try{obj=JSON.parse(restoreText);}catch(x){err("Το αρχείο δεν είναι έγκυρο backup.");return;}
+    btn.disabled=true;
     msg.innerHTML='<div class="okbox">Αποκρυπτογράφηση…</div>';
-    decryptBackup(obj,code).then(function(payload){
-      var people=validateImport(payload);
+    decryptBackupFile(obj,code).then(function(payload){
+      var people=validateImport(payload,true);
       if(!people){err(importError||"Το backup αποκρυπτογραφήθηκε αλλά τα δεδομένα δεν αναγνωρίστηκαν.");return;}
       toast("Το backup αποκρυπτογραφήθηκε ✓");
       openImportConfirm(people);
     }).catch(function(x){
-      if(x&&x.message==="not-backup")err("Αυτό το αρχείο δεν είναι κρυπτογραφημένο backup της εφαρμογής. Αν είναι απλό JSON, χρησιμοποίησε «Εισαγωγή από JSON».");
-      else err("Λάθος recovery code — το backup δεν άνοιξε. Έλεγξε τον κωδικό και δοκίμασε ξανά.");
+      if(x&&x.message==="not-backup")err("Αυτό το αρχείο δεν είναι κρυπτογραφημένο backup της εφαρμογής.");
+      else err("Δεν άνοιξε το backup. Έλεγξε το recovery code και το αρχείο και δοκίμασε ξανά.");
     });
+  });
+}
+function decryptBackupFile(obj,code){
+  if(!obj||typeof obj!=="object"||obj.format!=="prosopika-eggrafa-encrypted-backup"||obj.version!==2||
+     !obj.encryption||typeof obj.encryption!=="object"||typeof obj.ciphertext!=="string")
+    return Promise.reject(new Error("not-backup"));
+  var enc=obj.encryption;
+  if(enc.algorithm!=="AES-GCM"&&enc.algorithm!=="AES-256-GCM")return Promise.reject(new Error("not-backup"));
+  if(!Number.isInteger(enc.iterations)||enc.iterations<100000||enc.iterations>2000000)
+    return Promise.reject(new Error("not-backup"));
+  var salt;
+  try{salt=b64decodeStrict(enc.salt,16,64);}catch(e){return Promise.reject(new Error("not-backup"));}
+  return deriveKEK(recoverySecret(code),salt,enc.iterations).then(function(key){
+    return decryptText(key,{iv:enc.iv,ciphertext:obj.ciphertext},"prosopika-eggrafa-backup-v2");
+  }).then(function(text){
+    var payload=JSON.parse(text);
+    if(!payload||payload.app!=="prosopika-eggrafa"||payload.version!==2)throw new Error("not-backup");
+    return payload;
   });
 }
 function download(name,content,type){
@@ -2032,57 +2406,295 @@ function download(name,content,type){
   document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);
 }
 
-
-/* ---------------- lock ---------------- */
+/* ---------------- lock screens ---------------- */
+function lockHeader(title,sub){
+  return '<div class="shield">'+I.shield+'</div><h2>'+esc(title)+'</h2><p>'+sub+'</p>';
+}
+function renderLock(mode){
+  lockMode=mode;lockBusy=false;
+  if(cooldownTimer){clearInterval(cooldownTimer);cooldownTimer=null;}
+  var el=document.getElementById("lockInner");
+  if(mode==="welcome")renderWelcome(el);
+  else if(mode==="setupPin")renderSetupPin(el);
+  else if(mode==="recoveryShow")renderRecoveryShow(el);
+  else if(mode==="recoveryUnlock")renderRecoveryUnlock(el);
+  else if(mode==="forgot")renderForgot(el);
+  else if(mode==="eraseConfirm")renderEraseConfirm(el);
+  else if(mode==="corrupt")renderCorrupt(el);
+  else renderUnlock(el);
+  document.getElementById("lock").scrollTop=0;
+}
+function renderWelcome(el){
+  var ready=cryptoReady();
+  el.innerHTML=lockHeader("Προσωπικά Έγγραφα","Καλώς ήρθες. Πριν δημιουργήσεις το PIN σου, διάβασε πώς προστατεύονται τα στοιχεία σου.")+
+  '<div class="lock-card"><h3>Πώς δουλεύει η ασφάλεια</h3><ul>'+
+  '<li><b>Μόνο σε αυτό το κινητό.</b> Χωρίς λογαριασμό, server, cloud, συγχρονισμό ή tracking. Τίποτα δεν αποστέλλεται πουθενά.</li>'+
+  '<li><b>Κρυπτογραφημένο vault.</b> Οι καρτέλες και οι φωτογραφίες αποθηκεύονται κρυπτογραφημένες (AES-256-GCM). Στη συσκευή μένουν μόνο κρυπτογραφημένα δεδομένα.</li>'+
+  '<li><b>Εσύ ορίζεις το PIN</b> (6–12 ψηφία, προτίμησε 8+). Δεν υπάρχει προεπιλεγμένο PIN ούτε πίσω πόρτα.</li>'+
+  '<li><b>Recovery code & backup είναι απαραίτητα.</b> Θα σου δοθεί recovery code για φύλαξη χωριστά και θα μπορείς να κάνεις κρυπτογραφημένο backup για απώλεια κινητού.</li>'+
+  '<li><b>Αν χάσεις PIN και recovery code, τα δεδομένα δεν ανακτώνται</b> — ούτε από εμάς, γιατί δεν τα έχουμε.</li>'+
+  '<li>Κράτα το κινητό <b>κλειδωμένο και ενημερωμένο</b>, και το backup χωριστά από το recovery code.</li>'+
+  '</ul></div>'+
+  (ready?
+  '<button class="ack" id="welcomeAck" role="checkbox" aria-checked="false"><span class="switch" aria-hidden="true"></span><span>Καταλαβαίνω τα παραπάνω — ειδικά ότι χωρίς PIN και recovery code τα δεδομένα δεν ανακτώνται — και θέλω να δημιουργήσω το vault μου.</span></button>'+
+  '<button class="btn btn-white" id="welcomeContinue" disabled>Δημιουργία PIN</button>'
+  :'<div class="lock-card"><h3>Δεν μπορεί να δημιουργηθεί vault εδώ</h3><ul><li>Αυτό το περιβάλλον δεν υποστηρίζει ασφαλή κρυπτογράφηση (WebCrypto). Άνοιξε την εφαρμογή από ασφαλή διεύθυνση (https) ή ως εγκατεστημένη εφαρμογή και δοκίμασε ξανά. Δεν θα αποθηκευτεί τίποτα ακρυπτογράφητο.</li></ul></div>');
+  if(!ready)return;
+  var ack=document.getElementById("welcomeAck"),cont=document.getElementById("welcomeContinue");
+  ack.addEventListener("click",function(){
+    var on=ack.getAttribute("aria-checked")!=="true";
+    ack.setAttribute("aria-checked",on);
+    ack.querySelector(".switch").setAttribute("aria-checked",on);
+    cont.disabled=!on;
+  });
+  cont.addEventListener("click",function(){
+    setupState={purpose:"create",pin:"",recovery:""};
+    renderLock("setupPin");
+  });
+}
+function renderSetupPin(el){
+  var reset=setupState&&setupState.purpose==="recovery-reset";
+  el.innerHTML=lockHeader(reset?"Νέο PIN":"Δημιουργία PIN",
+    reset?"Το recovery code έγινε δεκτό. Όρισε νέο PIN — το παλιό θα πάψει να ισχύει μόλις ολοκληρώσεις.":
+          "Διάλεξε PIN 6–12 ψηφίων. Προτίμησε 8 ή περισσότερα και απόφυγε σειρές, επαναλήψεις και ημερομηνίες που μαντεύονται εύκολα.")+
+  '<form id="setupPinForm" style="width:100%">'+
+  '<label for="setupPin">PIN</label><input class="lock-input" id="setupPin" aria-label="PIN" type="password" inputmode="numeric" maxlength="12" placeholder="••••••••" required autocomplete="new-password">'+
+  '<label for="setupPinConf">Επιβεβαίωση PIN</label><input class="lock-input" id="setupPinConf" aria-label="Επιβεβαίωση PIN" type="password" inputmode="numeric" maxlength="12" placeholder="••••••••" required autocomplete="new-password">'+
+  '<div class="pin-err" id="setupPinErr" aria-live="polite"></div>'+
+  '<button class="btn btn-white" type="submit" id="setupPinSubmit">Συνέχεια</button></form>'+
+  '<button class="lock-link" id="setupPinBack">Πίσω</button>';
+  ["setupPin","setupPinConf"].forEach(function(id){
+    var input=document.getElementById(id);
+    input.addEventListener("input",function(){input.value=digitsOnly(input.value).slice(0,12);});
+  });
+  document.getElementById("setupPinBack").addEventListener("click",function(){
+    if(reset){vaultKey=null;clearSensitiveState();renderLock("unlock");}
+    else renderLock("welcome");
+  });
+  document.getElementById("setupPinForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var pin=document.getElementById("setupPin").value,conf=document.getElementById("setupPinConf").value,
+        errEl=document.getElementById("setupPinErr");
+    var err=validatePin(pin);
+    if(err){errEl.textContent=err;return;}
+    if(pin!==conf){errEl.textContent="Η επιβεβαίωση δεν ταιριάζει με το PIN. Γράψ' τα ξανά.";return;}
+    setupState.pin=pin;
+    setupState.recovery=generateRecoveryCode();
+    renderLock("recoveryShow");
+  });
+  setTimeout(function(){var i=document.getElementById("setupPin");if(i)i.focus();},80);
+}
+function renderRecoveryShow(el){
+  var code=setupState.recovery;
+  el.innerHTML=lockHeader("Recovery code",
+    "Αυτός είναι ο εφεδρικός σου κωδικός. Φύλαξέ τον <b>χωριστά</b> από το κινητό και από τα backup — σε χαρτί σε ασφαλές σημείο ή σε διαχειριστή κωδικών. Θα φανεί μόνο τώρα.")+
+  '<div class="recovery-big" style="margin-top:20px">'+esc(code)+'</div>'+
+  '<button class="btn btn-ghost" id="recCopy" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.35)">Αντιγραφή κωδικού</button>'+
+  '<button class="btn btn-ghost" id="recDownload" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.35)">Λήψη αρχείου για εκτύπωση / φύλαξη</button>'+
+  '<button class="ack" id="recAck" role="checkbox" aria-checked="false"><span class="switch" aria-hidden="true"></span><span>Το φύλαξα χωριστά και καταλαβαίνω ότι χωρίς PIN και recovery code τα δεδομένα δεν ανακτώνται.</span></button>'+
+  '<div class="pin-err" id="recErr" aria-live="polite"></div>'+
+  '<button class="btn btn-white" id="recFinish" disabled>Ολοκλήρωση</button>'+
+  '<button class="lock-link" id="recBack">Πίσω</button>';
+  document.getElementById("recCopy").addEventListener("click",function(){copyText(code,"Recovery code αντιγράφηκε ✓");});
+  document.getElementById("recDownload").addEventListener("click",function(){downloadRecoveryCode(code);});
+  var ack=document.getElementById("recAck"),finish=document.getElementById("recFinish");
+  ack.addEventListener("click",function(){
+    var on=ack.getAttribute("aria-checked")!=="true";
+    ack.setAttribute("aria-checked",on);
+    ack.querySelector(".switch").setAttribute("aria-checked",on);
+    finish.disabled=!on;
+  });
+  document.getElementById("recBack").addEventListener("click",function(){renderLock("setupPin");});
+  finish.addEventListener("click",function(){finishSetup();});
+}
+function finishSetup(){
+  if(lockBusy||!setupState)return;
+  lockBusy=true;
+  var finish=document.getElementById("recFinish"),errEl=document.getElementById("recErr");
+  if(finish){finish.disabled=true;finish.textContent="Δημιουργία vault…";}
+  var pin=setupState.pin,code=setupState.recovery,purpose=setupState.purpose;
+  var createKey=purpose==="create"
+    ? crypto.subtle.generateKey({name:"AES-GCM",length:256},true,["encrypt","decrypt"]).then(function(k){vaultKey=k;})
+    : Promise.resolve();
+  createKey.then(function(){
+    return Promise.all([
+      wrapVaultKeyWith(pinSecret(pin),PBKDF2_ITERATIONS),
+      wrapVaultKeyWith(recoverySecret(code),PBKDF2_ITERATIONS)
+    ]);
+  }).then(function(wraps){
+    if(purpose==="create"){
+      state.people=[];vaultMeta={createdAt:new Date().toISOString(),lastBackupAt:null,changesSinceBackup:0};
+      vaultRecord={format:"prosopika-eggrafa-vault",version:2,createdAt:vaultMeta.createdAt,
+        kdf:{name:"PBKDF2",hash:"SHA-256",iterations:PBKDF2_ITERATIONS},
+        pinWrap:wraps[0],recoveryWrap:wraps[1],data:null,attempts:{fails:0,lockedUntil:0}};
+      lastContentHash=null;
+    }else{
+      vaultRecord.pinWrap=wraps[0];vaultRecord.recoveryWrap=wraps[1];
+      vaultRecord.kdf.iterations=PBKDF2_ITERATIONS;
+    }
+    resetAttempts();
+    state.locked=false;
+    return persistVault(true);
+  }).then(function(){
+    setupState=null;
+    if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
+    enterApp(purpose==="create"?"Το vault δημιουργήθηκε ✓ Πρόσθεσε την πρώτη καρτέλα.":"Νέο PIN και νέο recovery code ενεργά ✓");
+  }).catch(function(){
+    lockBusy=false;state.locked=true;
+    if(finish){finish.disabled=false;finish.textContent="Ολοκλήρωση";}
+    if(errEl)errEl.textContent="Η δημιουργία vault απέτυχε σε αυτή τη συσκευή. Τίποτα δεν αποθηκεύτηκε ακρυπτογράφητο.";
+  });
+}
+function renderUnlock(el){
+  el.innerHTML=lockHeader("Προσωπικά Έγγραφα","Μόνο σε αυτό το κινητό, κρυπτογραφημένα.<br>Γράψε το PIN σου και πάτα OK.")+
+  '<div class="pin-dots" id="pinDots" aria-label="PIN"></div>'+
+  '<div class="pin-err" id="pinErr" aria-live="polite"></div>'+
+  '<div class="keypad" id="keypad"></div>'+
+  '<button class="lock-link" id="forgotPin">Ξέχασα το PIN — χρήση recovery code</button>';
+  renderKeypad();renderDots();updateCooldownUI();
+  document.getElementById("forgotPin").addEventListener("click",function(){
+    state.entered="";renderLock("recoveryUnlock");
+  });
+}
 function renderKeypad(){
-  var keys=["1","2","3","4","5","6","7","8","9","face","0","del"];
-  document.getElementById("keypad").innerHTML=keys.map(function(k){
-    if(k==="face")return '<button class="key face" id="faceKey" data-action="face-unlock" aria-label="Ξεκλείδωμα με Face ID">'+I.face+'</button>';
+  var keys=["1","2","3","4","5","6","7","8","9","del","0","ok"];
+  var pad=document.getElementById("keypad");if(!pad)return;
+  pad.innerHTML=keys.map(function(k){
     if(k==="del")return '<button class="key small" data-action="pin-del" aria-label="Διαγραφή ψηφίου">'+svg('<path d="M9 5h11a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 20 19H9L2.5 12z"/><path d="M12 9.5l5 5M17 9.5l-5 5"/>',26)+'</button>';
+    if(k==="ok")return '<button class="key ok" data-action="pin-submit" aria-label="Ξεκλείδωμα">OK</button>';
     return '<button class="key" data-action="pin-key" data-v="'+k+'" aria-label="Ψηφίο '+k+'">'+k+'</button>';
   }).join("");
 }
 function renderDots(){
-  var dots=document.querySelectorAll("#pinDots i");
-  dots.forEach(function(d,i){d.classList.toggle("fill",i<state.entered.length);});
+  var wrap=document.getElementById("pinDots");if(!wrap)return;
+  var total=Math.max(6,state.entered.length),html="";
+  for(var i=0;i<total;i++)html+='<i class="'+(i<state.entered.length?"fill":"")+'"></i>';
+  wrap.innerHTML=html;
 }
-function unlock(){
-  state.locked=false;state.entered="";renderDots();
-  document.getElementById("pinErr").textContent="";
-  document.getElementById("lock").classList.add("gone");
-  toast("Καλώς ήρθες 👋 (demo)");
-}
-function pinPress(v){
-  if(state.entered.length>=6)return;
-  state.entered+=v;renderDots();
-  document.getElementById("pinErr").textContent="";
-  if(state.entered.length===6){
-    if(state.entered===state.pin){setTimeout(unlock,180);}
-    else{
-      var dots=document.getElementById("pinDots");dots.classList.remove("shake");void dots.offsetWidth;dots.classList.add("shake");
-      document.getElementById("pinErr").textContent="Λάθος PIN. Δοκίμασε ξανά — demo PIN 246810.";
-      setTimeout(function(){state.entered="";renderDots();},450);
-    }
+function updateCooldownUI(){
+  var errEl=document.getElementById("pinErr");
+  var secs=cooldownSeconds();
+  var keys=document.querySelectorAll("#keypad .key");
+  keys.forEach(function(k){k.disabled=lockBusy||secs>0;});
+  if(errEl&&secs>0)errEl.textContent="Πολλές λάθος προσπάθειες. Δοκίμασε ξανά σε "+secs+" δευτερόλεπτα.";
+  if(secs>0&&!cooldownTimer){
+    cooldownTimer=setInterval(function(){
+      if(lockMode!=="unlock"&&lockMode!=="recoveryUnlock"){clearInterval(cooldownTimer);cooldownTimer=null;return;}
+      if(cooldownSeconds()<=0){
+        clearInterval(cooldownTimer);cooldownTimer=null;
+        var e=document.getElementById("pinErr")||document.getElementById("recUnlockErr");
+        if(e)e.textContent="";
+        var btn=document.getElementById("recUnlockSubmit");if(btn)btn.disabled=false;
+      }
+      updateCooldownUI();
+    },500);
   }
 }
-function faceUnlock(){
-  if(!state.locked){toast("Είσαι ήδη μέσα ✓");return;}
-  if(!state.settings.biometrics){toast("Τα βιομετρικά είναι κλειστά στις Ρυθμίσεις.");return;}
-  var key=document.getElementById("faceKey"),icon=document.getElementById("lockIcon");
-  if(key)key.classList.add("face-pulse");if(icon)icon.classList.add("face-pulse");
-  document.getElementById("pinErr").textContent="";
-  setTimeout(function(){if(key)key.classList.remove("face-pulse");if(icon)icon.classList.remove("face-pulse");unlock();},1050);
+function pinPress(v){
+  if(lockMode!=="unlock"||lockBusy||cooldownSeconds()>0)return;
+  if(state.entered.length>=12)return;
+  state.entered+=v;renderDots();
+  var errEl=document.getElementById("pinErr");if(errEl)errEl.textContent="";
+}
+function submitPin(){
+  if(lockMode!=="unlock"||lockBusy)return;
+  var errEl=document.getElementById("pinErr");
+  if(cooldownSeconds()>0){updateCooldownUI();return;}
+  if(state.entered.length<6){if(errEl)errEl.textContent="Γράψε ολόκληρο το PIN σου (6–12 ψηφία) και πάτα OK.";return;}
+  lockBusy=true;updateCooldownUI();
+  if(errEl)errEl.textContent="Ξεκλείδωμα…";
+  var pin=state.entered;
+  unwrapVaultKeyWith(pinSecret(pin),vaultRecord.pinWrap,vaultRecord.kdf.iterations)
+  .then(function(key){vaultKey=key;return decryptVaultData();})
+  .then(function(){
+    resetAttempts();state.entered="";
+    enterApp("Καλώς ήρθες 👋");
+  }).catch(function(){
+    vaultKey=null;lockBusy=false;state.entered="";renderDots();
+    registerFailedAttempt();
+    var dots=document.getElementById("pinDots");
+    if(dots){dots.classList.remove("shake");void dots.offsetWidth;dots.classList.add("shake");}
+    if(errEl)errEl.textContent=cooldownSeconds()>0?"":"Λάθος PIN. Δοκίμασε ξανά.";
+    updateCooldownUI();
+  });
+}
+function renderRecoveryUnlock(el){
+  el.innerHTML=lockHeader("Recovery code",
+    "Γράψε το recovery code που φύλαξες χωριστά. Μετά θα ορίσεις νέο PIN και θα πάρεις νέο recovery code — τα παλιά θα πάψουν να ισχύουν.")+
+  '<form id="recUnlockForm" style="width:100%">'+
+  '<label for="recUnlockCode">Recovery code</label>'+
+  '<input class="lock-input" id="recUnlockCode" aria-label="Recovery code" type="text" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" required>'+
+  '<div class="pin-err" id="recUnlockErr" aria-live="polite"></div>'+
+  '<button class="btn btn-white" type="submit" id="recUnlockSubmit">Έλεγχος recovery code</button></form>'+
+  '<button class="lock-link" id="recUnlockBack">Πίσω στο PIN</button>'+
+  '<button class="lock-link" id="recUnlockForgot">Δεν έχω ούτε PIN ούτε recovery code</button>';
+  updateCooldownUI();
+  document.getElementById("recUnlockBack").addEventListener("click",function(){renderLock("unlock");});
+  document.getElementById("recUnlockForgot").addEventListener("click",function(){renderLock("forgot");});
+  document.getElementById("recUnlockForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    if(lockBusy)return;
+    var code=document.getElementById("recUnlockCode").value,
+        errEl=document.getElementById("recUnlockErr"),btn=document.getElementById("recUnlockSubmit");
+    if(cooldownSeconds()>0){errEl.textContent="Πολλές λάθος προσπάθειες. Δοκίμασε ξανά σε "+cooldownSeconds()+" δευτερόλεπτα.";updateCooldownUI();return;}
+    if(!validRecoveryFormat(code)){errEl.textContent="Γράψε ολόκληρο το recovery code (6 ομάδες των 4 χαρακτήρων).";return;}
+    lockBusy=true;btn.disabled=true;errEl.textContent="Έλεγχος…";
+    unwrapVaultKeyWith(recoverySecret(code),vaultRecord.recoveryWrap,vaultRecord.kdf.iterations)
+    .then(function(key){vaultKey=key;return decryptVaultData();})
+    .then(function(){
+      resetAttempts();lockBusy=false;
+      setupState={purpose:"recovery-reset",pin:"",recovery:""};
+      renderLock("setupPin");
+    }).catch(function(){
+      vaultKey=null;lockBusy=false;btn.disabled=false;
+      registerFailedAttempt();
+      errEl.textContent=cooldownSeconds()>0?"Πολλές λάθος προσπάθειες. Δοκίμασε ξανά σε "+cooldownSeconds()+" δευτερόλεπτα.":"Λάθος recovery code. Δοκίμασε ξανά.";
+      updateCooldownUI();
+    });
+  });
+}
+function renderForgot(el){
+  el.innerHTML=lockHeader("Χωρίς PIN και recovery code",
+    "Τα δεδομένα είναι κρυπτογραφημένα και <b>δεν ανακτώνται</b> χωρίς PIN ή recovery code — δεν υπάρχει πίσω πόρτα.")+
+  '<div class="lock-card"><h3>Τι μπορείς να κάνεις</h3><ul>'+
+  '<li>Ψάξε ξανά το recovery code εκεί που το φύλαξες χωριστά.</li>'+
+  '<li>Αν έχεις κρυπτογραφημένο backup <b>και</b> τον κωδικό του, μπορείς να ξεκινήσεις από την αρχή και μετά να κάνεις επαναφορά από το backup.</li>'+
+  '<li>Η διαγραφή σβήνει οριστικά το vault από αυτή τη συσκευή και ξεκινάς με νέο PIN.</li>'+
+  '</ul></div>'+
+  '<button class="btn btn-white" id="forgotBack">Πίσω — θα ψάξω τον κωδικό</button>'+
+  '<button class="btn" id="forgotErase" style="background:var(--red);color:#fff">Διαγραφή vault & ξεκίνημα από την αρχή</button>';
+  document.getElementById("forgotBack").addEventListener("click",function(){renderLock("recoveryUnlock");});
+  document.getElementById("forgotErase").addEventListener("click",function(){renderLock("eraseConfirm");});
+}
+function renderEraseConfirm(el){
+  el.innerHTML=lockHeader("Οριστική διαγραφή;",
+    "Το κρυπτογραφημένο vault θα σβηστεί από αυτή τη συσκευή. Χωρίς backup και recovery code, οι καρτέλες χάνονται οριστικά.")+
+  '<button class="btn" id="eraseConfirmYes" style="background:var(--red);color:#fff">Ναι, οριστική διαγραφή</button>'+
+  '<button class="btn btn-white" id="eraseConfirmNo">Ακύρωση</button>';
+  document.getElementById("eraseConfirmNo").addEventListener("click",function(){renderLock("forgot");});
+  document.getElementById("eraseConfirmYes").addEventListener("click",eraseVaultEverywhere);
+}
+function renderCorrupt(el){
+  el.innerHTML=lockHeader("Το vault δεν διαβάζεται",
+    "Τα τοπικά κρυπτογραφημένα δεδομένα φαίνεται να έχουν αλλοιωθεί ή να μην είναι έγκυρα, οπότε η εφαρμογή δεν θα προσπαθήσει να τα ανοίξει.")+
+  '<div class="lock-card"><h3>Τι μπορείς να κάνεις</h3><ul>'+
+  '<li>Αν έχεις κρυπτογραφημένο backup και το recovery code του, διέγραψε το κατεστραμμένο vault, δημιούργησε νέο PIN και κάνε επαναφορά από το backup.</li>'+
+  '<li>Χωρίς backup, η διαγραφή σημαίνει ξεκίνημα από την αρχή.</li>'+
+  '</ul></div>'+
+  '<button class="btn" id="corruptErase" style="background:var(--red);color:#fff">Διαγραφή & ξεκίνημα από την αρχή</button>';
+  document.getElementById("corruptErase").addEventListener("click",function(){renderLock("eraseConfirm");});
 }
 
 /* ---------------- global actions ---------------- */
 document.addEventListener("click",function(e){
   var el=e.target.closest("[data-action]");if(!el)return;
   var a=el.getAttribute("data-action");
+  if(state.locked&&["pin-key","pin-del","pin-submit","copy-forum","close-sheet"].indexOf(a)===-1)return;
   if(a==="close-sheet")closeSheet();
   else if(a==="pin-key")pinPress(el.getAttribute("data-v"));
   else if(a==="pin-del"){state.entered=state.entered.slice(0,-1);renderDots();}
-  else if(a==="autofill"){state.entered="";renderDots();state.pin.split("").forEach(function(d,i){setTimeout(function(){pinPress(d);},i*110);});}
-  else if(a==="face-unlock")faceUnlock();
+  else if(a==="pin-submit")submitPin();
+  else if(a==="copy-forum")copyText(FORUM_TEXT,"Το κείμενο παρουσίασης αντιγράφηκε ✓",true);
   else if(a==="nav-home"){closeSheet();state.selected={};state.selectionMode=false;state.viewMode="home";state.query="";renderHome();showView("home");renderSelbar();}
   else if(a==="nav-search"){closeSheet();state.selected={};state.selectionMode=false;state.viewMode="search";renderHome();showView("home");renderSelbar();setTimeout(function(){var s=document.getElementById("searchInput");if(s)s.focus();},60);}
   else if(a==="open-person"){state.personId=+el.getAttribute("data-id");state.filter="all";state.selected={};state.selectionMode=false;showView("person");renderPerson();}
@@ -2100,9 +2712,9 @@ document.addEventListener("click",function(e){
   else if(a==="toggle-select"){var fid=+el.getAttribute("data-id");
     var tp=person(state.personId),tf=null;
     if(tp)CATS.forEach(function(c){tp.fields[c.id].forEach(function(x){if(x.id===fid)tf=x;});});
-    if(tf&&!String(tf.value||"").trim()){toast("Το κενό πεδίο δεν επιλέγεται — συμπλήρωσέ το πρώτα.");return;}
+    if(tf&&!fieldHasContent(tf)){toast("Το κενό πεδίο δεν επιλέγεται — συμπλήρωσέ το πρώτα.");return;}
     if(state.selected[fid])delete state.selected[fid];else state.selected[fid]=true;renderPerson();}
-  else if(a==="select-all"){var pp=person(state.personId);CATS.forEach(function(c){if(state.filter==="all"||state.filter===c.id)pp.fields[c.id].forEach(function(x){if(String(x.value||"").trim())state.selected[x.id]=true;});});renderPerson();}
+  else if(a==="select-all"){var pp=person(state.personId);CATS.forEach(function(c){if(state.filter==="all"||state.filter===c.id)pp.fields[c.id].forEach(function(x){if(fieldHasContent(x))state.selected[x.id]=true;});});renderPerson();}
   else if(a==="clear-selection"){state.selected={};renderPerson();}
   else if(a==="copy-selected"){var list=selectedFields();guardSensitive(list,function(){copyText(fieldsToText(list),"Αντιγράφηκαν "+list.length+" πεδία ✓");});}
   else if(a==="share-selected"){var list2=selectedFields();var pp2=person(state.personId);
@@ -2116,23 +2728,18 @@ document.addEventListener("click",function(e){
     else copyText(sharePayload.text,"Αντιγράφηκε — επικόλλησέ το στο Messenger ✓");}
   else if(a==="share-file"){download("stoicheia.txt",sharePayload.title+"\n\n"+sharePayload.text,"text/plain;charset=utf-8");
     toast("Κατέβηκε stoicheia.txt — στείλ' το από Files ή Bluetooth ✓");}
-  else if(a==="share-json-file"){download("stoicheia.json",JSON.stringify({title:sharePayload.title,text:sharePayload.text},null,2),"application/json");
-    toast("Κατέβηκε stoicheia.json ✓");}
   else if(a==="share-copy"){copyText(sharePayload.text,"Αντιγράφηκε ✓");closeSheet();}
   else if(a==="delete-person")openDeletePerson(+el.getAttribute("data-id"));
   else if(a==="confirm-delete-person"){var did=+el.getAttribute("data-id");
     state.people=state.people.filter(function(y){return y.id!==did;});state.selected={};
     closeSheet();renderHome();showView("home");renderSelbar();toast("Η καρτέλα διαγράφηκε.");}
-  else if(a==="export-json")exportJSON();
-  else if(a==="export-json-confirm")doExportJSON();
-  else if(a==="import-json")pickImportFile();
   else if(a==="import-merge"){if(pendingImport){state.people=state.people.concat(pendingImport);assignAvatarColors(state.people);pendingImport=null;applyImportedSettings();}
-    closeSheet();renderHome();showView("home");toast("Η εισαγωγή ολοκληρώθηκε ✓");}
+    closeSheet();renderHome();showView("home");toast("Η επαναφορά ολοκληρώθηκε ✓");}
   else if(a==="import-replace"){if(pendingImport){state.people=pendingImport;pendingImport=null;state.personId=null;state.selected={};applyImportedSettings();}
-    closeSheet();renderHome();showView("home");renderSelbar();toast("Οι καρτέλες αντικαταστάθηκαν από το JSON ✓");}
+    closeSheet();renderHome();showView("home");renderSelbar();toast("Οι καρτέλες αντικαταστάθηκαν από το backup ✓");}
   else if(a==="edit-field")openFieldForm(true);
   else if(a==="delete-field"){var xd=findField();if(xd.core){toast("Τα βασικά πεδία δεν διαγράφονται — μπορείς να τα αδειάσεις.");return;}
-    openSheet(sheetHead("Διαγραφή πεδίου;","«"+esc(xd.label)+"» θα αφαιρεθεί από την καρτέλα. Στο demo δεν υπάρχει αναίρεση.")+
+    openSheet(sheetHead("Διαγραφή πεδίου;","«"+esc(xd.label)+"» θα αφαιρεθεί από την καρτέλα. Δεν υπάρχει αναίρεση.")+
     '<button class="btn" style="width:100%;background:var(--red);color:#fff" data-action="confirm-delete">Ναι, διαγραφή</button>'+
     '<button class="btn btn-ghost" style="width:100%;margin-top:10px" data-action="close-sheet">Ακύρωση</button>');}
   else if(a==="confirm-delete"){var p=person(current.personId);p.fields[current.catId]=p.fields[current.catId].filter(function(y){return y.id!==current.fieldId;});
@@ -2171,12 +2778,6 @@ document.addEventListener("click",function(e){
   }
   else if(a==="crop-confirm")confirmCrop();
   else if(a==="crop-cancel")cancelCrop();
-  else if(a==="reset-demo"){
-    state.people=JSON.parse(JSON.stringify(DEMO_PEOPLE));
-    state.personId=null;state.selected={};state.revealed={};state.query="";state.viewMode="home";
-    savePeople();closeSheet();renderHome();showView("home");renderSelbar();
-    toast("Τα demo δεδομένα επαναφέρθηκαν ✓");
-  }
   else if(a==="preset-field")openPresetForm(+el.getAttribute("data-index"));
   else if(a==="add-field"){openFieldForm.catId=el.getAttribute("data-cat")||"personal";openFieldForm(false);}
   else if(a==="settings")openSettings(false);
@@ -2190,47 +2791,40 @@ document.addEventListener("click",function(e){
   else if(a==="expiry-days"){state.settings.expiryDays=+el.getAttribute("data-v");saveSettings();openSettings(false);renderHome();
     if(!document.getElementById("view-person").hidden)renderPerson();
     toast("Προειδοποίηση λήξης: "+state.settings.expiryDays+" ημέρες ✓");}
+  else if(a==="autolock"){state.settings.autoLockMinutes=+el.getAttribute("data-v");saveSettings();openSettings(false);resetAutoLock();
+    toast("Αυτόματο κλείδωμα: "+state.settings.autoLockMinutes+" λεπτά ✓");}
   else if(a==="toggle-setting"){var k=el.getAttribute("data-key");state.settings[k]=!state.settings[k];saveSettings();el.setAttribute("aria-checked",state.settings[k]);
     if(k==="hideSensitive"){state.revealed={};renderPerson();}
     toast(state.settings[k]?"Ενεργοποιήθηκε ✓":"Απενεργοποιήθηκε");}
   else if(a==="change-pin")openChangePin();
+  else if(a==="regen-recovery")openRegenRecovery();
+  else if(a==="erase-vault")openEraseVault();
   else if(a==="backup")openBackup();
-  else if(a==="copy-recovery")copyText(document.getElementById("recCodeInput").value,"Recovery code αντιγράφηκε ✓");
-  else if(a==="new-recovery"){currentRecovery=recoveryCode();openBackup();toast("Νέο recovery code ✓");}
-  else if(a==="download-backup"){
-    var codeEl=document.getElementById("recCodeInput"),code=codeEl?codeEl.value:"";
-    var bmsg=document.getElementById("backupMsg");
-    if(!cryptoReady()){if(bmsg)bmsg.innerHTML='<div class="errbox">Αυτό το περιβάλλον δεν υποστηρίζει WebCrypto, οπότε η κρυπτογράφηση δεν μπορεί να γίνει εδώ.</div>';}
-    else if(normalizeCode(code).length<8){if(bmsg)bmsg.innerHTML='<div class="errbox">Το recovery code πρέπει να έχει τουλάχιστον 8 χαρακτήρες.</div>';}
-    else{
-      if(bmsg)bmsg.innerHTML='<div class="okbox">Κρυπτογράφηση…</div>';
-      currentRecovery=code;
-      encryptBackup(code).then(function(obj){
-        download("prosopika-eggrafa-backup.json",JSON.stringify(obj,null,2),"application/json");
-        if(bmsg)bmsg.innerHTML='<div class="okbox">Το κρυπτογραφημένο backup κατέβηκε ✓ Φύλαξε το recovery code χωριστά.</div>';
-        toast("Κρυπτογραφημένο backup ✓");
-      }).catch(function(){if(bmsg)bmsg.innerHTML='<div class="errbox">Η κρυπτογράφηση απέτυχε σε αυτό το περιβάλλον.</div>';});
-    }}
   else if(a==="restore-backup")openRestore();
   else if(a==="restore-pick-file")document.getElementById("restoreFile").click();
-  else if(a==="lock-now"){closeSheet();state.locked=true;state.entered="";state.revealed={};state.selected={};state.selectionMode=false;renderDots();renderPerson();
-    document.getElementById("lock").classList.remove("gone");toast("Κλειδώθηκε 🔒");}
+  else if(a==="lock-now"){closeSheet();lockNow("Κλειδώθηκε 🔒");}
 });
 document.addEventListener("keydown",function(e){
-  if(e.key==="Escape")closeSheet();
-  if(state.locked&&/^[0-9]$/.test(e.key))pinPress(e.key);
-  if(state.locked&&e.key==="Backspace"){state.entered=state.entered.slice(0,-1);renderDots();}
+  if(e.key==="Escape"&&!state.locked)closeSheet();
+  if(state.locked&&lockMode==="unlock"){
+    if(/^[0-9]$/.test(e.key))pinPress(e.key);
+    else if(e.key==="Backspace"){state.entered=state.entered.slice(0,-1);renderDots();}
+    else if(e.key==="Enter")submitPin();
+  }
 });
 
 /* ---------------- init ---------------- */
-loadSettings();loadPeople();renderKeypad();renderDots();renderHome();showView("home");
+(function init(){
+  try{
+    localStorage.removeItem("prosopika-eggrafa-demo-v14");
+    localStorage.removeItem("prosopika-eggrafa-settings-v18");
+  }catch(e){}
+  loadSettings();
+  var status=loadVaultRecord();
+  renderHome();showView("home");renderSelbar();
+  renderLock(status==="ok"?"unlock":(status==="corrupt"?"corrupt":"welcome"));
+})();
 </script>
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", function () {
-    navigator.serviceWorker.register("sw.js").catch(function () {});
-  });
-}
-</script>
+<script>if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){});});}</script>
 </body>
 </html>
