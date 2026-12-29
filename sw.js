@@ -1,4 +1,4 @@
-const CACHE = 'prosopika-eggrafa-v2-0';
+const CACHE = 'prosopika-eggrafa-v2-0b';
 const ASSETS = [
   './',
   './index.html',

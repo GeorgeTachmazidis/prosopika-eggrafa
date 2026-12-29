@@ -301,7 +301,7 @@
   .form input[aria-invalid="true"]{border-color:var(--red)}
   .warn-inline{display:block;border:1.5px solid rgba(217,119,6,.65);background:rgba(217,119,6,.10);border-radius:14px;padding:10px 12px;color:var(--ink);font-weight:600}
   .err-inline{display:block;border:1.5px solid rgba(229,72,77,.65);background:rgba(229,72,77,.09);border-radius:14px;padding:10px 12px;color:var(--red);font-weight:650}
-  .form input[type=date]{width:100%;min-height:54px;border:1.5px solid var(--line);border-radius:16px;background:var(--card2);padding:13px 15px;font-size:calc(16px*var(--fs));outline:none;color:var(--ink)}
+  .form input[type=date],.form input[type=month]{width:100%;min-height:54px;border:1.5px solid var(--line);border-radius:16px;background:var(--card2);padding:13px 15px;font-size:calc(16px*var(--fs));outline:none;color:var(--ink)}
   /* v1.7: selection mode — checkboxes only while selecting */
   .select-btn{min-height:42px;padding:8px 16px;border-radius:999px;background:var(--card);border:1.5px solid var(--line);color:var(--blue);font-weight:780;box-shadow:var(--soft);flex:none}
   .select-tools .sel-title{color:var(--ink);font-weight:750}
@@ -322,7 +322,7 @@
   .expiry-alert b{display:block;font-size:calc(14.5px*var(--fs))}
   .expiry-alert small{display:block;margin-top:1px}
   .expiry-row{display:flex;gap:9px;align-items:stretch}
-  .expiry-row input[type=date]{flex:1;min-width:0}
+  .expiry-row input[type=date],.expiry-row input[type=month]{flex:1;min-width:0}
   .expiry-row .btn{width:auto;min-height:54px;padding:10px 14px;border-radius:16px;flex:none;margin-top:0}
   .preview .expiry-line{margin-top:6px;font-size:calc(13.5px*var(--fs))}
   @media (prefers-color-scheme:dark){.cat-head .cdot,.chip .cdot,.cat-tile{filter:saturate(.82) brightness(1.06)}.avatar{box-shadow:none}}
@@ -354,6 +354,7 @@
   @media (max-width:360px){.bg-choices{grid-template-columns:1fr}.bg-choice{display:flex;align-items:center;gap:12px;text-align:left}.bg-choice .swatch{width:92px;height:58px;flex:none;margin-bottom:0}}
   /* v1.8: address subfields, PA preview, copyright */
   .addr-grid{display:grid;grid-template-columns:118px 1fr;gap:0 12px}
+  .card-grid{display:grid;grid-template-columns:1.3fr .7fr;gap:0 12px}
   .pa-preview{margin-top:9px;border:1.5px solid rgba(11,107,255,.40);background:rgba(11,107,255,.07);border-radius:14px;padding:10px 12px;font-size:calc(13.5px*var(--fs));line-height:1.5}
   .pa-preview b{font-variant-numeric:tabular-nums;letter-spacing:.03em}
   .pa-preview.warn{border-color:rgba(217,119,6,.65);background:rgba(217,119,6,.10)}
@@ -486,8 +487,8 @@ var OPTIONAL_PRESETS=[
   {label:"Προσωπικός Αριθμός (Π.Α.)",cat:"personal",sensitive:true,sub:"Μόνο τα 3 πρώτα — + ΑΦΜ"},
   {label:"ΑΜΑ",cat:"health",sensitive:true,sub:"Μητρώο ασφάλισης"},
   {label:"IBAN",cat:"bank",sensitive:true,sub:"Λογαριασμός τράπεζας"},
-  {label:"Αριθμός κάρτας",cat:"bank",sensitive:true,sub:"Χρεωστική ή πιστωτική"},
-  {label:"Πινακίδα οχήματος",cat:"vehicles",sensitive:false,sub:"Αριθμός κυκλοφορίας"},
+  {label:"Αριθμός κάρτας",cat:"bank",sensitive:true,sub:"Τράπεζα, λήξη μήνας/έτος, CVV προαιρετικά"},
+  {label:"Πινακίδα οχήματος",cat:"vehicles",sensitive:false,sub:"7 χαρακτήρες, π.χ. ΑΒΓ 1234"},
   {label:"Άδεια κυκλοφορίας",cat:"vehicles",sensitive:true,sub:"Στοιχεία άδειας"},
   {label:"Δίπλωμα οδήγησης",cat:"vehicles",sensitive:true,sub:"Αριθμός διπλώματος"},
   {label:"Ασφάλεια οχήματος",cat:"vehicles",sensitive:false,sub:"Εταιρεία / λήξη"},
@@ -539,6 +540,8 @@ function upperAlnum(v,keepHyphen){
   return t;
 }
 function group4(v){return v.replace(/(.{4})/g,"$1 ").trim();}
+function formatPlate(v){var t=upperAlnum(v).slice(0,7);return t.length>3?t.slice(0,3)+" "+t.slice(3):t;}
+function isPlateLike(v){return /^[A-Z\u0391-\u03a9]{3}\d{4}$/.test(upperAlnum(v));}
 function luhnOk(v){
   var t=digitsOnly(v),sum=0;
   for(var i=0;i<t.length;i++){var n=+t.charAt(t.length-1-i);if(i%2===1){n*=2;if(n>9)n-=9;}sum+=n;}
@@ -599,14 +602,14 @@ var FIELD_RULES={
       if(t.slice(0,2)==="GR"&&t.length!==27)return{error:"Το ελληνικό IBAN έχει ακριβώς 27 χαρακτήρες (έχεις γράψει "+t.length+"/27)."};
       if(t.length<15)return{error:"Το IBAN φαίνεται ελλιπές ("+t.length+" χαρακτήρες)."};
       if(!ibanMod97Ok(t))return{warning:"Ο έλεγχος εγκυρότητας (mod-97) του IBAN δεν ταιριάζει — πιθανό τυπογραφικό."};return{};}},
-  card:{max:19,inputmode:"numeric",hint:"Μόνο αριθμός κάρτας — ποτέ CVV ή PIN κάρτας",count:digitsOnly,
+  card:{max:19,inputmode:"numeric",hint:"Μόνο ο αριθμός κάρτας (έως 19 ψηφία) — το CVV μπαίνει ξεχωριστά παρακάτω, ποτέ PIN κάρτας",count:digitsOnly,
     normalize:function(v){return group4(digitsOnly(v).slice(0,19));},
     validate:function(v){var t=digitsOnly(v);if(!t)return{};
       if(t.length<13)return{error:"Ο αριθμός κάρτας φαίνεται ελλιπής ("+t.length+" ψηφία, συνήθως 16)."};
       if(!luhnOk(t))return{warning:"Ο έλεγχος εγκυρότητας της κάρτας δεν ταιριάζει — πιθανό τυπογραφικό."};return{};}},
-  plate:{max:8,inputmode:"text",hint:"π.χ. ΑΒΓ-1234",count:function(v){return upperAlnum(v,true);},
-    normalize:function(v){return upperAlnum(v,true).slice(0,8);},
-    validate:function(v){if(v&&v.replace(/-/g,"").length<7)return{warning:"Η πινακίδα φαίνεται σύντομη (συνήθως 3 γράμματα + 4 ψηφία)."};return{};}},
+  plate:{max:7,inputmode:"text",hint:"7 χαρακτήρες, π.χ. ΑΒΓ 1234 (χωρίς παύλα)",count:function(v){return upperAlnum(v);},
+    normalize:function(v){return formatPlate(v);},
+    validate:function(v){var t=upperAlnum(v);if(t&&!/^[A-Z\u0391-\u03a9]{3}\d{4}$/.test(t))return{warning:"Η πινακίδα συνήθως είναι 3 γράμματα + 4 ψηφία (π.χ. ΑΒΓ 1234)."};return{};}},
   vehicleDoc:{max:15,inputmode:"text",hint:"Γράμματα, ψηφία και παύλα",count:function(v){return upperAlnum(v,true);},
     normalize:function(v){return upperAlnum(v,true).slice(0,15);},
     validate:function(){return{};}},
@@ -689,7 +692,7 @@ function wireRule(input,rule){
   if(!input||!rule)return;
   if(input._ruleHandler)input.removeEventListener("input",input._ruleHandler);
   input.setAttribute("inputmode",rule.inputmode||"text");
-  if(input.type!=="date")input.setAttribute("maxlength",rule===FIELD_RULES.personalNumber?12:rule.max+(rule===FIELD_RULES.iban||rule===FIELD_RULES.card?8:0));
+  if(input.type!=="date")input.setAttribute("maxlength",rule===FIELD_RULES.personalNumber?12:rule.max+(rule===FIELD_RULES.iban||rule===FIELD_RULES.card?8:(rule===FIELD_RULES.plate?1:0)));
   var meta=input.parentNode.querySelector(".field-meta[data-for='"+input.id+"']");
   if(!meta){
     meta=document.createElement("div");meta.className="field-meta";meta.setAttribute("data-for",input.id);
@@ -765,6 +768,18 @@ function validExpiry(v){
   return d.getFullYear()===+m[1]&&d.getMonth()===+m[2]-1&&d.getDate()===+m[3];
 }
 function fmtExpiry(v){var m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[3]+"/"+m[2]+"/"+m[1]:String(v);}
+/* Bank cards expire by month only: expiryMonth is "YYYY-MM", shown as MM/YY. */
+function validExpiryMonth(v){
+  if(typeof v!=="string")return false;
+  var m=v.match(/^(\d{4})-(\d{2})$/);if(!m)return false;
+  var y=+m[1],mo=+m[2];return y>=2000&&y<=2100&&mo>=1&&mo<=12;
+}
+function fmtCardExpiry(v){var m=String(v||"").match(/^(\d{4})-(\d{2})$/);return m?m[2]+"/"+m[1].slice(2):String(v||"");}
+function cardExpiryEndDate(v){var m=String(v||"").match(/^(\d{4})-(\d{2})$/);return m?new Date(+m[1],+m[2],0):null;}
+function isCardField(x){return !!x&&ruleFor(x.label)===FIELD_RULES.card;}
+function isPlateField(x){return !!x&&ruleFor(x.label)===FIELD_RULES.plate;}
+function cleanBankName(v){return String(v||"").trim().slice(0,60);}
+function cleanCvv(v){var t=digitsOnly(v);return /^\d{3,4}$/.test(t)?t:"";}
 function expiryRelevant(label,coreKey){
   if(coreKey==="adt")return true;
   var n=normalizeLabel(label).replace(/\u03c2/g,"\u03c3");
@@ -772,20 +787,22 @@ function expiryRelevant(label,coreKey){
     "αριθμοσκαρτασ","καρτα","κτεοοχηματοσ","κτεο","κεκοχηματοσ","κεκ"].indexOf(n)>-1;
 }
 function expiryInfo(x){
-  if(!x||!validExpiry(x.expiryDate))return null;
-  var parts=x.expiryDate.split("-");
-  var target=new Date(+parts[0],+parts[1]-1,+parts[2]);
+  if(!x)return null;
+  var monthOnly=validExpiryMonth(x.expiryMonth);
+  if(!monthOnly&&!validExpiry(x.expiryDate))return null;
+  var target=monthOnly?cardExpiryEndDate(x.expiryMonth):(function(){var parts=x.expiryDate.split("-");return new Date(+parts[0],+parts[1]-1,+parts[2]);})();
+  var shown=monthOnly?fmtCardExpiry(x.expiryMonth):fmtExpiry(x.expiryDate);
   var now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   var days=Math.round((target-today)/86400000);
   var threshold=(state.settings&&state.settings.expiryDays)||90;
   var text,cls="";
-  if(days<0){cls="danger";text="⚠ Έληξε "+fmtExpiry(x.expiryDate)+(days===-1?" · χθες":" · πριν "+(-days)+" ημέρες");}
-  else if(days===0){cls="danger";text="⚠ Λήγει σήμερα · "+fmtExpiry(x.expiryDate);}
-  else if(days===1){cls="danger";text="⚠ Λήγει αύριο · "+fmtExpiry(x.expiryDate);}
-  else if(days<=30){cls="danger";text="⚠ Λήγει σε "+days+" ημέρες · "+fmtExpiry(x.expiryDate);}
-  else if(days<=threshold){cls="warn";text="Λήγει σε "+days+" ημέρες · "+fmtExpiry(x.expiryDate);}
-  else{text="Λήγει "+fmtExpiry(x.expiryDate);}
-  return{days:days,text:text,cls:cls,alert:days<0||days<=threshold};
+  if(days<0){cls="danger";text="⚠ Έληξε "+shown+(days===-1?" · χθες":" · πριν "+(-days)+" ημέρες");}
+  else if(days===0){cls="danger";text="⚠ Λήγει σήμερα · "+shown;}
+  else if(days===1){cls="danger";text="⚠ Λήγει αύριο · "+shown;}
+  else if(days<=30){cls="danger";text="⚠ Λήγει σε "+days+" ημέρες · "+shown;}
+  else if(days<=threshold){cls="warn";text="Λήγει σε "+days+" ημέρες · "+shown;}
+  else{text="Λήγει "+shown;}
+  return{days:days,text:text,cls:cls,alert:days<0||days<=threshold,shownDate:shown,monthOnly:monthOnly};
 }
 function expiryLineHTML(x){
   var info=expiryInfo(x);if(!info)return "";
@@ -805,8 +822,41 @@ function expiryControlHTML(value,required,label){
     (required?"":'<button type="button" class="btn btn-ghost" id="clearExpiry">Καθαρισμός</button>')+'</div>'+
     '<p class="note" style="margin-top:7px">'+(required?"Αυτή είναι η βασική πληροφορία του πεδίου. ":"")+'Παρελθούσα ημερομηνία επιτρέπεται — θα σημαίνεται ως ληγμένο.</p>';
 }
+function cardExtrasHTML(x){
+  x=x||{};
+  var month=validExpiryMonth(x.expiryMonth)?x.expiryMonth:(validExpiry(x.expiryDate)?x.expiryDate.slice(0,7):"");
+  return '<label for="fBankName">Τράπεζα (προαιρετικά)</label>'+
+  '<input id="fBankName" type="text" placeholder="π.χ. Πειραιώς, Εθνική, Eurobank" value="'+esc(cleanBankName(x.bankName))+'" maxlength="60" autocomplete="off">'+
+  '<div class="card-grid"><div><label for="fCardExpiry">Λήξη κάρτας (μήνας/έτος)</label>'+
+  '<input id="fCardExpiry" type="month" value="'+esc(month)+'" aria-label="Λήξη κάρτας, μήνας και έτος"></div>'+
+  '<div><label for="fCvv">CVV (προαιρετικά)</label>'+
+  '<input id="fCvv" type="password" inputmode="numeric" placeholder="•••" value="'+esc(cleanCvv(x.cvv))+'" maxlength="4" autocomplete="off" aria-label="CVV, 3 ή 4 ψηφία"></div></div>'+
+  '<div class="warnbox">⚠ Το <b>CVV</b> είναι άκρως μυστικό. Αν το καταχωρίσεις, μένει σε ξεχωριστό κρυμμένο υποπεδίο, φαίνεται μόνο όταν το αποκαλύψεις εσύ μέσα στην κάρτα και <b>δεν περιλαμβάνεται ποτέ</b> σε αντιγραφή ή αποστολή (ούτε μαζική). Το <b>PIN κάρτας</b> δεν καταχωρείται ποτέ.</div>';
+}
+function wireCardExtras(){
+  var cvv=document.getElementById("fCvv");
+  if(cvv)cvv.addEventListener("input",function(){cvv.value=digitsOnly(cvv.value).slice(0,4);});
+}
+function readCardExtras(msgEl){
+  var bankEl=document.getElementById("fBankName"),expEl=document.getElementById("fCardExpiry"),cvvEl=document.getElementById("fCvv");
+  if(!bankEl&&!expEl&&!cvvEl)return{bankName:"",expiryMonth:"",cvv:""};
+  var bank=cleanBankName(bankEl?bankEl.value:"");
+  if(bankEl&&bankEl.value.trim().length>60){showFormError(msgEl,"Η τράπεζα μπορεί να έχει έως 60 χαρακτήρες.",bankEl);return null;}
+  var month=expEl?expEl.value:"";
+  if(month&&!validExpiryMonth(month)){showFormError(msgEl,"Διάλεξε λήξη κάρτας ως μήνα/έτος (π.χ. 08/28).",expEl);return null;}
+  var cvvRaw=cvvEl?digitsOnly(cvvEl.value):"";
+  if(cvvRaw&&!/^\d{3,4}$/.test(cvvRaw)){showFormError(msgEl,"Το CVV πρέπει να έχει 3 ή 4 ψηφία — ή άφησέ το κενό.",cvvEl);return null;}
+  return{bankName:bank,expiryMonth:month,cvv:cvvRaw};
+}
+function applyCardExtras(field,extras){
+  if(!field||!extras)return field;
+  if(extras.bankName)field.bankName=extras.bankName;else delete field.bankName;
+  if(extras.expiryMonth){field.expiryMonth=extras.expiryMonth;delete field.expiryDate;}else delete field.expiryMonth;
+  if(extras.cvv){field.cvv=extras.cvv;field.sensitive=true;}else delete field.cvv;
+  return field;
+}
 function isKteoKekLabel(label){var n=normalizeLabel(label).replace(/\u03c2/g,"\u03c3");return n==="κτεοοχηματοσ"||n==="κτεο"||n==="κεκοχηματοσ"||n==="κεκ";}
-function fieldHasContent(x){return !!x&&(!!String(x.value||"").trim()||validExpiry(x.expiryDate));}
+function fieldHasContent(x){return !!x&&(!!String(x.value||"").trim()||validExpiry(x.expiryDate)||validExpiryMonth(x.expiryMonth)||!!cleanBankName(x.bankName)||!!cleanCvv(x.cvv));}
 function isForbiddenSecretLabel(label){
   var n=normalizeLabel(label);
   return n==="cvv"||n==="cvc"||n.indexOf("cvv")>-1||n.indexOf("cvc")>-1||n==="pinκαρτασ"||n==="κωδικοσκαρτασ"||n==="pin"||n==="κωδικοσpin";
@@ -868,7 +918,23 @@ function migrateField(x){
   if(!x)return x;
   if(isPersonalNumberField(x))x.value=upperAlnum(x.value).slice(0,3);
   if(isAddressField(x))normalizeAddressField(x);
+  if(isPlateField(x)&&String(x.value||"").trim())x.value=formatPlate(x.value);
+  if(isKteoKekLabel(x.label)&&isPlateLike(x.value))x.value=formatPlate(x.value);
+  if(isCardField(x)){
+    if(!validExpiryMonth(x.expiryMonth)&&validExpiry(x.expiryDate))x.expiryMonth=x.expiryDate.slice(0,7);
+    if(validExpiryMonth(x.expiryMonth))delete x.expiryDate;
+    else delete x.expiryMonth;
+    x.bankName=cleanBankName(x.bankName);if(!x.bankName)delete x.bankName;
+    x.cvv=cleanCvv(x.cvv);if(!x.cvv)delete x.cvv;
+  }
   return x;
+}
+function cardMetaText(x){
+  if(!isCardField(x))return "";
+  var parts=[];
+  if(cleanBankName(x.bankName))parts.push(cleanBankName(x.bankName));
+  if(validExpiryMonth(x.expiryMonth))parts.push("Λήγει "+fmtCardExpiry(x.expiryMonth));
+  return parts.join(" · ");
 }
 function displayValue(x,p){
   if(!x)return "";
@@ -884,9 +950,14 @@ function maskedValue(x,p){
   return masked(displayValue(x,p));
 }
 function fieldHintLineHTML(x,p){
+  var out="";
+  if(isCardField(x)&&cleanBankName(x.bankName))
+    out+='<span class="expiry-line">'+esc(cleanBankName(x.bankName))+(cleanCvv(x.cvv)?" · CVV κρυμμένο":"")+'</span>';
+  else if(isCardField(x)&&cleanCvv(x.cvv))
+    out+='<span class="expiry-line">CVV κρυμμένο</span>';
   if(isPersonalNumberField(x)&&String(x.value||"").trim()&&!personAfm(p||person(state.personId)))
-    return '<span class="field-hint-line">Συμπλήρωσε ΑΦΜ για πλήρη Π.Α.</span>';
-  return "";
+    out+='<span class="field-hint-line">Συμπλήρωσε ΑΦΜ για πλήρη Π.Α.</span>';
+  return out;
 }
 function addressInputsHTML(prefix,sub){
   sub=sub||{street:"",postalCode:"",city:""};
@@ -959,7 +1030,7 @@ function ensureCoreFields(p){
     var candidates=[];
     CATS.forEach(function(c){
       p.fields[c.id].forEach(function(x){
-        if(x&&(x.core===def.key||coreDefForLabel(x.label)===def))candidates.push({cat:c.id,field:x});
+        if(x&&(x.core===def.key||(c.id===def.cat&&coreDefForLabel(x.label)===def)))candidates.push({cat:c.id,field:x});
       });
     });
     var pick=null;
@@ -1100,7 +1171,7 @@ function renderHome(){
     return CATS.some(function(c){return p.fields[c.id].some(function(x){
       var info=expiryInfo(x);
       var canSearchValue=!x.sensitive||!state.settings.hideSensitive;
-      var hay=x.label+(canSearchValue?" "+x.value+" "+displayValue(x,p):"")+(info?" λήξη λήγει ληγμένο "+fmtExpiry(x.expiryDate)+" "+info.text:"");
+      var hay=x.label+(cleanBankName(x.bankName)?" "+cleanBankName(x.bankName):"")+(canSearchValue?" "+x.value+" "+displayValue(x,p):"")+(info?" λήξη λήγει ληγμένο "+info.shownDate+" "+info.text:"");
       return stripTonos(hay).toLowerCase().indexOf(qn)>-1;
     });});
   });
@@ -1188,9 +1259,11 @@ function selectedFields(){
 }
 function fieldText(x,p){
   var info=expiryInfo(x),owner=p||person(state.personId);
-  var text=x.label+": "+(String(x.value||"").trim()?displayValue(x,owner):(validExpiry(x.expiryDate)?"Μόνο ημερομηνία λήξης":"Δεν έχει συμπληρωθεί"));
+  var text=x.label+": "+(String(x.value||"").trim()?displayValue(x,owner):((validExpiry(x.expiryDate)||validExpiryMonth(x.expiryMonth))?"Μόνο ημερομηνία λήξης":"Δεν έχει συμπληρωθεί"));
+  if(isCardField(x)&&cleanBankName(x.bankName))text+="\n  Τράπεζα: "+cleanBankName(x.bankName);
+  /* CVV is never included in copy/share text, single or bulk. */
   if(isPersonalNumberField(x)&&String(x.value||"").trim()&&!personAfm(owner))text+="\n  Συμπλήρωσε ΑΦΜ για πλήρη Π.Α.";
-  if(info)text+="\n  Λήξη: "+fmtExpiry(x.expiryDate)+" ("+info.text.replace(/^⚠ /,"")+")";
+  if(info)text+="\n  Λήξη: "+info.shownDate+" ("+info.text.replace(/^⚠ /,"")+")";
   return text;
 }
 function fieldsToText(list){return list.map(function(it){return fieldText(it.field,it.person);}).join("\n");}
@@ -1235,7 +1308,7 @@ var FORUM_TEXT=[
 "",
 "Τι κάνει:",
 "• Κάθε καρτέλα ξεκινά με 5 βασικά πεδία: Ονοματεπώνυμο, ΑΦΜ, ΑΜΚΑ, ΑΔΤ και ομάδα αίματος. Όσα δεν ξέρεις μένουν κενά και συμπληρώνονται αργότερα.",
-"• Προαιρετικά, μόνο αν τα χρειάζεσαι: διεύθυνση με ΤΚ και πόλη, Προσωπικός Αριθμός (αποθηκεύονται μόνο τα 3 πρώτα στοιχεία — τα υπόλοιπα 9 είναι ο ΑΦΜ), διαβατήριο, ΑΜΑ, IBAN, κάρτα, πινακίδα, δίπλωμα, ασφάλεια, ΚΤΕΟ και ΚΕΚ.",
+"• Προαιρετικά, μόνο αν τα χρειάζεσαι: διεύθυνση με ΤΚ και πόλη, Προσωπικός Αριθμός (αποθηκεύονται μόνο τα 3 πρώτα στοιχεία — τα υπόλοιπα 9 είναι ο ΑΦΜ), διαβατήριο, ΑΜΑ, IBAN, κάρτα με τράπεζα και λήξη μήνα/έτος (π.χ. 08/28), πινακίδα, δίπλωμα, ασφάλεια, ΚΤΕΟ και ΚΕΚ. Το CVV, προαιρετικά, μένει σε ξεχωριστό κρυμμένο υποπεδίο και δεν περιλαμβάνεται ποτέ σε αντιγραφή ή αποστολή· το PIN κάρτας δεν καταχωρείται.",
 "• Στο ΚΤΕΟ και το ΚΕΚ η βασική πληροφορία είναι η ημερομηνία λήξης· η πινακίδα είναι προαιρετική, για όσους έχουν περισσότερα οχήματα.",
 "• Προειδοποιήσεις μέσα στην εφαρμογή όταν ταυτότητα, διαβατήριο, δίπλωμα, ασφάλεια, κάρτα, ΚΤΕΟ ή ΚΕΚ πλησιάζουν να λήξουν.",
 "• Έλεγχοι εγκυρότητας σε ΑΦΜ, ΑΜΚΑ, IBAN και κάρτα, για να πιάνεις τα τυπογραφικά πριν αποθηκεύσεις.",
@@ -1247,10 +1320,10 @@ var FORUM_TEXT=[
 "• Στο πρώτο άνοιγμα ενημερώνεσαι αναλυτικά και μετά ορίζεις εσύ το δικό σου PIN (6–12 ψηφία). Δεν υπάρχει προεπιλεγμένο PIN ούτε πίσω πόρτα.",
 "• Οι καρτέλες και οι φωτογραφίες αποθηκεύονται μόνο στη συσκευή, κρυπτογραφημένες με AES-256-GCM. Το κλειδί του vault προστατεύεται χωριστά από το PIN σου και από ένα recovery code υψηλής εντροπίας, με PBKDF2-HMAC-SHA256 (600.000 επαναλήψεις).",
 "• Τα ευαίσθητα πεδία είναι κρυμμένα από προεπιλογή, η εφαρμογή κλειδώνει αυτόματα και οι λάθος προσπάθειες PIN επιβραδύνονται προοδευτικά.",
-"• Για απώλεια κινητού υπάρχει μόνο κρυπτογραφημένο backup — όχι απλό αρχείο με καθαρά στοιχεία. Το backup ανοίγει μόνο με το recovery code, το οποίο φυλάσσεται χωριστά από το αρχείο.",
+"• Για απώλεια κινητού υπάρχει μόνο κρυπτογραφημένο backup — όχι απλό αρχείο με καθαρά στοιχεία. Το backup ανοίγει μόνο με το recovery code, το οποίο φυλάσσεται χωριστά από το αρχείο. Αν έρχεσαι από παλιά εφαρμογή με απλό JSON, υπάρχει χωριστή εισαγωγή με προεπισκόπηση· μετά την εισαγωγή διάγραψε το απλό αρχείο.",
 "• Με ειλικρίνεια: αν χάσεις και το PIN και το recovery code, τα δεδομένα δεν ανακτώνται — ούτε από εμάς, γιατί δεν τα έχουμε. Γι' αυτό το backup και η χωριστή φύλαξη του recovery code είναι απαραίτητα. Επίσης, ένα ξεκλείδωτο κινητό με γνωστό PIN δίνει πρόσβαση, οπότε κράτα τη συσκευή κλειδωμένη και ενημερωμένη και προτίμησε PIN 8+ ψηφίων.",
 "",
-"Είναι δωρεάν, απλή και φτιαγμένη για πραγματική καθημερινή χρήση. © 2026 Γιώργος & Muse — Προσωπικά Έγγραφα"
+"Είναι δωρεάν, απλή και φτιαγμένη για πραγματική καθημερινή χρήση. © 2026 Γιώργος Ταχμαζίδης — Προσωπικά Έγγραφα"
 ].join("\n");
 function openInfo(){
   function item(icon,grad,title,text){return '<div class="info-item"><span class="aic emoji-icon" style="background:'+grad+'">'+icon+'</span><span><b>'+title+'</b><span>'+text+'</span></span></div>';}
@@ -1259,14 +1332,14 @@ function openInfo(){
   item(I.shield,"linear-gradient(140deg,#0b6bff,#00a3ff)","Τοπικό κρυπτογραφημένο vault","Χωρίς λογαριασμό, server, cloud, sync ή tracking. Οι καρτέλες και οι φωτογραφίες αποθηκεύονται μόνο εδώ, κρυπτογραφημένες με AES-256-GCM. Στη μνήμη του προγράμματος περιήγησης μένουν μόνο κρυπτογραφημένα δεδομένα, άλατα και κλειδωμένα κλειδιά — όχι καθαρά στοιχεία.")+
   item(I.lock,"linear-gradient(140deg,#7c3aed,#b04dff)","PIN που όρισες εσύ","PIN 6–12 ψηφίων, χωρίς προεπιλεγμένο κωδικό και χωρίς πίσω πόρτα. Το κλειδί του vault ξεκλειδώνει με PBKDF2-HMAC-SHA256 (600.000 επαναλήψεις). Οι λάθος προσπάθειες επιβραδύνονται προοδευτικά και η εφαρμογή κλειδώνει αυτόματα (1/5/15 λεπτά στις Ρυθμίσεις). Δεν χρησιμοποιούνται ψεύτικα βιομετρικά.")+
   item("👤","rgba(11,107,255,.13)","Καρτέλα για κάθε πρόσωπο","Πέντε βασικά πεδία: Ονοματεπώνυμο, ΑΦΜ, ΑΜΚΑ, ΑΔΤ, ομάδα αίματος — με ελέγχους εγκυρότητας. Προαιρετική φωτογραφία προσώπου αντί για αρχικά· χωρίς φωτογραφίες καρτών ή εγγράφων.")+
-  item("📁","rgba(14,147,132,.14)","Προαιρετικά μόνο όταν τα χρειάζεσαι","Διεύθυνση με ΤΚ/πόλη, Προσωπικός Αριθμός (μόνο τα 3 πρώτα + ΑΦΜ), διαβατήριο, ΑΜΑ, IBAN, κάρτα, όχημα. Στο ΚΤΕΟ/ΚΕΚ η λήξη είναι υποχρεωτική και η πινακίδα προαιρετική — μπορείς να βάλεις περισσότερα οχήματα με διαφορετική πινακίδα. Ποτέ μην καταχωρείς CVV ή PIN κάρτας· η εφαρμογή τα απορρίπτει.")+
+  item("📁","rgba(14,147,132,.14)","Προαιρετικά μόνο όταν τα χρειάζεσαι","Διεύθυνση με ΤΚ/πόλη, Προσωπικός Αριθμός (μόνο τα 3 πρώτα + ΑΦΜ), διαβατήριο, ΑΜΑ, IBAN, κάρτα, όχημα. Στο ΚΤΕΟ/ΚΕΚ η λήξη είναι υποχρεωτική και η πινακίδα προαιρετική — μπορείς να βάλεις περισσότερα οχήματα με διαφορετική πινακίδα. Στην κάρτα δηλώνεις τράπεζα και λήξη μόνο μήνα/έτος (π.χ. 08/28)· το CVV, αν το βάλεις, μένει σε ξεχωριστό κρυμμένο υποπεδίο και δεν μπαίνει ποτέ σε αντιγραφή/αποστολή. Το PIN κάρτας δεν καταχωρείται ποτέ. Από τις Ρυθμίσεις μπορείς να εισαγάγεις στοιχεία από παλιά εφαρμογή (απλό JSON) με προεπισκόπηση.")+
   item(I.key,"linear-gradient(140deg,#e5484d,#ff7a59)","Recovery code & κρυπτογραφημένο backup","Μόνο κρυπτογραφημένο backup, ποτέ απλό αρχείο με καθαρά στοιχεία. Φύλαξε το recovery code χωριστά από το backup. Αν χαθούν και PIN και recovery code, τα δεδομένα δεν ανακτώνται.")+
   item(I.moon,"linear-gradient(140deg,#344054,#101828)","Ζεστό μπεζ & dark mode","Το ζεστό μπεζ είναι το προεπιλεγμένο φωτεινό φόντο (υπάρχουν και ανοιχτό γκρι / μπλε-γκρι). Αν το κινητό είναι σε dark mode, η εφαρμογή γίνεται αυτόματα ζεστή σκούρα — σκούρο καφέ-μαύρο φόντο, σκούρες κάρτες, ανοιχτό κείμενο. Το μπεζ δεν επιβάλλει φωτεινό θέμα.")+
   item(I.eyeOff,"linear-gradient(140deg,#d97706,#f5a623)","Ειλικρινή όρια","Ένα 6ψήφιο PIN είναι πιο αδύναμο αν κάποιος εξαγάγει τα κρυπτογραφημένα δεδομένα και δοκιμάζει εκτός συσκευής — προτίμησε 8+ ψηφία. Η αποθήκευση του browser μπορεί να καθαριστεί, γι' αυτό το backup είναι απαραίτητο. Ξεκλείδωτο κινητό + γνωστό PIN = πρόσβαση· κράτα τη συσκευή κλειδωμένη και ενημερωμένη.")+
   '</div>'+
   '<button class="btn btn-blue" style="width:100%;margin-top:16px" data-action="copy-forum">'+I.copy+' Αντιγραφή κειμένου παρουσίασης</button>'+
   '<p class="note">Το κείμενο παρουσίασης είναι έτοιμο για ανάρτηση σε forum, με έμφαση στην ασφάλεια.</p>'+
-  '<div class="copyright">© 2026 Γιώργος &amp; Muse — Προσωπικά Έγγραφα · Έκδοση 2.0</div>');
+  '<div class="copyright">© 2026 Γιώργος Ταχμαζίδης — Προσωπικά Έγγραφα · Έκδοση 2.0</div>');
 }
 function openDeletePerson(id){
   var p=person(id);if(!p)return;
@@ -1276,7 +1349,7 @@ function openDeletePerson(id){
 }
 /* JSON import/export */
 function serializePeople(){
-  return state.people.map(function(p){var fields={};CATS.forEach(function(c){fields[c.id]=(p.fields[c.id]||[]).map(function(x){var out={label:x.label,value:x.value,sensitive:!!x.sensitive};if(x.core)out.core=x.core;if(validExpiry(x.expiryDate))out.expiryDate=x.expiryDate;if(isAddressField(x)&&x.address)out.address={street:x.address.street||"",postalCode:x.address.postalCode||"",city:x.address.city||""};return out;});});
+  return state.people.map(function(p){var fields={};CATS.forEach(function(c){fields[c.id]=(p.fields[c.id]||[]).map(function(x){var out={label:x.label,value:x.value,sensitive:!!x.sensitive};if(x.core)out.core=x.core;if(validExpiry(x.expiryDate))out.expiryDate=x.expiryDate;if(isCardField(x)){if(cleanBankName(x.bankName))out.bankName=cleanBankName(x.bankName);if(validExpiryMonth(x.expiryMonth))out.expiryMonth=x.expiryMonth;if(cleanCvv(x.cvv))out.cvv=cleanCvv(x.cvv);}if(isAddressField(x)&&x.address)out.address={street:x.address.street||"",postalCode:x.address.postalCode||"",city:x.address.city||""};return out;});});
     var out={name:p.name,color:p.color||null,grad:p.grad,fields:fields};if(validPhoto(p.photo))out.photo=p.photo;return out;});
 }
 var pendingImport=null,pendingImportSettings=null;
@@ -1307,7 +1380,7 @@ function validateImport(data,allowEmpty){
         var x=arr[k];
         if(!x||typeof x.label!=="string"||typeof x.value!=="string"){
           importError="Ένα πεδίο της καρτέλας «"+p.name+"» δεν έχει έγκυρη μορφή.";return null;}
-        if(isForbiddenSecretLabel(x.label)){importError="Το πεδίο «"+x.label.slice(0,40)+"» δεν επιτρέπεται: ποτέ CVV ή PIN κάρτας. Η εισαγωγή σταμάτησε χωρίς αλλαγές.";return null;}
+        if(isForbiddenSecretLabel(x.label)){importError="Το πεδίο «"+x.label.slice(0,40)+"» δεν επιτρέπεται ως ξεχωριστό πεδίο: το CVV μπαίνει μόνο στο κρυμμένο υποπεδίο της κάρτας και το PIN κάρτας ποτέ. Η εισαγωγή σταμάτησε χωρίς αλλαγές.";return null;}
         if(x.label.length>50||x.value.length>500){
           importError="Το πεδίο «"+x.label.slice(0,40)+"» ("+p.name+") ξεπερνά τα όρια (ετικέτα 50 / τιμή 500 χαρακτήρες). Δεν κόπηκε αυτόματα· η εισαγωγή σταμάτησε.";return null;}
         var coreKey=coreDef(x.core)?x.core:null;
@@ -1321,6 +1394,25 @@ function validateImport(data,allowEmpty){
         if(x.expiryDate!==undefined&&x.expiryDate!==null&&!validExpiry(x.expiryDate)){
           importError="Η ημερομηνία λήξης του πεδίου «"+x.label+"» ("+p.name+") δεν είναι έγκυρη. Η εισαγωγή σταμάτησε χωρίς αλλαγές.";return null;}
         var imported=f(x.label,r.value,!!x.sensitive,coreKey,validExpiry(x.expiryDate)?x.expiryDate:null);
+        if(isCardField(imported)){
+          if(x.bankName!==undefined&&x.bankName!==null){
+            if(typeof x.bankName!=="string"||x.bankName.trim().length>60){importError="Η τράπεζα της κάρτας ("+p.name+") δεν είναι έγκυρη. Η εισαγωγή σταμάτησε χωρίς αλλαγές.";return null;}
+            if(cleanBankName(x.bankName))imported.bankName=cleanBankName(x.bankName);
+          }
+          if(x.expiryMonth!==undefined&&x.expiryMonth!==null&&x.expiryMonth!==""){
+            if(!validExpiryMonth(x.expiryMonth)){importError="Η λήξη κάρτας ("+p.name+") πρέπει να είναι μήνας/έτος. Η εισαγωγή σταμάτησε χωρίς αλλαγές.";return null;}
+            imported.expiryMonth=x.expiryMonth;delete imported.expiryDate;
+          }else if(validExpiry(imported.expiryDate)){
+            /* older v2.0 vaults stored a full date for cards: keep month only */
+            imported.expiryMonth=imported.expiryDate.slice(0,7);delete imported.expiryDate;
+          }
+          if(x.cvv!==undefined&&x.cvv!==null&&x.cvv!==""){
+            if(!cleanCvv(x.cvv)){importError="Το CVV της κάρτας ("+p.name+") πρέπει να έχει 3–4 ψηφία. Η εισαγωγή σταμάτησε χωρίς αλλαγές.";return null;}
+            imported.cvv=cleanCvv(x.cvv);imported.sensitive=true;
+          }
+        }else if(x.cvv!==undefined&&x.cvv!==null&&x.cvv!==""){
+          importError="Βρέθηκε CVV εκτός πεδίου κάρτας ("+p.name+"). Η εισαγωγή σταμάτησε χωρίς αλλαγές.";return null;
+        }
         if(isAddressField(imported)){
           if(x.address!==undefined&&x.address!==null){
             if(typeof x.address!=="object"){importError="Η διεύθυνση της καρτέλας «"+p.name+"» δεν έχει έγκυρη μορφή. Η εισαγωγή σταμάτησε χωρίς αλλαγές.";return null;}
@@ -1346,6 +1438,454 @@ function validateImport(data,allowEmpty){
   return out;
 }
 
+/* ---------------- legacy plain-JSON migration (old app) ----------------
+   Separate from encrypted-backup restore: the old app exported readable
+   JSON with different field names, so it is mapped flexibly, previewed,
+   and only then encrypted into the vault. Nothing is executed as HTML;
+   every label/value is escaped on render like any other field. */
+var pendingLegacy=null;
+var LEGACY_MAX_BYTES=2*1024*1024,LEGACY_MAX_PEOPLE=100,LEGACY_MAX_FIELDS=2000,LEGACY_MAX_DEPTH=8;
+var LEGACY_KINDS={
+  name:{cat:"personal",label:"Ονοματεπώνυμο",sensitive:false},
+  afm:{cat:"personal",label:"ΑΦΜ",sensitive:true},
+  amka:{cat:"personal",label:"ΑΜΚΑ",sensitive:true},
+  adt:{cat:"personal",label:"ΑΔΤ",sensitive:true},
+  blood:{cat:"health",label:"Ομάδα αίματος",sensitive:false},
+  address:{cat:"personal",label:"Διεύθυνση",sensitive:false},
+  passport:{cat:"personal",label:"Διαβατήριο",sensitive:true},
+  pa:{cat:"personal",label:"Προσωπικός Αριθμός (Π.Α.)",sensitive:true},
+  ama:{cat:"health",label:"ΑΜΑ",sensitive:true},
+  iban:{cat:"bank",label:"IBAN",sensitive:true},
+  card:{cat:"bank",label:"Αριθμός κάρτας",sensitive:true},
+  plate:{cat:"vehicles",label:"Πινακίδα οχήματος",sensitive:false},
+  vehicleDoc:{cat:"vehicles",label:"Άδεια κυκλοφορίας",sensitive:true},
+  license:{cat:"vehicles",label:"Δίπλωμα οδήγησης",sensitive:true},
+  insurance:{cat:"vehicles",label:"Ασφάλεια οχήματος",sensitive:false},
+  kteo:{cat:"vehicles",label:"ΚΤΕΟ οχήματος",sensitive:false},
+  kek:{cat:"vehicles",label:"ΚΕΚ οχήματος",sensitive:false},
+  birthdate:{cat:"personal",label:"Ημερομηνία γέννησης",sensitive:false}
+};
+var LEGACY_ALIASES={};
+(function(){
+  function add(kind,keys){keys.forEach(function(k){LEGACY_ALIASES[normalizeLabel(k)]=kind;});}
+  add("name",["name","fullName","full name","personName","ονοματεπώνυμο","όνομα","ονοματεπωνυμο","όνομα προσώπου","firstName lastName"]);
+  add("afm",["afm","taxId","taxNumber","vat","vatNumber","tin","ΑΦΜ","αριθμός φορολογικού μητρώου","φορολογικός αριθμός"]);
+  add("amka",["amka","socialSecurityNumber","ssn","ΑΜΚΑ","αριθμός μητρώου κοινωνικής ασφάλισης"]);
+  add("adt",["adt","idNumber","identityNumber","identityCard","idCard","nationalId","ΑΔΤ","ταυτότητα","αριθμός ταυτότητας","αρ ταυτότητας","δελτίο ταυτότητας","αριθμός δελτίου ταυτότητας"]);
+  add("blood",["blood","bloodGroup","bloodType","ομάδα αίματος","ομαδα αιματος"]);
+  add("address",["address","homeAddress","διεύθυνση","διευθυνση","κατοικία","οδός και αριθμός"]);
+  add("street",["street","streetAddress","οδός","οδος","δρόμος"]);
+  add("tk",["tk","postalCode","zip","zipCode","postcode","ΤΚ","ταχυδρομικός κώδικας","ταχ κώδικας"]);
+  add("city",["city","town","πόλη","πολη","περιοχή"]);
+  add("passport",["passport","passportNumber","διαβατήριο","αριθμός διαβατηρίου"]);
+  add("pa",["personalNumber","personalId","pa","Προσωπικός Αριθμός","προσωπικος αριθμος","Π Α"]);
+  add("ama",["ama","insuranceNumber","registryNumber","ΑΜΑ","αριθμός μητρώου ασφάλισης","αριθμός μητρώου ασφαλισμένου"]);
+  add("iban",["iban","bankAccount","accountNumber","account","λογαριασμός","αριθμός λογαριασμού","τραπεζικός λογαριασμός"]);
+  add("card",["card","cardNumber","creditCard","debitCard","bankCard","αριθμός κάρτας","καρτα","κάρτα","πιστωτική κάρτα","χρεωστική κάρτα"]);
+  add("bankName",["bank","bankName","τράπεζα","τραπεζα","όνομα τράπεζας"]);
+  add("cvv",["cvv","cvc","cvv2","κωδικός ασφαλείας κάρτας"]);
+  add("cardExpiry",["cardExpiry","cardExpiration","expiryMonth","λήξη κάρτας","ημερομηνία λήξης κάρτας"]);
+  add("plate",["plate","licensePlate","plateNumber","vehiclePlate","registration","registrationNumber","πινακίδα","πινακίδα οχήματος","αριθμός κυκλοφορίας","αριθμός πινακίδας"]);
+  add("vehicleDoc",["vehicleLicense","registrationCertificate","άδεια κυκλοφορίας","αριθμός άδειας κυκλοφορίας"]);
+  add("license",["drivingLicense","driversLicense","drivingLicence","licenseNumber","δίπλωμα","δίπλωμα οδήγησης","άδεια οδήγησης","αριθμός διπλώματος"]);
+  add("insurance",["insurance","vehicleInsurance","carInsurance","ασφάλεια","ασφάλεια οχήματος","ασφαλιστική","ασφαλιστική εταιρεία","αριθμός συμβολαίου"]);
+  add("kteo",["kteo","ΚΤΕΟ","κτεο οχήματος","λήξη ΚΤΕΟ","ημερομηνία ΚΤΕΟ"]);
+  add("kek",["kek","ΚΕΚ","κεκ οχήματος","κάρτα ελέγχου καυσαερίων","λήξη ΚΕΚ"]);
+  add("birthdate",["birthdate","birthDate","dateOfBirth","dob","ημερομηνία γέννησης","γεννήθηκε"]);
+  add("expiry",["expiry","expiryDate","expiration","expirationDate","expires","validUntil","λήξη","ημερομηνία λήξης","ισχύει έως","λήγει"]);
+  add("photo",["photo","avatar","image","φωτογραφία","φωτογραφια"]);
+})();
+var LEGACY_CATS={};
+(function(){
+  function add(cat,keys){keys.forEach(function(k){LEGACY_CATS[normalizeLabel(k)]=cat;});}
+  add("personal",["personal","προσωπικά","προσωπικα","ταυτότητα","στοιχεία"]);
+  add("health",["health","υγεία","υγεια","ιατρικά"]);
+  add("bank",["bank","τράπεζα","τραπεζα","τραπεζικά","οικονομικά"]);
+  add("vehicles",["vehicles","vehicle","car","οχήματα","οχηματα","όχημα","αυτοκίνητο"]);
+  add("other",["other","άλλο","αλλο","λοιπά","διάφορα"]);
+})();
+var LEGACY_CONTAINERS={};
+["people","persons","cards","profiles","data","items","records","entries","list","contacts","members",
+ "καρτέλες","καρτελες","πρόσωπα","προσωπα","άτομα","ατομα","εγγραφές","στοιχεία"].forEach(function(k){LEGACY_CONTAINERS[normalizeLabel(k)]=1;});
+var LEGACY_FIELD_CONTAINERS={};
+["fields","categories","sections","details","info","information","profile","values","attributes","στοιχεία","πεδία","κατηγορίες"].forEach(function(k){LEGACY_FIELD_CONTAINERS[normalizeLabel(k)]=1;});
+function legacyUnsafeKey(k){return k==="__proto__"||k==="constructor"||k==="prototype";}
+function legacyScalar(v){return v===null||v===undefined?null:(typeof v==="string"||typeof v==="number"||typeof v==="boolean")?String(v):null;}
+function legacyKindFor(label){return LEGACY_ALIASES[normalizeLabel(label)]||null;}
+function legacyIsPinLabel(label){
+  var n=normalizeLabel(label);
+  return n==="pin"||n.indexOf("pin")===0||n==="password"||n==="κωδικος"||n==="κωδικοςκαρτασ"||n==="pinκαρτασ"||n==="κωδικοςpin";
+}
+function parseLegacyDate(raw,monthOnly){
+  var v=String(raw||"").trim();if(!v)return "";
+  var m;
+  if(/^\d{12,13}$/.test(v)){var d0=new Date(+v);if(!isNaN(d0))v=d0.toISOString().slice(0,10);}
+  if((m=v.match(/^(\d{4})-(\d{2})-(\d{2})/)))return monthOnly?m[1]+"-"+m[2]:(validExpiry(m[1]+"-"+m[2]+"-"+m[3])?m[1]+"-"+m[2]+"-"+m[3]:"");
+  if((m=v.match(/^(\d{4})-(\d{2})$/)))return validExpiryMonth(v)?(monthOnly?v:v+"-01"):"";
+  if((m=v.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/))){
+    var iso=m[3]+"-"+("0"+m[2]).slice(-2)+"-"+("0"+m[1]).slice(-2);
+    return monthOnly?iso.slice(0,7):(validExpiry(iso)?iso:"");
+  }
+  if((m=v.match(/^(\d{1,2})[\/.\-](\d{2,4})$/))){
+    var y=m[2].length===2?(+m[2]<70?"20"+m[2]:"19"+m[2]):m[2];
+    var ym=y+"-"+("0"+m[1]).slice(-2);
+    return validExpiryMonth(ym)?(monthOnly?ym:ym+"-01"):"";
+  }
+  return "";
+}
+function legacyCollect(obj,catHint,depth,report,entries){
+  if(depth>LEGACY_MAX_DEPTH){report.skipped++;return;}
+  if(Array.isArray(obj)){
+    obj.forEach(function(item){
+      var sc=legacyScalar(item);
+      if(sc!==null){if(sc.trim())entries.push({label:"Σημείωση",value:sc,catHint:catHint});}
+      else if(item&&typeof item==="object")legacyCollect(item,catHint,depth+1,report,entries);
+    });
+    return;
+  }
+  if(!obj||typeof obj!=="object")return;
+  var keys=Object.keys(obj);
+  if(keys.length>500){report.skipped+=keys.length-500;keys=keys.slice(0,500);
+    report.warnings.push("Ένα αντικείμενο είχε υπερβολικά πολλά κλειδιά — διαβάστηκαν τα πρώτα 500.");}
+  /* {label, value, expiry?...} field entry */
+  var labelKey=null,valueKey=null;
+  keys.forEach(function(k){
+    var n=normalizeLabel(k);
+    if(["label","title","field","fieldname","ετικετα","ονομαπεδιου"].indexOf(n)>-1&&legacyScalar(obj[k])!==null)labelKey=k;
+    if(["value","val","text","content","τιμη"].indexOf(n)>-1&&legacyScalar(obj[k])!==null)valueKey=k;
+  });
+  if(labelKey&&valueKey){
+    var entry={label:String(obj[labelKey]),value:String(obj[valueKey]),catHint:catHint};
+    keys.forEach(function(k){
+      if(k===labelKey||k===valueKey||legacyUnsafeKey(k))return;
+      var kind=legacyKindFor(k),sc=legacyScalar(obj[k]);
+      if(sc===null)return;
+      if(kind==="expiry"||kind==="cardExpiry")entry.expiryRaw=sc;
+      else if(kind==="bankName")entry.bankRaw=sc;
+      else if(kind==="cvv")entry.cvvRaw=sc;
+    });
+    entries.push(entry);return;
+  }
+  keys.forEach(function(k){
+    if(legacyUnsafeKey(k)){report.skipped++;
+      if(!report.unsafeWarned){report.unsafeWarned=true;
+        report.warnings.push("Αγνοήθηκαν μη ασφαλή κλειδιά (__proto__/constructor/prototype).");}
+      return;}
+    var v=obj[k],n=normalizeLabel(k),sc=legacyScalar(v);
+    if(sc!==null){
+      if(sc.trim())entries.push({label:k,value:sc,catHint:catHint});
+      return;
+    }
+    if(Array.isArray(v)){
+      var scalars=v.map(legacyScalar).filter(function(x){return x!==null&&x.trim();});
+      if(scalars.length&&scalars.length===v.length){
+        entries.push({label:k,value:scalars.join(", "),catHint:catHint});return;
+      }
+      legacyCollect(v,LEGACY_CATS[n]||catHint,depth+1,report,entries);return;
+    }
+    if(v&&typeof v==="object"){
+      var kind=legacyKindFor(k);
+      if(kind&&LEGACY_KINDS[kind]){
+        /* nested object for one field, e.g. card:{number,bank,expiry,cvv} */
+        var sub={label:k,value:"",catHint:catHint,kindHint:kind};
+        Object.keys(v).forEach(function(sk){
+          if(legacyUnsafeKey(sk)){report.skipped++;return;}
+          var sv=legacyScalar(v[sk]);if(sv===null||!sv.trim())return;
+          var skind=legacyKindFor(sk),sn=normalizeLabel(sk);
+          if(["value","number","αριθμοσ","τιμη"].indexOf(sn)>-1||skind===kind)sub.value=sv;
+          else if(skind==="expiry"||skind==="cardExpiry")sub.expiryRaw=sv;
+          else if(skind==="bankName")sub.bankRaw=sv;
+          else if(skind==="cvv")sub.cvvRaw=sv;
+          else if(kind==="address"&&(skind==="street"||skind==="tk"||skind==="city"))sub[skind+"Raw"]=sv;
+          else entries.push({label:sk,value:sv,catHint:LEGACY_KINDS[kind].cat});
+        });
+        entries.push(sub);return;
+      }
+      legacyCollect(v,LEGACY_CATS[n]||catHint,depth+1,report,entries);
+    }
+  });
+}
+function legacyPeopleList(root,report){
+  if(Array.isArray(root))return root.map(function(o){return{obj:o,nameHint:""};});
+  if(!root||typeof root!=="object")return null;
+  var keys=Object.keys(root).filter(function(k){return !legacyUnsafeKey(k);});
+  for(var i=0;i<keys.length;i++){
+    if(LEGACY_CONTAINERS[normalizeLabel(keys[i])]&&Array.isArray(root[keys[i]]))
+      return root[keys[i]].map(function(o){return{obj:o,nameHint:""};});
+    if(LEGACY_CONTAINERS[normalizeLabel(keys[i])]&&root[keys[i]]&&typeof root[keys[i]]==="object")
+      return legacyPeopleList(root[keys[i]],report);
+  }
+  var looksPerson=keys.some(function(k){
+    return !!legacyKindFor(k)||LEGACY_FIELD_CONTAINERS[normalizeLabel(k)]||!!LEGACY_CATS[normalizeLabel(k)];
+  });
+  if(looksPerson)return[{obj:root,nameHint:""}];
+  var objValues=keys.filter(function(k){return root[k]&&typeof root[k]==="object"&&!Array.isArray(root[k]);});
+  if(objValues.length&&objValues.length>=Math.ceil(keys.length/2))
+    return objValues.map(function(k){return{obj:root[k],nameHint:/^\d+$/.test(k)?"":k};});
+  return null;
+}
+function parseLegacyImport(text){
+  var report={mapped:0,custom:0,skipped:0,warnings:[],unsafeWarned:false};
+  var root;
+  try{root=JSON.parse(text);}catch(e){
+    return{error:"Το αρχείο δεν είναι έγκυρο JSON. Αν είναι από την παλιά εφαρμογή, εξήγαγέ το ξανά ως JSON και δοκίμασε πάλι."};}
+  if(root&&typeof root==="object"&&root.format==="prosopika-eggrafa-encrypted-backup")
+    return{error:"Αυτό είναι κρυπτογραφημένο backup της νέας εφαρμογής, όχι παλιό JSON. Χρησιμοποίησε «Επαναφορά από backup» με το recovery code."};
+  var list=legacyPeopleList(root,report);
+  if(!list||!list.length){
+    var topKeys=(root&&typeof root==="object"&&!Array.isArray(root))?Object.keys(root).slice(0,12):[];
+    return{error:"Δεν αναγνωρίστηκε η δομή του παλιού JSON"+(topKeys.length?" (κλειδιά πρώτου επιπέδου: "+topKeys.join(", ")+")":"")+
+      ". Μην στείλεις πραγματικά στοιχεία — στείλε μόνο τα ονόματα των πεδίων ή ένα ψεύτικο δείγμα με ίδια δομή, για να προστεθεί υποστήριξη."};}
+  if(list.length>LEGACY_MAX_PEOPLE)
+    return{error:"Το αρχείο περιέχει υπερβολικά πολλές καρτέλες (όριο "+LEGACY_MAX_PEOPLE+"). Τίποτα δεν εισήχθη."};
+  var people=[],totalFields=0;
+  list.forEach(function(item,idx){
+    var entries=[];
+    if(item.obj&&typeof item.obj==="object")legacyCollect(item.obj,null,0,report,entries);
+    else if(legacyScalar(item.obj)!==null&&String(item.obj).trim())
+      entries.push({label:"Ονοματεπώνυμο",value:String(item.obj)});
+    var p={id:randomId(),name:"",color:null,grad:"linear-gradient(140deg,#0b6bff,#00c2ff)",
+      fields:{personal:[],health:[],bank:[],vehicles:[],other:[]}};
+    var afmRaw="",nameRaw=item.nameHint||"";
+    entries.forEach(function(e){
+      var kind=e.kindHint||legacyKindFor(e.label);
+      if(kind==="afm"&&!afmRaw)afmRaw=digitsOnly(e.value);
+      if(kind==="name"&&!nameRaw)nameRaw=String(e.value).trim();
+    });
+    var bankBuf="",cvvBuf="",cardExpiryBuf="",streetBuf="",tkBuf="",cityBuf="";
+    var lastField=null,pendingExpiry="";
+    function warn(msg){if(report.warnings.length<40)report.warnings.push(msg);}
+    function truncLabel(label){
+      label=String(label||"Πεδίο").trim()||"Πεδίο";
+      if(label.length>50){warn("Μια ετικέτα κόπηκε στους 50 χαρακτήρες.");label=label.slice(0,50);}
+      return label;
+    }
+    function truncValue(value,label){
+      value=String(value||"");
+      if(value.length>500){warn("Η τιμή του «"+label+"» κόπηκε στους 500 χαρακτήρες.");value=value.slice(0,500);}
+      return value;
+    }
+    function pushCustom(label,value,expiryRaw){
+      var field=f(truncLabel(label),truncValue(value,label),true);
+      var iso=expiryRaw?parseLegacyDate(expiryRaw,false):"";
+      if(iso)field.expiryDate=iso;
+      else if(expiryRaw)warn("Η λήξη του «"+label+"» δεν αναγνωρίστηκε και δεν εισήχθη.");
+      p.fields.other.push(field);lastField=field;report.custom++;totalFields++;
+      return field;
+    }
+    function pushMapped(kind,value,entry){
+      var def=LEGACY_KINDS[kind];
+      var expiryRaw=entry.expiryRaw||pendingExpiry;pendingExpiry="";
+      var iso=expiryRaw?parseLegacyDate(expiryRaw,false):"";
+      if(expiryRaw&&!iso)warn("Η λήξη του «"+def.label+"» δεν αναγνωρίστηκε και δεν εισήχθη.");
+      /* date-only value for expiry-driven fields */
+      if(["kteo","kek","insurance","license","passport"].indexOf(kind)>-1&&value&&parseLegacyDate(value,false)&&
+         /^[\d\/.\-]+$/.test(String(value).trim())&&!iso){
+        iso=parseLegacyDate(value,false);value="";
+      }
+      if(kind==="kteo"||kind==="kek"){
+        if(value&&isPlateLike(value))value=formatPlate(value);
+        else value=String(value||"").trim().slice(0,60);
+        var kf=f(def.label,value,def.sensitive,null,iso||null);
+        p.fields[def.cat].push(kf);lastField=kf;report.mapped++;totalFields++;return kf;
+      }
+      if(kind==="birthdate"){
+        var bd=parseLegacyDate(value,false);
+        if(!bd){warn("Η ημερομηνία γέννησης δεν αναγνωρίστηκε — κρατήθηκε ως δικό σου πεδίο.");return pushCustom(entry.label,value,expiryRaw);}
+        var bf=f(def.label,fmtExpiry(bd),false);
+        p.fields[def.cat].push(bf);lastField=bf;report.mapped++;totalFields++;return bf;
+      }
+      if(kind==="blood"){
+        var blood=normalizeBlood(value);
+        if(BLOOD_GROUPS.indexOf(blood)===-1){warn("Η ομάδα αίματος «"+String(value).slice(0,20)+"» δεν αναγνωρίστηκε — κρατήθηκε ως δικό σου πεδίο.");return pushCustom(entry.label,value,expiryRaw);}
+        value=blood;
+      }
+      var coreKey=["afm","amka","adt","blood"].indexOf(kind)>-1?kind:null;
+      var ctx=kind==="pa"?{afm:afmRaw,paPasted:upperAlnum(value)}:null;
+      var r=validateFieldValue(def.label,coreKey,value,false,ctx);
+      if(r.error){
+        warn("Το «"+def.label+"» δεν πέρασε τον έλεγχο ("+r.error+") — κρατήθηκε ως δικό σου πεδίο στην κατηγορία Άλλο, για να μη χαθεί.");
+        return pushCustom(entry.label,value,expiryRaw);
+      }
+      if(r.warning)warn(def.label+": "+r.warning);
+      var existing=null;
+      p.fields[def.cat].forEach(function(x){if(normalizeLabel(x.label)===normalizeLabel(def.label))existing=x;});
+      if(existing&&coreKey){
+        if(String(existing.value)===String(r.value)){report.skipped++;return existing;}
+        warn("Βρέθηκε δεύτερο «"+def.label+"» με διαφορετική τιμή — κρατήθηκε ως δικό σου πεδίο.");
+        return pushCustom(entry.label,value,expiryRaw);
+      }
+      var field=f(def.label,r.value,def.sensitive,coreKey,iso||null);
+      if(kind==="address"){
+        var sub=parseAddress(r.value,{street:entry.streetRaw||streetBuf,postalCode:entry.tkRaw||tkBuf,city:entry.cityRaw||cityBuf});
+        if(sub.street||sub.postalCode||sub.city){field.address=sub;field.value=formatAddress(sub)||r.value;}
+      }
+      if(kind==="card"){
+        var bank=cleanBankName(entry.bankRaw||bankBuf);
+        if(bank)field.bankName=bank;
+        var cvv=cleanCvv(entry.cvvRaw||cvvBuf);
+        if((entry.cvvRaw||cvvBuf)&&!cvv)warn("Ένα CVV δεν είχε 3–4 ψηφία και δεν εισήχθη.");
+        if(cvv)field.cvv=cvv;
+        var month=parseLegacyDate(entry.expiryRaw||cardExpiryBuf||expiryRaw,true);
+        if(month){field.expiryMonth=month;delete field.expiryDate;}
+        else if(entry.expiryRaw||cardExpiryBuf)warn("Η λήξη κάρτας δεν αναγνωρίστηκε ως μήνας/έτος και δεν εισήχθη.");
+        bankBuf="";cvvBuf="";cardExpiryBuf="";
+      }
+      p.fields[def.cat].push(field);lastField=field;report.mapped++;totalFields++;
+      return field;
+    }
+    entries.forEach(function(e){
+      if(totalFields>LEGACY_MAX_FIELDS)return;
+      var label=String(e.label||"").trim(),value=String(e.value||"").trim();
+      var kind=e.kindHint||legacyKindFor(label);
+      if(legacyIsPinLabel(label)){report.skipped++;
+        warn("Αγνοήθηκε πεδίο PIN/κωδικού — το PIN κάρτας δεν εισάγεται ποτέ.");return;}
+      if(kind==="name"){if(value&&!p.name)p.name=value.slice(0,80);return;}
+      if(kind==="photo"){
+        if(validPhoto(value))p.photo=value;
+        else{report.skipped++;warn("Μια φωτογραφία δεν ήταν έγκυρη εικόνα και αγνοήθηκε.");}
+        return;}
+      if(kind==="bankName"){bankBuf=value;return;}
+      if(kind==="cvv"){cvvBuf=value;return;}
+      if(kind==="cardExpiry"){cardExpiryBuf=value;return;}
+      if(kind==="street"){streetBuf=value;return;}
+      if(kind==="tk"){tkBuf=value;return;}
+      if(kind==="city"){cityBuf=value;return;}
+      if(kind==="expiry"){
+        if(lastField&&isCardField(lastField)){
+          var month=parseLegacyDate(value,true);
+          if(month){lastField.expiryMonth=month;delete lastField.expiryDate;}
+          else warn("Η λήξη κάρτας δεν αναγνωρίστηκε ως μήνας/έτος και δεν εισήχθη.");
+        }else if(lastField&&!validExpiry(lastField.expiryDate)){
+          var iso=parseLegacyDate(value,false);
+          if(iso)lastField.expiryDate=iso;else warn("Μια ημερομηνία λήξης δεν αναγνωρίστηκε και δεν εισήχθη.");
+        }else pendingExpiry=value;
+        return;
+      }
+      if(!value&&!e.expiryRaw&&["kteo","kek","address","card"].indexOf(kind)===-1){report.skipped++;return;}
+      if(kind&&LEGACY_KINDS[kind])pushMapped(kind,value,e);
+      else{
+        var catHint=e.catHint&&p.fields[e.catHint]?e.catHint:null;
+        if(catHint&&catHint!=="other"){
+          var cf=f(truncLabel(label),truncValue(value,label),true);
+          var ciso=e.expiryRaw?parseLegacyDate(e.expiryRaw,false):"";
+          if(ciso)cf.expiryDate=ciso;
+          p.fields[catHint].push(cf);lastField=cf;report.custom++;totalFields++;
+        }else pushCustom(label,value,e.expiryRaw);
+      }
+    });
+    /* buffered card extras without a card number yet */
+    var existingCard=null;
+    p.fields.bank.forEach(function(x){if(isCardField(x)&&!existingCard)existingCard=x;});
+    if(existingCard&&(bankBuf||cvvBuf||cardExpiryBuf)){
+      if(cleanBankName(bankBuf)&&!existingCard.bankName)existingCard.bankName=cleanBankName(bankBuf);
+      if(cleanCvv(cvvBuf)&&!existingCard.cvv)existingCard.cvv=cleanCvv(cvvBuf);
+      else if(cvvBuf&&!cleanCvv(cvvBuf))report.warnings.push("Ένα CVV δεν είχε 3–4 ψηφία και δεν εισήχθη.");
+      var m3=parseLegacyDate(cardExpiryBuf,true);
+      if(m3&&!existingCard.expiryMonth){existingCard.expiryMonth=m3;delete existingCard.expiryDate;}
+      else if(cardExpiryBuf&&!m3)report.warnings.push("Η λήξη κάρτας δεν αναγνωρίστηκε ως μήνας/έτος και δεν εισήχθη.");
+      bankBuf="";cvvBuf="";cardExpiryBuf="";
+    }
+    var hasCard=!!existingCard;
+    if(!hasCard&&(bankBuf||cvvBuf||cardExpiryBuf)){
+      var cf2=f("Αριθμός κάρτας","",true);
+      if(cleanBankName(bankBuf))cf2.bankName=cleanBankName(bankBuf);
+      if(cleanCvv(cvvBuf))cf2.cvv=cleanCvv(cvvBuf);
+      else if(cvvBuf)report.warnings.push("Ένα CVV δεν είχε 3–4 ψηφία και δεν εισήχθη.");
+      var m2=parseLegacyDate(cardExpiryBuf,true);
+      if(m2)cf2.expiryMonth=m2;
+      else if(cardExpiryBuf)report.warnings.push("Η λήξη κάρτας δεν αναγνωρίστηκε ως μήνας/έτος και δεν εισήχθη.");
+      p.fields.bank.push(cf2);report.mapped++;totalFields++;
+    }
+    if(streetBuf||tkBuf||cityBuf){
+      var existingAddr=null;
+      p.fields.personal.forEach(function(x){if(isAddressField(x)&&!existingAddr)existingAddr=x;});
+      if(existingAddr){
+        var cur=existingAddr.address||parseAddress(existingAddr.value,{});
+        var merged={street:(cur.street||streetBuf||"").slice(0,160),
+          postalCode:(cur.postalCode||digitsOnly(tkBuf).slice(0,5)),
+          city:(cur.city||cityBuf||"").slice(0,60)};
+        existingAddr.address=merged;
+        if(formatAddress(merged))existingAddr.value=formatAddress(merged);
+      }else{
+        var sub2={street:streetBuf.slice(0,160),postalCode:digitsOnly(tkBuf).slice(0,5),city:cityBuf.slice(0,60)};
+        var af=f("Διεύθυνση",formatAddress(sub2),false,null,null,sub2);
+        p.fields.personal.push(af);report.mapped++;totalFields++;
+      }
+    }
+    if(!p.name)p.name=(nameRaw||"Καρτέλα "+(idx+1)).slice(0,80);
+    if(!nameRaw&&p.name.indexOf("Καρτέλα ")===0)
+      report.warnings.push("Μια καρτέλα δεν είχε όνομα — ονομάστηκε «"+p.name+"». Μπορείς να την μετονομάσεις.");
+    ensureCoreFields(p);
+    people.push(p);
+  });
+  if(totalFields>LEGACY_MAX_FIELDS)
+    return{error:"Το αρχείο περιέχει υπερβολικά πολλά πεδία (όριο "+LEGACY_MAX_FIELDS+"). Τίποτα δεν εισήχθη."};
+  var anyFields=people.some(function(p){return fieldCount(p)>5||CATS.some(function(c){
+    return p.fields[c.id].some(function(x){return fieldHasContent(x)&&!x.core;});});});
+  if(!people.length||(!anyFields&&people.every(function(p){return /^Καρτέλα \d+$/.test(p.name);})))
+    return{error:"Δεν βρέθηκαν αναγνωρίσιμα στοιχεία στο αρχείο. Μην στείλεις πραγματικά στοιχεία — στείλε μόνο τα ονόματα των πεδίων ή ένα ψεύτικο δείγμα με ίδια δομή."};
+  assignAvatarColors(people);
+  report.people=people;report.totalFields=totalFields;
+  return report;
+}
+function openLegacyImport(){
+  openSheet(sheetHead("Εισαγωγή από παλιά εφαρμογή (JSON)",
+    "Για το απλό, αναγνώσιμο JSON της παλιάς εφαρμογής — διαφορετικό από το κρυπτογραφημένο backup, που ανοίγει μόνο με recovery code.")+
+  '<div class="warnbox">⚠ Το παλιό αρχείο JSON είναι <b>ακρυπτογράφητο και αναγνώσιμο</b> από όποιον το έχει. Η εισαγωγή γίνεται τοπικά, χωρίς αποστολή πουθενά, και τα στοιχεία μπαίνουν αμέσως στο κρυπτογραφημένο vault. Μετά την εισαγωγή κάνε <b>κρυπτογραφημένο backup</b> και <b>διάγραψε το απλό JSON</b> από όπου το φυλάς.</div>'+
+  '<input class="hidden-file" id="legacyFile" type="file" accept="application/json,.json,text/plain" aria-label="Παλιό αρχείο JSON">'+
+  '<button class="btn btn-ghost" style="width:100%" data-action="legacy-pick-file">'+I.folder+' Επιλογή παλιού αρχείου JSON</button>'+
+  '<p class="note" id="legacyFileName">Δεν έχει επιλεγεί αρχείο. Όριο μεγέθους 2 MB.</p>'+
+  '<div id="legacyMsg"></div>'+
+  '<button class="btn btn-ghost" style="width:100%;margin-top:10px" data-action="settings">Πίσω στις Ρυθμίσεις</button>');
+  document.getElementById("legacyFile").addEventListener("change",function(e){
+    var file=e.target.files&&e.target.files[0];if(!file)return;
+    var nameEl=document.getElementById("legacyFileName"),msg=document.getElementById("legacyMsg");
+    if(file.size>LEGACY_MAX_BYTES){
+      nameEl.textContent="Το αρχείο είναι υπερβολικά μεγάλο (όριο 2 MB) και δεν διαβάστηκε.";return;}
+    nameEl.textContent="Επιλέχθηκε: "+file.name;
+    var reader=new FileReader();
+    reader.onload=function(){
+      var result=parseLegacyImport(String(reader.result));
+      if(result.error){msg.innerHTML='<div class="errbox">'+esc(result.error)+'</div>';return;}
+      openLegacyPreview(result);
+    };
+    reader.onerror=function(){msg.innerHTML='<div class="errbox">Το αρχείο δεν διαβάστηκε.</div>';};
+    reader.readAsText(file);
+  });
+}
+function openLegacyPreview(result){
+  pendingLegacy=result;
+  var people=result.people;
+  var warnHTML=result.warnings.length?'<div class="warnbox"><b>Σημειώσεις ελέγχου:</b><br>'+
+    result.warnings.slice(0,8).map(esc).join("<br>")+
+    (result.warnings.length>8?"<br>…και "+(result.warnings.length-8)+" ακόμη.":"")+'</div>':"";
+  openSheet(sheetHead("Προεπισκόπηση εισαγωγής",
+    "Βρέθηκαν <b>"+people.length+"</b> "+(people.length===1?"καρτέλα":"καρτέλες")+" ("+
+    people.map(function(p){return esc(p.name);}).join(", ")+") με <b>"+result.totalFields+"</b> πεδία: "+
+    result.mapped+" αναγνωρισμένα, "+result.custom+" δικά σου πεδία (κρατήθηκαν με την αρχική τους ετικέτα)"+
+    (result.skipped?", "+result.skipped+" αγνοήθηκαν":"")+". Τίποτα δεν έχει αποθηκευτεί ακόμη.")+
+  warnHTML+
+  '<div class="warnbox">Μετά την εισαγωγή: κάνε <b>κρυπτογραφημένο backup</b> και <b>διάγραψε το απλό JSON</b> — παραμένει αναγνώσιμο όσο υπάρχει.</div>'+
+  '<button class="btn btn-blue" style="width:100%" data-action="legacy-merge">Προσθήκη στις υπάρχουσες (συγχώνευση)</button>'+
+  '<button class="btn" style="width:100%;margin-top:10px;background:var(--red);color:#fff" data-action="legacy-replace">Αντικατάσταση όλων</button>'+
+  '<button class="btn btn-ghost" style="width:100%;margin-top:10px" data-action="close-sheet">Ακύρωση — τίποτα δεν αλλάζει</button>'+
+  '<p class="note">Η αντικατάσταση σβήνει τις τωρινές καρτέλες και δεν αναιρείται. Η συγχώνευση κρατά και τις υπάρχουσες. Ό,τι εισαχθεί αποθηκεύεται αμέσως κρυπτογραφημένο στο vault.</p>');
+}
+function finishLegacyImport(replace){
+  if(!pendingLegacy)return;
+  var people=pendingLegacy.people;pendingLegacy=null;
+  if(replace){state.people=people;state.personId=null;state.selected={};state.selectionMode=false;}
+  else{state.people=state.people.concat(people);assignAvatarColors(state.people);}
+  renderHome();showView("home");renderSelbar();
+  flushPersist().then(function(){return persistVault(true);});
+  openSheet(sheetHead("Η εισαγωγή ολοκληρώθηκε ✓",
+    people.length+" "+(people.length===1?"καρτέλα μπήκε":"καρτέλες μπήκαν")+" στο κρυπτογραφημένο vault.")+
+  '<div class="warnbox">Τώρα κάνε <b>κρυπτογραφημένο backup</b> και μετά <b>διάγραψε το απλό JSON</b> της παλιάς εφαρμογής από το κινητό, τα downloads και όπου αλλού το φυλάς — είναι αναγνώσιμο από όποιον το βρει.</div>'+
+  '<button class="btn btn-blue" style="width:100%" data-action="backup">'+I.shield+' Κρυπτογραφημένο backup τώρα</button>'+
+  '<button class="btn btn-ghost" style="width:100%;margin-top:10px" data-action="close-sheet">Έλεγχος καρτελών</button>');
+}
+
 function openImportConfirm(people){
   pendingImport=people;pendingImportSettings=importSettings;
   var total=people.reduce(function(n,p){return n+fieldCount(p);},0);
@@ -1368,10 +1908,12 @@ function openFieldSheet(){
   var x=findField(),c=cat(current.catId),shown=isShown(x),empty=!fieldHasContent(x);
   openSheet(sheetHead(esc(x.label),c.emoji+" "+c.name+" · "+esc(person(current.personId).name))+
     '<div class="preview"><label>'+esc(x.label)+(x.sensitive&&!empty?" · ευαίσθητο":"")+'</label><b>'+esc(empty?"Δεν έχει συμπληρωθεί":(!String(x.value||"").trim()?"Μόνο ημερομηνία λήξης":(shown?displayValue(x,person(current.personId)):maskedValue(x,person(current.personId)))))+'</b>'+fieldHintLineHTML(x,person(current.personId))+expiryLineHTML(x)+
-    (isPersonalNumberField(x)&&!empty?'<p class="note" style="margin-top:7px">Αποθηκεύονται μόνο τα 3 πρώτα ('+esc(upperAlnum(x.value).slice(0,3))+') — τα υπόλοιπα 9 είναι ο ΑΦΜ.</p>':"")+'</div>'+
+    (isPersonalNumberField(x)&&!empty?'<p class="note" style="margin-top:7px">Αποθηκεύονται μόνο τα 3 πρώτα ('+esc(upperAlnum(x.value).slice(0,3))+') — τα υπόλοιπα 9 είναι ο ΑΦΜ.</p>':"")+
+    (isCardField(x)&&cleanCvv(x.cvv)?'<p class="note" style="margin-top:7px">CVV: <b>'+(state.revealed[x.id+":cvv"]?esc(cleanCvv(x.cvv)):"•••")+'</b> · κρυμμένο υποπεδίο, εκτός αντιγραφής/αποστολής.</p>':"")+'</div>'+
     (x.sensitive&&!empty?'<button class="act" data-action="toggle-reveal"><span class="aic">'+(shown?I.eyeOff:I.eye)+'</span><span>'+(shown?"Απόκρυψη":"Εμφάνιση")+'<small>'+(shown?"Κρύψε ξανά την τιμή":"Εμφάνιση μόνο όσο η εφαρμογή είναι ξεκλείδωτη")+'</small></span></button>':"")+
-    '<button class="act" data-action="copy-field"><span class="aic">'+I.copy+'</span><span>Αντιγραφή<small>'+(state.settings.clipboardClear?"Το clipboard καθαρίζεται μετά από 30 δευτερόλεπτα":"Αντιγραφή στο clipboard")+'</small></span></button>'+
-    '<button class="act" data-action="share-field"><span class="aic">'+I.share+'</span><span>Αποστολή<small>Gmail, Email, Viber, Messenger, Bluetooth, Files</small></span></button>'+
+    (isCardField(x)&&cleanCvv(x.cvv)?'<button class="act" data-action="toggle-cvv"><span class="aic">'+(state.revealed[x.id+":cvv"]?I.eyeOff:I.eye)+'</span><span>'+(state.revealed[x.id+":cvv"]?"Απόκρυψη CVV":"Εμφάνιση CVV")+'<small>Μόνο εδώ, όσο η εφαρμογή είναι ξεκλείδωτη — ποτέ σε αντιγραφή/αποστολή</small></span></button>':"")+
+    '<button class="act" data-action="copy-field"><span class="aic">'+I.copy+'</span><span>Αντιγραφή<small>'+(isCardField(x)&&cleanCvv(x.cvv)?"Χωρίς CVV · ":"")+(state.settings.clipboardClear?"Το clipboard καθαρίζεται μετά από 30 δευτερόλεπτα":"Αντιγραφή στο clipboard")+'</small></span></button>'+
+    '<button class="act" data-action="share-field"><span class="aic">'+I.share+'</span><span>Αποστολή<small>'+(isCardField(x)&&cleanCvv(x.cvv)?"Χωρίς CVV · ":"")+'Gmail, Email, Viber, Messenger, Bluetooth, Files</small></span></button>'+
     '<button class="act" data-action="edit-field"><span class="aic">'+I.edit+'</span><span>'+(empty?"Συμπλήρωση":"Επεξεργασία")+(x.core?'<small>Μπορείς να το αδειάσεις· δεν διαγράφεται</small>':'')+'</span></button>'+
     (x.core?'<p class="note">Βασικό πεδίο της καρτέλας — συμπληρώνεται ή αδειάζει, δεν διαγράφεται.</p>':
       '<button class="act danger" data-action="delete-field"><span class="aic">'+I.trash+'</span><span>Διαγραφή</span></button>'));
@@ -1674,18 +2216,19 @@ function openPresetForm(index){
   var rule=ruleFor(preset.label);
   var isAddr=normalizeLabel(preset.label)==="διευθυνση";
   var isKK=isKteoKekLabel(preset.label);
+  var isCard=rule===FIELD_RULES.card;
   openSheet(sheetHead(esc(preset.label),"Προαιρετικό πεδίο · "+esc(p.name)+". "+(isKK?"Η βασική πληροφορία είναι η ημερομηνία λήξης. Η πινακίδα χρειάζεται μόνο αν έχεις περισσότερα οχήματα, για να τα ξεχωρίζεις.":"Γράψε την τιμή με το χέρι· η κατηγορία "+c.emoji+" "+c.name+" θα εμφανιστεί στην καρτέλα μόλις αποθηκεύσεις."))+
   '<form class="form" id="presetForm"><label>Κατηγορία</label>'+fixedCategoryHTML(preset.cat)+
   (isAddr?addressInputsHTML("addr",null):
-  '<label for="presetValue">'+(isKK?"Όχημα / πινακίδα (προαιρετικό)":"Τιμή")+'</label><input id="presetValue" type="text" placeholder="'+(isKK?"π.χ. ΑΒΓ-1234 — άφησέ το κενό αν έχεις ένα όχημα":"Τιμή για "+esc(preset.label))+'" autocomplete="off">')+
-  (expiryRelevant(preset.label)?expiryControlHTML("",isKK,preset.label.split(" ")[0]):"")+
+  '<label for="presetValue">'+(isKK?"Όχημα / πινακίδα (προαιρετικό)":"Τιμή")+'</label><input id="presetValue" type="text" placeholder="'+(isKK?"π.χ. ΑΒΓ 1234 — άφησέ το κενό αν έχεις ένα όχημα":"Τιμή για "+esc(preset.label))+'" autocomplete="off">')+
+  (isCard?cardExtrasHTML(null):(expiryRelevant(preset.label)?expiryControlHTML("",isKK,preset.label.split(" ")[0]):""))+
   sensitiveSwitchHTML(preset.sensitive)+
   '<p class="note" id="presetMsg" aria-live="polite"></p>'+
   '<button class="btn btn-blue" type="submit">Προσθήκη πεδίου</button></form>'+
   '<button class="btn btn-ghost" style="width:100%;margin-top:10px" data-action="add-field" data-cat="'+preset.cat+'">Πίσω στα προαιρετικά πεδία</button>');
   var sw=attachSensitiveSwitch();
   if(isAddr)wireAddressInputs("addr");else wireRuleById("presetValue",rule);
-  wireExpiry();
+  wireExpiry();wireCardExtras();
   document.getElementById("presetForm").addEventListener("submit",function(e){e.preventDefault();
     var msg=document.getElementById("presetMsg");
     var expiry=expiryRelevant(preset.label)?readExpiry():null;
@@ -1701,10 +2244,13 @@ function openPresetForm(index){
     if(isNote&&!expiry){showFormError(msg,"Βάλε ημερομηνία λήξης "+preset.label.split(" ")[0]+" — αυτή είναι η βασική πληροφορία. Η πινακίδα μπορεί να μείνει κενή.",document.getElementById("fExpiry"));return;}
     var r=validateFieldValue(preset.label,null,valueEl.value,!isNote,paContextFor(valueEl));
     if(r.error){showFormError(msg,r.error,valueEl);return;}
+    var cardExtras=isCard?readCardExtras(msg):null;
+    if(isCard&&!cardExtras)return;
     if(isNote&&r.value&&p.fields[preset.cat].some(function(y){return normalizeLabel(y.label)===normalizeLabel(preset.label)&&normalizeLabel(y.value)===normalizeLabel(r.value);})){
       showFormError(msg,"Υπάρχει ήδη "+preset.label.split(" ")[0]+" για «"+r.value+"». Άνοιξε το υπάρχον πεδίο για να αλλάξεις τη λήξη.",valueEl);return;}
     if(!warningGate(e.target,msg,r.warning))return;
-    var newField=f(preset.label,r.value,sw&&sw.getAttribute("aria-checked")==="true",null,expiry);
+    var newField=f(preset.label,r.value,sw&&sw.getAttribute("aria-checked")==="true",null,isCard?null:expiry);
+    if(isCard)applyCardExtras(newField,cardExtras);
     p.fields[preset.cat].push(newField);
     ensureCoreFields(p);
     closeSheet();renderHome();renderPerson();toast("Προστέθηκε: "+preset.label+" ✓");});
@@ -1758,7 +2304,8 @@ function openFieldForm(editing){
     '<label for="fLabel">Ετικέτα</label><input id="fLabel" type="text" placeholder="π.χ. Αριθμός παροχής" value="'+(x?esc(x.label):"")+'" required autocomplete="off">'+
     '<div id="valueWrap"><label for="fValue" id="valueLabel">Τιμή</label><input id="fValue" type="text" placeholder="Τιμή πεδίου" value="'+(x?esc(x.value):"")+'" autocomplete="off"></div>'+
     '<div id="addressWrap" hidden>'+addressInputsHTML("gaddr",x&&isAddressField(x)?parseAddress(x.value,x.address):null)+'</div>'+
-    '<div class="rows" style="margin-top:18px"><div class="rowitem"><span class="aic" style="background:linear-gradient(140deg,#d97706,#f5a623)">📅</span><span class="grow">Έχει ημερομηνία λήξης<small>Προειδοποίηση στην καρτέλα και στην αρχική όταν πλησιάζει</small></span>'+
+    '<div id="cardWrap" hidden>'+cardExtrasHTML(x&&isCardField(x)?x:null)+'</div>'+
+    '<div class="rows" id="expiryToggleRow" style="margin-top:18px"><div class="rowitem"><span class="aic" style="background:linear-gradient(140deg,#d97706,#f5a623)">📅</span><span class="grow">Έχει ημερομηνία λήξης<small>Προειδοποίηση στην καρτέλα και στην αρχική όταν πλησιάζει</small></span>'+
     '<button type="button" class="switch" id="fExpiryToggle" role="switch" aria-checked="false" aria-label="Έχει ημερομηνία λήξης"></button></div></div>'+
     '<div id="expiryWrap" hidden>'+expiryControlHTML(x?x.expiryDate:"")+'</div>'+
     sensitiveSwitchHTML(x&&x.sensitive)+
@@ -1781,7 +2328,7 @@ function openFieldForm(editing){
   function applyValueRule(){
     var rule=ruleFor(labelEl.value),isDate=rule===FIELD_RULES.birthdate;
     var vl=document.getElementById("valueLabel");
-    if(isKteoKekLabel(labelEl.value)){vl.textContent="Όχημα / πινακίδα (προαιρετικό)";valueEl.placeholder="π.χ. ΑΒΓ-1234 — άφησέ το κενό αν έχεις ένα όχημα";}
+    if(isKteoKekLabel(labelEl.value)){vl.textContent="Όχημα / πινακίδα (προαιρετικό)";valueEl.placeholder="π.χ. ΑΒΓ 1234 — άφησέ το κενό αν έχεις ένα όχημα";}
     else{vl.textContent="Τιμή";valueEl.placeholder="Τιμή πεδίου";}
     if(isDate&&valueEl.type!=="date"){
       valueEl.type="date";valueEl.value=dateToInput(valueEl.value);
@@ -1816,12 +2363,20 @@ function openFieldForm(editing){
     }
     return on;
   }
-  wireAddressInputs("gaddr");
+  wireAddressInputs("gaddr");wireCardExtras();
+  var cardWrap=document.getElementById("cardWrap"),expiryToggleRow=document.getElementById("expiryToggleRow");
+  function applyCardMode(){
+    var on=ruleFor(labelEl.value)===FIELD_RULES.card;
+    cardWrap.hidden=!on;
+    expiryToggleRow.hidden=on;
+    if(on){expiryWrap.hidden=true;expiryToggle.setAttribute("aria-checked","false");}
+    return on;
+  }
   labelEl.addEventListener("input",function(){
-    applyValueRule();applyAddressMode();
-    if(expiryRelevant(labelEl.value))setExpiryOn(true);
+    applyValueRule();applyAddressMode();applyCardMode();
+    if(expiryRelevant(labelEl.value)&&ruleFor(labelEl.value)!==FIELD_RULES.card)setExpiryOn(true);
   });
-  applyValueRule();applyAddressMode();
+  applyValueRule();applyAddressMode();applyCardMode();
   document.getElementById("fieldForm").addEventListener("submit",function(e){e.preventDefault();
     var label=labelEl.value.trim(),newCat=getCat(),sens=sw&&sw.getAttribute("aria-checked")==="true";
     var msg=document.getElementById("fieldMsg");
@@ -1832,7 +2387,7 @@ function openFieldForm(editing){
       return;
     }
     if(isForbiddenSecretLabel(label)){
-      showFormError(msg,"Ποτέ CVV ή PIN κάρτας στην εφαρμογή. Καταχώρησε μόνο τον αριθμό κάρτας, αν τον χρειάζεσαι.",labelEl);
+      showFormError(msg,"Το CVV δεν μπαίνει ως ξεχωριστό πεδίο — βάλε το μόνο στο κρυμμένο υποπεδίο του «Αριθμός κάρτας». Το PIN κάρτας δεν καταχωρείται ποτέ.",labelEl);
       return;
     }
     var dup=!isKteoKekLabel(label)&&p.fields[newCat].some(function(y){
@@ -1862,14 +2417,22 @@ function openFieldForm(editing){
     }
     var r=validateFieldValue(label,null,valueEl.value,!isNote,paContextFor(valueEl));
     if(r.error){showFormError(msg,r.error,valueEl);return;}
+    var isCardLabel=ruleFor(label)===FIELD_RULES.card;
+    var cardExtras=isCardLabel?readCardExtras(msg):null;
+    if(isCardLabel&&!cardExtras)return;
+    if(isCardLabel)expiryVal=null;
     if(isNote&&r.value&&p.fields[newCat].some(function(y){return normalizeLabel(y.label)===normalizeLabel(label)&&normalizeLabel(y.value)===normalizeLabel(r.value)&&(!editing||y.id!==current.fieldId);})){
       showFormError(msg,"Υπάρχει ήδη τέτοιο πεδίο για «"+r.value+"». Άνοιξε το υπάρχον για να αλλάξεις τη λήξη.",valueEl);return;}
     if(!warningGate(e.target,msg,r.warning))return;
     if(editing){
       var old=findField();old.label=label;old.value=r.value;old.sensitive=sens;delete old.address;applyExpiry(old,expiryVal);
+      if(isCardLabel)applyCardExtras(old,cardExtras);
+      else{delete old.bankName;delete old.cvv;delete old.expiryMonth;}
       if(newCat!==current.catId){p.fields[current.catId]=p.fields[current.catId].filter(function(y){return y.id!==old.id;});p.fields[newCat].push(old);}
     }else{
-      p.fields[newCat].push(f(label,r.value,sens,null,expiryVal));
+      var created=f(label,r.value,sens,null,expiryVal);
+      if(isCardLabel)applyCardExtras(created,cardExtras);
+      p.fields[newCat].push(created);
     }
     ensureCoreFields(p);
     closeSheet();renderHome();renderPerson();toast(editing?"Οι αλλαγές αποθηκεύτηκαν ✓":"Το πεδίο προστέθηκε ✓");});
@@ -1910,9 +2473,9 @@ function openSettings(focusFont){
   '<p class="note" style="margin:0 0 10px">Προεπιλογή το <b>ζεστό μπεζ</b>. Διάλεξε φωτεινό φόντο — εφαρμόζεται αμέσως. Αν το κινητό είναι σε <b>dark mode</b>, η εφαρμογή γίνεται αυτόματα ζεστή σκούρα (σκούρο καφέ-μαύρο, σκούρες κάρτες, ανοιχτό κείμενο)· το μπεζ δεν επιβάλλει φωτεινό θέμα.</p>'+
   '<div class="bg-choices" role="group" aria-label="Επιλογή φόντου">'+BG_CHOICES.map(function(b){
     var on=state.settings.background===b.id;
-    return '<button type="button" class="bg-choice'+(on?" on":"")+'" data-action="bg-choice" data-v="'+b.id+'" aria-pressed="'+on+'" aria-label="Φόντο '+b.name+' '+b.hex+'">'+
+    return '<button type="button" class="bg-choice'+(on?" on":"")+'" data-action="bg-choice" data-v="'+b.id+'" aria-pressed="'+on+'" aria-label="Φόντο '+b.name+'">'+
       '<span class="swatch" style="background:'+b.hex+'"><i></i><i class="short"></i></span>'+
-      '<span>'+b.name+'<small>'+b.hex+'</small><span class="bg-check">✓ Επιλεγμένο</span></span></button>';
+      '<span>'+b.name+'<span class="bg-check">✓ Επιλεγμένο</span></span></button>';
   }).join("")+'</div>'+
   '<div class="group">Υπενθυμίσεις λήξης</div>'+
   '<div class="seg" role="group" aria-label="Προειδοποίηση λήξης">'+
@@ -1930,6 +2493,7 @@ function openSettings(focusFont){
     '<button class="rowitem" data-action="change-pin"><span class="aic" style="background:linear-gradient(140deg,#d97706,#f5a623)">'+I.key+'</span><span class="grow">Αλλαγή PIN<small>6–12 ψηφία, με τρέχον PIN και έλεγχο εύκολων συνδυασμών</small></span><span class="chev">'+I.chev+'</span></button>'+
     '<button class="rowitem" data-action="regen-recovery"><span class="aic" style="background:linear-gradient(140deg,#7c3aed,#b04dff)">'+I.key+'</span><span class="grow">Νέο recovery code<small>Με τρέχον PIN· το παλιό παύει να ξεκλειδώνει το vault</small></span><span class="chev">'+I.chev+'</span></button>'+
     '<button class="rowitem" data-action="backup"><span class="aic" style="background:linear-gradient(140deg,#0a2a66,#0b6bff)">'+I.shield+'</span><span class="grow">Κρυπτογραφημένο backup<small>'+esc(backupReminderText())+'</small></span><span class="chev">'+I.chev+'</span></button>'+
+    '<button class="rowitem" data-action="legacy-import"><span class="aic" style="background:linear-gradient(140deg,#0e9384,#12b76a)">'+I.dl+'</span><span class="grow">Εισαγωγή από παλιά εφαρμογή (JSON)<small>Απλό αναγνώσιμο JSON παλιάς εφαρμογής — με προεπισκόπηση, χωριστά από το κρυπτογραφημένο backup</small></span><span class="chev">'+I.chev+'</span></button>'+
     '<button class="rowitem" data-action="erase-vault"><span class="aic" style="background:linear-gradient(140deg,#e5484d,#ff7a59)">'+I.trash+'</span><span class="grow">Διαγραφή όλων<small>Σβήνει οριστικά το vault από αυτή τη συσκευή</small></span><span class="chev">'+I.chev+'</span></button>'+
   '</div>'+
   '<button class="btn btn-ghost" style="width:100%;margin-top:20px" data-action="lock-now">'+I.lock+' Κλείδωμα τώρα</button>'+
@@ -2132,7 +2696,7 @@ function enterApp(message){
 function clearSensitiveState(){
   state.people=[];state.revealed={};state.selected={};state.selectionMode=false;
   state.query="";state.personId=null;state.entered="";current=null;
-  sharePayload={title:"",text:""};pendingImport=null;pendingImportSettings=null;pendingConfirm=null;
+  sharePayload={title:"",text:""};pendingImport=null;pendingImportSettings=null;pendingConfirm=null;pendingLegacy=null;
   addDraft={name:"",photo:null,color:null,values:{afm:"",amka:"",adt:"",blood:""}};editDraft=null;
   lastContentHash=null;
 }
@@ -2377,7 +2941,7 @@ function openRestore(){
       toast("Το backup αποκρυπτογραφήθηκε ✓");
       openImportConfirm(people);
     }).catch(function(x){
-      if(x&&x.message==="not-backup")err("Αυτό το αρχείο δεν είναι κρυπτογραφημένο backup της εφαρμογής.");
+      if(x&&x.message==="not-backup")err("Αυτό το αρχείο δεν είναι κρυπτογραφημένο backup της εφαρμογής. Αν είναι απλό JSON από την παλιά εφαρμογή, πήγαινε Ρυθμίσεις → «Εισαγωγή από παλιά εφαρμογή (JSON)» — εκεί τα πεδία αντιστοιχίζονται με προεπισκόπηση.");
       else err("Δεν άνοιξε το backup. Έλεγξε το recovery code και το αρχείο και δοκίμασε ξανά.");
     });
   });
@@ -2702,6 +3266,7 @@ document.addEventListener("click",function(e){
     if(state.filter!=="all"){var t=document.getElementById("cat-"+state.filter);if(t)t.scrollIntoView({behavior:"smooth",block:"start"});}}
   else if(a==="field"){current={personId:state.personId,catId:el.getAttribute("data-cat"),fieldId:+el.getAttribute("data-id")};openFieldSheet();}
   else if(a==="toggle-reveal"){var x=findField();state.revealed[x.id]=!state.revealed[x.id];renderPerson();openFieldSheet();}
+  else if(a==="toggle-cvv"){var xc=findField();state.revealed[xc.id+":cvv"]=!state.revealed[xc.id+":cvv"];openFieldSheet();}
   else if(a==="copy-field"){var xf=findField();guardSensitive([{cat:cat(current.catId),field:xf}],function(){copyText(fieldText(xf,person(current.personId)),"Αντιγράφηκε: "+xf.label+" ✓");closeSheet();});}
   else if(a==="share-field"){var xs=findField();var cxs=cat(current.catId);
     guardSensitive([{cat:cxs,field:xs}],function(){openShareSheet(person(current.personId).name+" · "+xs.label,fieldText(xs,person(current.personId)));});}
@@ -2802,6 +3367,10 @@ document.addEventListener("click",function(e){
   else if(a==="backup")openBackup();
   else if(a==="restore-backup")openRestore();
   else if(a==="restore-pick-file")document.getElementById("restoreFile").click();
+  else if(a==="legacy-import")openLegacyImport();
+  else if(a==="legacy-pick-file")document.getElementById("legacyFile").click();
+  else if(a==="legacy-merge")finishLegacyImport(false);
+  else if(a==="legacy-replace")finishLegacyImport(true);
   else if(a==="lock-now"){closeSheet();lockNow("Κλειδώθηκε 🔒");}
 });
 document.addEventListener("keydown",function(e){
