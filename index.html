@@ -1444,6 +1444,7 @@ function validateImport(data,allowEmpty){
    and only then encrypted into the vault. Nothing is executed as HTML;
    every label/value is escaped on render like any other field. */
 var pendingLegacy=null;
+var pendingLegacyDiagnostic="";
 var LEGACY_MAX_BYTES=2*1024*1024,LEGACY_MAX_PEOPLE=100,LEGACY_MAX_FIELDS=2000,LEGACY_MAX_DEPTH=8;
 var LEGACY_KINDS={
   name:{cat:"personal",label:"Ονοματεπώνυμο",sensitive:false},
@@ -1506,15 +1507,158 @@ var LEGACY_CATS={};
 })();
 var LEGACY_CONTAINERS={};
 ["people","persons","cards","profiles","data","items","records","entries","list","contacts","members",
- "καρτέλες","καρτελες","πρόσωπα","προσωπα","άτομα","ατομα","εγγραφές","στοιχεία"].forEach(function(k){LEGACY_CONTAINERS[normalizeLabel(k)]=1;});
+ "users","family","household","vault","backup","export","payload","app","storage","database","db","root",
+ "content","result","response","state","store","document","documents","wallet",
+ "καρτέλες","καρτελες","πρόσωπα","προσωπα","άτομα","ατομα","εγγραφές","στοιχεία","οικογένεια","χρήστες",
+ "αρχείο","αντίγραφο","εξαγωγή","δεδομένα","έγγραφα"].forEach(function(k){LEGACY_CONTAINERS[normalizeLabel(k)]=1;});
+var LEGACY_PEOPLE_CONTAINERS={};
+["people","persons","cards","profiles","contacts","members","users","family","household",
+ "καρτέλες","πρόσωπα","άτομα","οικογένεια","χρήστες"].forEach(function(k){LEGACY_PEOPLE_CONTAINERS[normalizeLabel(k)]=1;});
 var LEGACY_FIELD_CONTAINERS={};
-["fields","categories","sections","details","info","information","profile","values","attributes","στοιχεία","πεδία","κατηγορίες"].forEach(function(k){LEGACY_FIELD_CONTAINERS[normalizeLabel(k)]=1;});
+["fields","categories","sections","details","info","information","profile","values","attributes","items",
+ "entries","fieldValues","customFields","extraFields","στοιχεία","πεδία","κατηγορίες","πρόσθετα πεδία"].forEach(function(k){LEGACY_FIELD_CONTAINERS[normalizeLabel(k)]=1;});
+var LEGACY_META_KEYS={};
+["id","uuid","guid","createdAt","updatedAt","modifiedAt","version","exportedAt","timestamp","sortOrder",
+ "order","index","color","colour","gradient","icon","emoji","avatarColor","sensitive","core","required",
+ "hidden","visible","category","cat","group","section","κατηγορία"].forEach(function(k){LEGACY_META_KEYS[normalizeLabel(k)]=1;});
 function legacyUnsafeKey(k){return k==="__proto__"||k==="constructor"||k==="prototype";}
 function legacyScalar(v){return v===null||v===undefined?null:(typeof v==="string"||typeof v==="number"||typeof v==="boolean")?String(v):null;}
 function legacyKindFor(label){return LEGACY_ALIASES[normalizeLabel(label)]||null;}
 function legacyIsPinLabel(label){
   var n=normalizeLabel(label);
   return n==="pin"||n.indexOf("pin")===0||n==="password"||n==="κωδικος"||n==="κωδικοςκαρτασ"||n==="pinκαρτασ"||n==="κωδικοςpin";
+}
+/* Old exports sometimes nest the real data under wrappers, or store JSON
+   as a string inside JSON (e.g. a localStorage dump). Unwrap those layers
+   without ever evaluating anything as code. */
+function legacyTryParseJson(v){
+  if(typeof v!=="string")return null;
+  var t=v.trim();
+  if(t.length<2||(t.charAt(0)!=="{"&&t.charAt(0)!=="["))return null;
+  try{var parsed=JSON.parse(t);return parsed&&typeof parsed==="object"?parsed:null;}catch(e){return null;}
+}
+function legacyUnwrap(v,depth){
+  depth=depth||0;
+  while(depth<5){var parsed=legacyTryParseJson(v);if(!parsed)return v;v=parsed;depth++;}
+  return v;
+}
+function legacyCategoryValue(obj){
+  var keys=Object.keys(obj||{});
+  for(var i=0;i<keys.length;i++){
+    var n=normalizeLabel(keys[i]);
+    if(["category","cat","group","section","κατηγορια"].indexOf(n)>-1&&legacyScalar(obj[keys[i]])!==null){
+      var raw=String(obj[keys[i]]).trim();
+      if(raw)return LEGACY_CATS[normalizeLabel(raw)]||"other";
+    }
+  }
+  return null;
+}
+function legacyFieldEntryKeys(obj){
+  if(!obj||typeof obj!=="object"||Array.isArray(obj))return null;
+  var keys=Object.keys(obj),labelKey=null,valueKey=null,valueObjKey=null;
+  var labelNames=["label","title","field","fieldname","type","kind","fieldtype","ετικετα","ονομαπεδιου","πεδιο","τυπος"];
+  var valueNames=["value","val","text","content","data","number","amount","τιμη","αριθμοσ","περιεχομενο","στοιχειο"];
+  labelNames.forEach(function(want){
+    if(labelKey)return;
+    keys.forEach(function(k){if(!labelKey&&normalizeLabel(k)===want&&legacyScalar(obj[k])!==null&&String(obj[k]).trim())labelKey=k;});
+  });
+  valueNames.forEach(function(want){
+    if(valueKey)return;
+    keys.forEach(function(k){if(!valueKey&&normalizeLabel(k)===want&&legacyScalar(obj[k])!==null)valueKey=k;});
+  });
+  if(!labelKey&&valueKey){
+    ["name","key","ονομα","id"].forEach(function(want){
+      if(labelKey)return;
+      keys.forEach(function(k){
+        if(labelKey||normalizeLabel(k)!==want||legacyScalar(obj[k])===null)return;
+        var raw=String(obj[k]).trim();
+        if(raw&&raw.length<=60&&(want!=="id"||legacyKindFor(raw)))labelKey=k;
+      });
+    });
+  }
+  if(labelKey&&!valueKey){
+    valueNames.forEach(function(want){
+      if(valueObjKey)return;
+      keys.forEach(function(k){
+        if(!valueObjKey&&normalizeLabel(k)===want&&obj[k]&&typeof obj[k]==="object"&&!Array.isArray(obj[k]))valueObjKey=k;
+      });
+    });
+  }
+  if(labelKey&&(valueKey||valueObjKey))return{labelKey:labelKey,valueKey:valueKey,valueObjKey:valueObjKey};
+  return null;
+}
+function legacyCategoryObject(obj){
+  if(!obj||typeof obj!=="object"||Array.isArray(obj))return null;
+  var keys=Object.keys(obj),fieldsKey=null;
+  keys.forEach(function(k){
+    if(!fieldsKey&&LEGACY_FIELD_CONTAINERS[normalizeLabel(k)]&&obj[k]&&typeof obj[k]==="object")fieldsKey=k;
+  });
+  if(!fieldsKey)return null;
+  var cat=legacyCategoryValue(obj);
+  if(cat)return{cat:cat,fieldsKey:fieldsKey};
+  for(var i=0;i<keys.length;i++){
+    var n=normalizeLabel(keys[i]);
+    if((n==="name"||n==="title"||n==="ονομα")&&legacyScalar(obj[keys[i]])!==null){
+      var mapped=LEGACY_CATS[normalizeLabel(obj[keys[i]])];
+      if(mapped)return{cat:mapped,fieldsKey:fieldsKey};
+    }
+  }
+  return null;
+}
+function legacyContentScore(v,depth){
+  depth=depth||0;if(depth>7)return 0;
+  v=legacyUnwrap(v);
+  if(Array.isArray(v)){
+    var sum=0;
+    v.slice(0,50).forEach(function(item){sum+=Math.min(3,legacyContentScore(item,depth+1));});
+    return Math.min(8,sum);
+  }
+  if(!v||typeof v!=="object")return 0;
+  if(legacyFieldEntryKeys(v))return 2;
+  var catObj=legacyCategoryObject(v);
+  if(catObj)return 2+Math.min(4,legacyContentScore(v[catObj.fieldsKey],depth+1));
+  var score=0;
+  Object.keys(v).slice(0,100).forEach(function(k){
+    if(legacyUnsafeKey(k))return;
+    var kind=legacyKindFor(k),n=normalizeLabel(k),val=v[k];
+    if(kind&&LEGACY_KINDS[kind])score+=2;
+    else if(kind)score+=1;
+    else if(LEGACY_CATS[n]||LEGACY_FIELD_CONTAINERS[n])score+=1;
+    if(val&&typeof val==="object"||legacyTryParseJson(val))
+      score+=Math.min(3,legacyContentScore(val,depth+1)*0.5);
+  });
+  return Math.min(10,score);
+}
+function legacyPersonScore(obj){
+  obj=legacyUnwrap(obj);
+  if(!obj||typeof obj!=="object"||Array.isArray(obj))return 0;
+  if(obj.format==="prosopika-eggrafa-encrypted-backup")return 0;
+  if(legacyFieldEntryKeys(obj))return 0;
+  if(legacyCategoryObject(obj))return 1;
+  var score=0;
+  Object.keys(obj).slice(0,200).forEach(function(k){
+    if(legacyUnsafeKey(k))return;
+    var kind=legacyKindFor(k),n=normalizeLabel(k),v=obj[k];
+    if(kind==="name")score+=4;
+    else if(kind&&LEGACY_KINDS[kind])score+=3;
+    else if(kind)score+=1.5;
+    else if(LEGACY_CATS[n])score+=2;
+    else if(LEGACY_FIELD_CONTAINERS[n])score+=2;
+    else if(LEGACY_CONTAINERS[n])score+=0;
+    else if(legacyScalar(v)!==null&&String(v).trim()&&!LEGACY_META_KEYS[n])score+=0.4;
+    if(v&&typeof v==="object"||legacyTryParseJson(v))
+      score+=Math.min(4,legacyContentScore(v,1)*0.35);
+  });
+  return score;
+}
+function legacyNameHint(k){
+  var raw=String(k||"").trim();
+  if(!raw||raw.length>60||/^\d+$/.test(raw))return "";
+  if(/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(raw))return "";
+  if(/^[a-z]+[-_]?\d+$/i.test(raw))return "";
+  if(/[\u0370-\u03ff]/.test(raw))return raw;
+  if(/\s/.test(raw)&&/[A-Za-z]/.test(raw))return raw;
+  return "";
 }
 function parseLegacyDate(raw,monthOnly){
   var v=String(raw||"").trim();if(!v)return "";
@@ -1535,11 +1679,13 @@ function parseLegacyDate(raw,monthOnly){
 }
 function legacyCollect(obj,catHint,depth,report,entries){
   if(depth>LEGACY_MAX_DEPTH){report.skipped++;return;}
+  obj=legacyUnwrap(obj);
   if(Array.isArray(obj)){
     obj.forEach(function(item){
+      var unwrapped=legacyUnwrap(item);
+      if(unwrapped&&typeof unwrapped==="object"){legacyCollect(unwrapped,catHint,depth+1,report,entries);return;}
       var sc=legacyScalar(item);
-      if(sc!==null){if(sc.trim())entries.push({label:"Σημείωση",value:sc,catHint:catHint});}
-      else if(item&&typeof item==="object")legacyCollect(item,catHint,depth+1,report,entries);
+      if(sc!==null&&sc.trim())entries.push({label:"Σημείωση",value:sc,catHint:catHint});
     });
     return;
   }
@@ -1547,22 +1693,45 @@ function legacyCollect(obj,catHint,depth,report,entries){
   var keys=Object.keys(obj);
   if(keys.length>500){report.skipped+=keys.length-500;keys=keys.slice(0,500);
     report.warnings.push("Ένα αντικείμενο είχε υπερβολικά πολλά κλειδιά — διαβάστηκαν τα πρώτα 500.");}
-  /* {label, value, expiry?...} field entry */
-  var labelKey=null,valueKey=null;
-  keys.forEach(function(k){
-    var n=normalizeLabel(k);
-    if(["label","title","field","fieldname","ετικετα","ονομαπεδιου"].indexOf(n)>-1&&legacyScalar(obj[k])!==null)labelKey=k;
-    if(["value","val","text","content","τιμη"].indexOf(n)>-1&&legacyScalar(obj[k])!==null)valueKey=k;
-  });
-  if(labelKey&&valueKey){
-    var entry={label:String(obj[labelKey]),value:String(obj[valueKey]),catHint:catHint};
-    keys.forEach(function(k){
-      if(k===labelKey||k===valueKey||legacyUnsafeKey(k))return;
-      var kind=legacyKindFor(k),sc=legacyScalar(obj[k]);
+  /* {name/category:"Υγεία", fields:[...]} category with its fields */
+  var catObj=legacyCategoryObject(obj);
+  if(catObj){legacyCollect(obj[catObj.fieldsKey],catObj.cat,depth+1,report,entries);return;}
+  var ownCat=legacyCategoryValue(obj);
+  if(ownCat)catHint=ownCat;
+  /* {label/name/key, value, category?, expiry?...} field entry */
+  var entryKeys=legacyFieldEntryKeys(obj);
+  if(entryKeys){
+    var entry={label:String(obj[entryKeys.labelKey]),value:"",catHint:ownCat||catHint};
+    if(entryKeys.valueKey)entry.value=String(obj[entryKeys.valueKey]);
+    function absorbExtra(k,raw){
+      var kind=legacyKindFor(k),sc=legacyScalar(raw);
       if(sc===null)return;
       if(kind==="expiry"||kind==="cardExpiry")entry.expiryRaw=sc;
       else if(kind==="bankName")entry.bankRaw=sc;
       else if(kind==="cvv")entry.cvvRaw=sc;
+      else if(kind==="street"||kind==="tk"||kind==="city")entry[kind+"Raw"]=sc;
+      else if(kind==="photo"){
+        report.skipped++;
+        if(!report.photoWarned){report.photoWarned=true;
+          report.warnings.push("Φωτογραφίες εγγράφων/πεδίων της παλιάς εφαρμογής δεν εισήχθησαν — η νέα κρατά μόνο φωτογραφία προσώπου.");}
+      }
+      else if(!LEGACY_META_KEYS[normalizeLabel(k)]&&sc.trim())
+        entries.push({label:k,value:sc,catHint:entry.catHint});
+    }
+    if(entryKeys.valueObjKey){
+      var valueObj=obj[entryKeys.valueObjKey];
+      Object.keys(valueObj).forEach(function(k){
+        if(legacyUnsafeKey(k)){report.skipped++;return;}
+        var n=normalizeLabel(k);
+        if(["value","number","text","content","αριθμοσ","τιμη"].indexOf(n)>-1&&legacyScalar(valueObj[k])!==null)
+          entry.value=String(valueObj[k]);
+        else absorbExtra(k,valueObj[k]);
+      });
+    }
+    keys.forEach(function(k){
+      if(k===entryKeys.labelKey||k===entryKeys.valueKey||k===entryKeys.valueObjKey)return;
+      if(legacyUnsafeKey(k)){report.skipped++;return;}
+      absorbExtra(k,obj[k]);
     });
     entries.push(entry);return;
   }
@@ -1573,6 +1742,12 @@ function legacyCollect(obj,catHint,depth,report,entries){
       return;}
     var v=obj[k],n=normalizeLabel(k),sc=legacyScalar(v);
     if(sc!==null){
+      var parsedJson=legacyTryParseJson(v);
+      if(parsedJson&&(LEGACY_CONTAINERS[n]||LEGACY_FIELD_CONTAINERS[n]||LEGACY_CATS[n]||
+          legacyContentScore(parsedJson,0)>=2)){
+        legacyCollect(parsedJson,LEGACY_CATS[n]||catHint,depth+1,report,entries);return;
+      }
+      if(LEGACY_META_KEYS[n]&&!legacyKindFor(k)){report.skipped++;return;}
       if(sc.trim())entries.push({label:k,value:sc,catHint:catHint});
       return;
     }
@@ -1597,6 +1772,7 @@ function legacyCollect(obj,catHint,depth,report,entries){
           else if(skind==="bankName")sub.bankRaw=sv;
           else if(skind==="cvv")sub.cvvRaw=sv;
           else if(kind==="address"&&(skind==="street"||skind==="tk"||skind==="city"))sub[skind+"Raw"]=sv;
+          else if(skind==="photo"||LEGACY_META_KEYS[sn])report.skipped++;
           else entries.push({label:sk,value:sv,catHint:LEGACY_KINDS[kind].cat});
         });
         entries.push(sub);return;
@@ -1605,42 +1781,149 @@ function legacyCollect(obj,catHint,depth,report,entries){
     }
   });
 }
+/* Recursive discovery: the cards may sit under any wrapper
+   ({data:{records:[...]}}, {app:{people:[...]}}, an ID-keyed map,
+   categories with fields, or JSON stored as a string inside JSON).
+   Every candidate list/single card in the tree is scored and the
+   strongest wins; field-entry and category arrays score ~0, so they
+   are never mistaken for people. */
 function legacyPeopleList(root,report){
-  if(Array.isArray(root))return root.map(function(o){return{obj:o,nameHint:""};});
-  if(!root||typeof root!=="object")return null;
-  var keys=Object.keys(root).filter(function(k){return !legacyUnsafeKey(k);});
-  for(var i=0;i<keys.length;i++){
-    if(LEGACY_CONTAINERS[normalizeLabel(keys[i])]&&Array.isArray(root[keys[i]]))
-      return root[keys[i]].map(function(o){return{obj:o,nameHint:""};});
-    if(LEGACY_CONTAINERS[normalizeLabel(keys[i])]&&root[keys[i]]&&typeof root[keys[i]]==="object")
-      return legacyPeopleList(root[keys[i]],report);
+  var best=null,bestScore=-1,nodes=0;
+  function consider(list,score){
+    if(list&&list.length&&list.length<=LEGACY_MAX_PEOPLE&&score>bestScore){best=list;bestScore=score;}
   }
-  var looksPerson=keys.some(function(k){
-    return !!legacyKindFor(k)||LEGACY_FIELD_CONTAINERS[normalizeLabel(k)]||!!LEGACY_CATS[normalizeLabel(k)];
-  });
-  if(looksPerson)return[{obj:root,nameHint:""}];
-  var objValues=keys.filter(function(k){return root[k]&&typeof root[k]==="object"&&!Array.isArray(root[k]);});
-  if(objValues.length&&objValues.length>=Math.ceil(keys.length/2))
-    return objValues.map(function(k){return{obj:root[k],nameHint:/^\d+$/.test(k)?"":k};});
-  return null;
+  function judge(candidates,containerCtx,peopleCtx){
+    if(!candidates.length)return;
+    var scores=candidates.map(function(c){return legacyPersonScore(c.obj);});
+    var strong=scores.filter(function(s){return s>=3;}).length;
+    var weak=scores.filter(function(s){return s>=1;}).length;
+    var total=scores.reduce(function(a,b){return a+b;},0);
+    if(strong>0&&strong>=Math.ceil(candidates.length/2))
+      consider(candidates,total+candidates.length*2+(containerCtx?3:0));
+    else if(peopleCtx&&candidates.every(function(c){
+        return !legacyFieldEntryKeys(c.obj)&&!legacyCategoryObject(c.obj)&&
+          Object.keys(c.obj).some(function(k){return legacyScalar(c.obj[k])!==null&&String(c.obj[k]).trim();});
+      }))
+      consider(candidates,total+candidates.length+1);
+    else if(containerCtx&&weak===candidates.length&&total>0)
+      consider(candidates,total+candidates.length);
+  }
+  function walk(node,depth,parentKey){
+    if(depth>10||nodes++>8000)return;
+    node=legacyUnwrap(node);
+    if(!node||typeof node!=="object")return;
+    if(node.format==="prosopika-eggrafa-encrypted-backup")return;
+    var parentNorm=normalizeLabel(parentKey||"");
+    var containerCtx=!!LEGACY_CONTAINERS[parentNorm];
+    var peopleCtx=!!LEGACY_PEOPLE_CONTAINERS[parentNorm];
+    if(Array.isArray(node)){
+      var items=[],flat=[];
+      node.forEach(function(item){
+        var unwrapped=legacyUnwrap(item);
+        if(unwrapped&&typeof unwrapped==="object"&&!Array.isArray(unwrapped))
+          items.push({obj:unwrapped,nameHint:""});
+        if(Array.isArray(unwrapped))unwrapped.forEach(function(inner){
+          var innerObj=legacyUnwrap(inner);
+          if(innerObj&&typeof innerObj==="object"&&!Array.isArray(innerObj))
+            flat.push({obj:innerObj,nameHint:""});
+        });
+      });
+      judge(items,containerCtx,peopleCtx);
+      if(flat.length)judge(flat,containerCtx,peopleCtx);
+      node.forEach(function(item){walk(item,depth+1,parentKey);});
+      return;
+    }
+    var keys=Object.keys(node).filter(function(k){return !legacyUnsafeKey(k);});
+    /* ID/name-keyed map of cards: {id1:{...}, id2:{...}} */
+    var structural=keys.filter(function(k){
+      var n=normalizeLabel(k);
+      return legacyKindFor(k)||LEGACY_CATS[n]||LEGACY_FIELD_CONTAINERS[n]||LEGACY_CONTAINERS[n];
+    });
+    if(keys.length&&structural.length===0){
+      var mapped=keys.map(function(k){
+        var v=legacyUnwrap(node[k]);
+        return v&&typeof v==="object"&&!Array.isArray(v)?{obj:v,nameHint:legacyNameHint(k)}:null;
+      }).filter(function(c){return !!c;});
+      if(mapped.length===keys.length)judge(mapped,containerCtx,peopleCtx);
+    }
+    var ps=legacyPersonScore(node);
+    if(ps>=4)consider([{obj:node,nameHint:""}],ps);
+    else if(peopleCtx&&ps>0&&!legacyFieldEntryKeys(node)&&!legacyCategoryObject(node))
+      consider([{obj:node,nameHint:""}],ps+0.5);
+    keys.forEach(function(k){walk(node[k],depth+1,k);});
+  }
+  walk(root,0,"");
+  return best;
+}
+/* Values-free structure diagnostic, shown only when 0 cards are found:
+   key names, value types and array lengths — never a single value.
+   Keys that could themselves be a person's name (unknown multi-word
+   keys, e-mails, long digit/UUID keys) are redacted, so the diagnostic
+   is safe to screenshot or copy and send for support. */
+function legacyDiagnosticKey(k){
+  var raw=String(k||"");
+  var n=normalizeLabel(raw);
+  if(/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(raw)||/^\d{6,}$/.test(raw)||/@/.test(raw))return "<id>";
+  var known=legacyKindFor(raw)||LEGACY_CATS[n]||LEGACY_CONTAINERS[n]||
+    LEGACY_PEOPLE_CONTAINERS[n]||LEGACY_FIELD_CONTAINERS[n]||LEGACY_META_KEYS[n]||
+    ["label","value","name","title","key","type","kind","category","expiry","bank","cvv",
+     "ετικετα","τιμη","ονομα","κατηγορια"].indexOf(n)>-1;
+  if(!known&&/\s/.test(raw.trim()))return "<κλειδί με κενά>";
+  return raw.length>40?raw.slice(0,40)+"…":raw;
+}
+function legacyDiagnostic(root){
+  var lines=[],budget=140;
+  function typeOf(v){
+    if(v===null)return "null";
+    if(Array.isArray(v))return "array["+v.length+"]";
+    if(typeof v==="object")return "object";
+    if(typeof v==="string"&&legacyTryParseJson(v))return "string (JSON)";
+    return typeof v;
+  }
+  function walk(node,depth,indent,label){
+    if(lines.length>=budget)return;
+    var parsed=legacyTryParseJson(node);
+    lines.push(indent+label+": "+typeOf(node));
+    var target=parsed||node;
+    if(depth>=6||!target||typeof target!=="object")return;
+    if(Array.isArray(target)){
+      var seen={};
+      target.slice(0,3).forEach(function(item,i){
+        var t=typeOf(legacyUnwrap(item));
+        if(seen[t]&&i>0)return;seen[t]=1;
+        walk(item,depth+1,indent+"  ","["+i+"]");
+      });
+      return;
+    }
+    Object.keys(target).slice(0,30).forEach(function(k){
+      if(legacyUnsafeKey(k)){lines.push(indent+"  <μη ασφαλές κλειδί>: "+typeOf(target[k]));return;}
+      walk(target[k],depth+1,indent+"  ",legacyDiagnosticKey(k));
+    });
+    if(Object.keys(target).length>30)lines.push(indent+"  …και "+(Object.keys(target).length-30)+" ακόμη κλειδιά");
+  }
+  walk(root,0,"","ρίζα");
+  if(lines.length>=budget)lines.push("…(η διάγνωση κόπηκε εδώ)");
+  return lines.join("\n");
 }
 function parseLegacyImport(text){
   var report={mapped:0,custom:0,skipped:0,warnings:[],unsafeWarned:false};
   var root;
   try{root=JSON.parse(text);}catch(e){
     return{error:"Το αρχείο δεν είναι έγκυρο JSON. Αν είναι από την παλιά εφαρμογή, εξήγαγέ το ξανά ως JSON και δοκίμασε πάλι."};}
+  root=legacyUnwrap(root);
   if(root&&typeof root==="object"&&root.format==="prosopika-eggrafa-encrypted-backup")
     return{error:"Αυτό είναι κρυπτογραφημένο backup της νέας εφαρμογής, όχι παλιό JSON. Χρησιμοποίησε «Επαναφορά από backup» με το recovery code."};
   var list=legacyPeopleList(root,report);
   if(!list||!list.length){
-    var topKeys=(root&&typeof root==="object"&&!Array.isArray(root))?Object.keys(root).slice(0,12):[];
-    return{error:"Δεν αναγνωρίστηκε η δομή του παλιού JSON"+(topKeys.length?" (κλειδιά πρώτου επιπέδου: "+topKeys.join(", ")+")":"")+
-      ". Μην στείλεις πραγματικά στοιχεία — στείλε μόνο τα ονόματα των πεδίων ή ένα ψεύτικο δείγμα με ίδια δομή, για να προστεθεί υποστήριξη."};}
+    return{error:"Βρέθηκαν 0 καρτέλες — δεν αναγνωρίστηκε η δομή του παλιού JSON, παρότι αναζητήθηκε σε όλο το αρχείο. "+
+      "Παρακάτω υπάρχει διάγνωση δομής μόνο με ονόματα κλειδιών και τύπους, χωρίς καμία τιμή: μπορείς να την αντιγράψεις ή να την φωτογραφίσεις και να τη στείλεις για υποστήριξη. Μην στείλεις το ίδιο το αρχείο με πραγματικά στοιχεία.",
+      diagnostic:legacyDiagnostic(root)};}
   if(list.length>LEGACY_MAX_PEOPLE)
     return{error:"Το αρχείο περιέχει υπερβολικά πολλές καρτέλες (όριο "+LEGACY_MAX_PEOPLE+"). Τίποτα δεν εισήχθη."};
   var people=[],totalFields=0;
   list.forEach(function(item,idx){
     var entries=[];
+    item.obj=legacyUnwrap(item.obj);
     if(item.obj&&typeof item.obj==="object")legacyCollect(item.obj,null,0,report,entries);
     else if(legacyScalar(item.obj)!==null&&String(item.obj).trim())
       entries.push({label:"Ονοματεπώνυμο",value:String(item.obj)});
@@ -1824,7 +2107,8 @@ function parseLegacyImport(text){
   var anyFields=people.some(function(p){return fieldCount(p)>5||CATS.some(function(c){
     return p.fields[c.id].some(function(x){return fieldHasContent(x)&&!x.core;});});});
   if(!people.length||(!anyFields&&people.every(function(p){return /^Καρτέλα \d+$/.test(p.name);})))
-    return{error:"Δεν βρέθηκαν αναγνωρίσιμα στοιχεία στο αρχείο. Μην στείλεις πραγματικά στοιχεία — στείλε μόνο τα ονόματα των πεδίων ή ένα ψεύτικο δείγμα με ίδια δομή."};
+    return{error:"Βρέθηκαν 0 καρτέλες με αναγνωρίσιμα στοιχεία στο αρχείο. Παρακάτω υπάρχει διάγνωση δομής μόνο με ονόματα κλειδιών και τύπους, χωρίς καμία τιμή — μπορείς να την αντιγράψεις ή να την φωτογραφίσεις και να τη στείλεις για υποστήριξη. Μην στείλεις το ίδιο το αρχείο με πραγματικά στοιχεία.",
+      diagnostic:legacyDiagnostic(root)};
   assignAvatarColors(people);
   report.people=people;report.totalFields=totalFields;
   return report;
@@ -1847,7 +2131,15 @@ function openLegacyImport(){
     var reader=new FileReader();
     reader.onload=function(){
       var result=parseLegacyImport(String(reader.result));
-      if(result.error){msg.innerHTML='<div class="errbox">'+esc(result.error)+'</div>';return;}
+      if(result.error){
+        pendingLegacyDiagnostic=result.diagnostic||"";
+        msg.innerHTML='<div class="errbox">'+esc(result.error)+'</div>'+
+          (result.diagnostic?
+            '<p class="note"><b>Διάγνωση δομής (χωρίς τιμές):</b> μόνο ονόματα κλειδιών, τύποι και μήκη πινάκων. Ασφαλής για αντιγραφή ή screenshot.</p>'+
+            '<pre id="legacyDiagnostic" style="white-space:pre-wrap;word-break:break-word;font-size:12px;line-height:1.5;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;max-height:300px;overflow:auto;text-align:left">'+esc(result.diagnostic)+'</pre>'+
+            '<button class="btn btn-ghost" style="width:100%" data-action="legacy-copy-diagnostic">Αντιγραφή διάγνωσης</button>':"");
+        return;
+      }
       openLegacyPreview(result);
     };
     reader.onerror=function(){msg.innerHTML='<div class="errbox">Το αρχείο δεν διαβάστηκε.</div>';};
@@ -2696,7 +2988,7 @@ function enterApp(message){
 function clearSensitiveState(){
   state.people=[];state.revealed={};state.selected={};state.selectionMode=false;
   state.query="";state.personId=null;state.entered="";current=null;
-  sharePayload={title:"",text:""};pendingImport=null;pendingImportSettings=null;pendingConfirm=null;pendingLegacy=null;
+  sharePayload={title:"",text:""};pendingImport=null;pendingImportSettings=null;pendingConfirm=null;pendingLegacy=null;pendingLegacyDiagnostic="";
   addDraft={name:"",photo:null,color:null,values:{afm:"",amka:"",adt:"",blood:""}};editDraft=null;
   lastContentHash=null;
 }
@@ -3369,6 +3661,13 @@ document.addEventListener("click",function(e){
   else if(a==="restore-pick-file")document.getElementById("restoreFile").click();
   else if(a==="legacy-import")openLegacyImport();
   else if(a==="legacy-pick-file")document.getElementById("legacyFile").click();
+  else if(a==="legacy-copy-diagnostic"){
+    if(pendingLegacyDiagnostic&&navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText(pendingLegacyDiagnostic)
+        .then(function(){toast("Η διάγνωση αντιγράφηκε ✓");})
+        .catch(function(){toast("Δεν έγινε αντιγραφή — κράτα screenshot τη διάγνωση.");});
+    else toast("Κράτα screenshot τη διάγνωση.");
+  }
   else if(a==="legacy-merge")finishLegacyImport(false);
   else if(a==="legacy-replace")finishLegacyImport(true);
   else if(a==="lock-now"){closeSheet();lockNow("Κλειδώθηκε 🔒");}
