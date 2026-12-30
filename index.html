@@ -1,4 +1,8 @@
 <!doctype html>
+<!-- Προσωπικά Έγγραφα v2.0 — Copyright (C) 2026 Γιώργος Ταχμαζίδης.
+     Licensed under AGPL-3.0-or-later; see LICENSE. Copies/derivatives must keep
+     attribution and the same license; name «Προσωπικά Έγγραφα» and GT icon are
+     not granted for rebranded copies. -->
 <html lang="el" data-bg="beige">
 <head>
 <meta charset="utf-8">
@@ -11,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Έγγραφα">
-<meta name="description" content="Προσωπικά Έγγραφα v2.0: τοπικό κρυπτογραφημένο vault στο κινητό σου, χωρίς λογαριασμό, server ή cloud. PIN που ορίζεις εσύ, recovery code και κρυπτογραφημένο backup.">
+<meta name="description" content="Προσωπικά Έγγραφα v2.0: τοπικό κρυπτογραφημένο vault στο κινητό σου, χωρίς λογαριασμό, server ή cloud. PIN που ορίζεις εσύ ή ανοιχτή λειτουργία χωρίς PIN, δάχτυλο/πρόσωπο όπου υποστηρίζεται, recovery code και κρυπτογραφημένο backup.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
@@ -320,6 +324,10 @@
   .expiry-alert{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:10px;border-radius:16px;min-height:52px}
   .expiry-alert:active{background:var(--card2)}
   .expiry-alert b{display:block;font-size:calc(14.5px*var(--fs))}
+  .expiry-item{display:flex;align-items:stretch;gap:2px}
+  .expiry-item .expiry-alert{flex:1;min-width:0}
+  .cal-btn{flex:none;align-self:center;min-height:44px;padding:8px 10px;border-radius:14px;border:1.5px solid var(--line);background:var(--card2);font-size:calc(12.5px*var(--fs));font-weight:750;color:var(--blue)}
+  .cal-btn:active{background:var(--card)}
   .expiry-alert small{display:block;margin-top:1px}
   .expiry-row{display:flex;gap:9px;align-items:stretch}
   .expiry-row input[type=date],.expiry-row input[type=month]{flex:1;min-width:0}
@@ -389,7 +397,7 @@
     <p class="lead">Μια καρτέλα για κάθε πρόσωπο — Ονοματεπώνυμο, ΑΦΜ, ΑΜΚΑ, ΑΔΤ, ομάδα αίματος και, μόνο αν τα χρειάζεσαι, διεύθυνση με ΤΚ, Προσωπικός Αριθμός, διαβατήριο, IBAN, όχημα, ΚΤΕΟ και ΚΕΚ με προειδοποιήσεις λήξης. Χωρίς φωτογραφίες εγγράφων, χωρίς ψάξιμο σε συρτάρια.</p>
     <div class="feat">
       <div><span class="ic" style="background:linear-gradient(140deg,#0b6bff,#00a3ff)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg></span><div><b>Τοπικά, κρυπτογραφημένα</b><span>Δεν υπάρχει server, λογαριασμός, cloud ή tracking. Τα στοιχεία αποθηκεύονται μόνο σε αυτή τη συσκευή, κρυπτογραφημένα με AES-256-GCM.</span></div></div>
-      <div><span class="ic" style="background:linear-gradient(140deg,#7c3aed,#b04dff)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span><div><b>PIN που ορίζεις εσύ</b><span>Στο πρώτο άνοιγμα ενημερώνεσαι, μετά δημιουργείς δικό σου PIN 6–12 ψηφίων. Κανένα προεπιλεγμένο PIN, καμία πίσω πόρτα.</span></div></div>
+      <div><span class="ic" style="background:linear-gradient(140deg,#7c3aed,#b04dff)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span><div><b>PIN που ορίζεις εσύ — ή χωρίς PIN</b><span>Στο πρώτο άνοιγμα ενημερώνεσαι, μετά δημιουργείς δικό σου PIN 6–12 ψηφίων ή, αν το επιλέξεις συνειδητά, ανοιχτή λειτουργία χωρίς PIN. Όπου το κινητό το υποστηρίζει, ξεκλείδωμα και με δάχτυλο/πρόσωπο. Κανένα προεπιλεγμένο PIN, καμία πίσω πόρτα.</span></div></div>
       <div><span class="ic" style="background:linear-gradient(140deg,#d97706,#f59e0b)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9.5 12l2 2 3.5-4"/></svg></span><div><b>Recovery code + backup</b><span>Κρυπτογραφημένο backup για απώλεια κινητού. Το recovery code φυλάσσεται χωριστά — χωρίς PIN και recovery, τα δεδομένα δεν ανακτώνται.</span></div></div>
     </div>
     <div class="row"><button class="btn btn-blue" data-action="copy-forum">Αντιγραφή κειμένου παρουσίασης</button></div>
@@ -816,6 +824,44 @@ function personExpiryAlerts(p){
   });});
   return out.sort(function(a,b){return a.info.days-b.info.days;});
 }
+/* Generic calendar reminder: only a generic label + date leave the vault,
+   never a name, plate, card number or any field value. */
+function genericExpiryLabel(x){
+  var n=normalizeLabel(x&&x.label).replace(/\u03c2/g,"\u03c3");
+  if(n.indexOf("κτεο")>-1)return "Λήξη ΚΤΕΟ";
+  if(n.indexOf("κεκ")>-1)return "Λήξη ΚΕΚ";
+  if(n.indexOf("ασφαλεια")>-1)return "Λήξη ασφάλειας οχήματος";
+  if(n.indexOf("καρτα")>-1)return "Λήξη κάρτας";
+  if(n.indexOf("διαβατηριο")>-1||n.indexOf("passport")>-1)return "Λήξη διαβατηρίου";
+  if(n.indexOf("διπλωμα")>-1||n.indexOf("αδειαοδηγησησ")>-1)return "Λήξη διπλώματος οδήγησης";
+  if((x&&x.core==="adt")||n.indexOf("ταυτοτητα")>-1||n==="αδτ")return "Λήξη ταυτότητας";
+  return "Λήξη εγγράφου";
+}
+function expiryTargetDate(x){
+  if(validExpiryMonth(x&&x.expiryMonth))return cardExpiryEndDate(x.expiryMonth);
+  if(validExpiry(x&&x.expiryDate)){var q=x.expiryDate.split("-");return new Date(+q[0],+q[1]-1,+q[2]);}
+  return null;
+}
+function icsDate(d){return d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");}
+function downloadCalendarReminder(personId,fieldId){
+  var p=person(personId),x=null;
+  if(p)CATS.forEach(function(c){(p.fields[c.id]||[]).forEach(function(f){if(f.id===fieldId)x=f;});});
+  var target=x?expiryTargetDate(x):null;
+  if(!target){toast("Δεν βρέθηκε ημερομηνία λήξης για υπενθύμιση.");return;}
+  var label=genericExpiryLabel(x);
+  var next=new Date(target.getFullYear(),target.getMonth(),target.getDate()+1);
+  var uid="prosopika-eggrafa-"+Date.now()+"-"+Math.floor(Math.random()*1e9)+"@local";
+  var lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Prosopika Egrafa//EL","BEGIN:VEVENT",
+    "UID:"+uid,"DTSTAMP:"+icsDate(new Date())+"T090000",
+    "DTSTART;VALUE=DATE:"+icsDate(target),"DTEND;VALUE=DATE:"+icsDate(next),
+    "SUMMARY:"+label,
+    "DESCRIPTION:Υπενθύμιση από τα Προσωπικά Έγγραφα. Χωρίς προσωπικά στοιχεία.",
+    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+label+" σε 30 ημέρες","TRIGGER:-P30D","END:VALARM",
+    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+label+" σε 7 ημέρες","TRIGGER:-P7D","END:VALARM",
+    "END:VEVENT","END:VCALENDAR"];
+  download("ypenthymisi-lixes.ics",lines.join("\r\n")+"\r\n","text/calendar;charset=utf-8");
+  toast("Κατέβηκε υπενθύμιση «"+label+"» — άνοιξέ την για να μπει στο ημερολόγιο 📅");
+}
 function expiryControlHTML(value,required,label){
   return '<label for="fExpiry">Ημερομηνία λήξης'+(label?" "+esc(label):"")+(required?' * (υποχρεωτική)':' (προαιρετικά)')+'</label>'+
     '<div class="expiry-row"><input id="fExpiry" type="date" aria-label="Ημερομηνία λήξης" value="'+esc(value||"")+'"' +'>'+
@@ -1152,12 +1198,14 @@ function expiryAlertsHTML(){
   all.sort(function(a,b){return a.info.days-b.info.days;});
   if(!all.length)return "";
   var rows=all.slice(0,5).map(function(it){
-    return '<button class="expiry-alert" data-action="open-person" data-id="'+it.person.id+'" aria-label="Άνοιγμα καρτέλας '+esc(it.person.name)+' — '+esc(it.field.label)+' '+esc(it.info.text)+'">'+
+    return '<div class="expiry-item"><button class="expiry-alert" data-action="open-person" data-id="'+it.person.id+'" aria-label="Άνοιγμα καρτέλας '+esc(it.person.name)+' — '+esc(it.field.label)+' '+esc(it.info.text)+'">'+
       '<span class="grow" style="flex:1;min-width:0"><b>'+esc(it.person.name)+' · '+esc(it.field.label)+'</b>'+
       '<small class="expiry-line '+it.info.cls+'" style="margin-top:1px">'+esc(it.info.text)+'</small></span>'+
-      '<span class="chev">'+I.chev+'</span></button>';
+      '<span class="chev">'+I.chev+'</span></button>'+
+      '<button class="cal-btn" data-action="calendar-reminder" data-person="'+it.person.id+'" data-field="'+it.field.id+'" aria-label="Υπενθύμιση στο ημερολόγιο για '+esc(genericExpiryLabel(it.field))+'">📅 Ημερολόγιο</button></div>';
   }).join("");
   return '<div class="expiry-alerts" role="region" aria-label="Λήξεις που πλησιάζουν"><h3>⚠ Λήξεις που πλησιάζουν</h3>'+rows+
+    '<p class="note" style="margin:4px 10px 10px">Το 📅 φτιάχνει υπενθύμιση στο ημερολόγιο του κινητού (30 και 7 ημέρες πριν) μόνο με γενική ετικέτα, π.χ. «Λήξη ΚΤΕΟ» — χωρίς όνομα, πινακίδα ή άλλα στοιχεία.</p>'+
     (all.length>5?'<p class="note" style="margin:4px 10px 10px">…και '+(all.length-5)+' ακόμη λήξεις στις καρτέλες.</p>':"")+'</div>';
 }
 function renderHome(){
@@ -1310,36 +1358,40 @@ var FORUM_TEXT=[
 "• Κάθε καρτέλα ξεκινά με 5 βασικά πεδία: Ονοματεπώνυμο, ΑΦΜ, ΑΜΚΑ, ΑΔΤ και ομάδα αίματος. Όσα δεν ξέρεις μένουν κενά και συμπληρώνονται αργότερα.",
 "• Προαιρετικά, μόνο αν τα χρειάζεσαι: διεύθυνση με ΤΚ και πόλη, Προσωπικός Αριθμός (αποθηκεύονται μόνο τα 3 πρώτα στοιχεία — τα υπόλοιπα 9 είναι ο ΑΦΜ), διαβατήριο, ΑΜΑ, IBAN, κάρτα με τράπεζα και λήξη μήνα/έτος (π.χ. 08/28), πινακίδα, δίπλωμα, ασφάλεια, ΚΤΕΟ και ΚΕΚ. Το CVV, προαιρετικά, μένει σε ξεχωριστό κρυμμένο υποπεδίο και δεν περιλαμβάνεται ποτέ σε αντιγραφή ή αποστολή· το PIN κάρτας δεν καταχωρείται.",
 "• Στο ΚΤΕΟ και το ΚΕΚ η βασική πληροφορία είναι η ημερομηνία λήξης· η πινακίδα είναι προαιρετική, για όσους έχουν περισσότερα οχήματα.",
-"• Προειδοποιήσεις μέσα στην εφαρμογή όταν ταυτότητα, διαβατήριο, δίπλωμα, ασφάλεια, κάρτα, ΚΤΕΟ ή ΚΕΚ πλησιάζουν να λήξουν.",
+"• Οι λήξεις (ταυτότητα, διαβατήριο, δίπλωμα, ασφάλεια, κάρτα, ΚΤΕΟ, ΚΕΚ) φαίνονται ταξινομημένες στην αρχική οθόνη. Με ένα πάτημα φτιάχνεις υπενθύμιση στο ημερολόγιο του κινητού, 30 και 7 ημέρες πριν, μόνο με γενική ετικέτα (π.χ. «Λήξη ΚΤΕΟ») — χωρίς όνομα, πινακίδα ή άλλα στοιχεία.",
 "• Έλεγχοι εγκυρότητας σε ΑΦΜ, ΑΜΚΑ, IBAN και κάρτα, για να πιάνεις τα τυπογραφικά πριν αποθηκεύσεις.",
 "• Αντιγραφή και αποστολή ενός ή πολλών πεδίων μαζί, αναζήτηση, φωτογραφία προσώπου ή αρχικά, ρύθμιση μεγέθους γραμμάτων, ζεστό μπεζ φόντο και αυτόματο dark mode ανάλογα με το κινητό.",
 "• Χωρίς φωτογραφίες καρτών ή εγγράφων — μόνο χειροκίνητη καταχώρηση των λίγων στοιχείων που πραγματικά χρειάζεσαι.",
 "",
 "ΑΣΦΑΛΕΙΑ — το σημαντικότερο:",
 "• Δεν υπάρχει λογαριασμός, server, cloud, συγχρονισμός ή tracking. Η εφαρμογή δεν στέλνει τα στοιχεία σου πουθενά.",
-"• Στο πρώτο άνοιγμα ενημερώνεσαι αναλυτικά και μετά ορίζεις εσύ το δικό σου PIN (6–12 ψηφία). Δεν υπάρχει προεπιλεγμένο PIN ούτε πίσω πόρτα.",
-"• Οι καρτέλες και οι φωτογραφίες αποθηκεύονται μόνο στη συσκευή, κρυπτογραφημένες με AES-256-GCM. Το κλειδί του vault προστατεύεται χωριστά από το PIN σου και από ένα recovery code υψηλής εντροπίας, με PBKDF2-HMAC-SHA256 (600.000 επαναλήψεις).",
-"• Τα ευαίσθητα πεδία είναι κρυμμένα από προεπιλογή, η εφαρμογή κλειδώνει αυτόματα και οι λάθος προσπάθειες PIN επιβραδύνονται προοδευτικά.",
+"• Στο πρώτο άνοιγμα ενημερώνεσαι αναλυτικά και μετά ορίζεις εσύ το δικό σου PIN (6–12 ψηφία). Δεν υπάρχει προεπιλεγμένο PIN ούτε πίσω πόρτα. Όπου το κινητό το υποστηρίζει, ξεκλειδώνει και με δάχτυλο/πρόσωπο (ο έλεγχος γίνεται από τη συσκευή· η εφαρμογή δεν βλέπει βιομετρικά), με το PIN πάντα ως εφεδρεία. Υπάρχει και ανοιχτή λειτουργία χωρίς PIN για όποιον τη θέλει συνειδητά — τότε όμως όποιος ανοίξει την εφαρμογή βλέπει τα στοιχεία, και η εφαρμογή το προειδοποιεί καθαρά («Είσαι σίγουρος;;;»).",
+"• Οι καρτέλες και οι φωτογραφίες αποθηκεύονται μόνο στη συσκευή, κρυπτογραφημένες με AES-256-GCM. Το κλειδί του vault προστατεύεται χωριστά από το PIN σου και από ένα recovery code υψηλής εντροπίας, με PBKDF2-HMAC-SHA256 (600.000 επαναλήψεις). Στην ανοιχτή λειτουργία χωρίς PIN το κλειδί φυλάσσεται στη συσκευή, οπότε η κρυπτογράφηση δεν προστατεύει από κάποιον με πρόσβαση στη συσκευή — το backup όμως παραμένει κρυπτογραφημένο με το recovery code.",
+"• Τα ευαίσθητα πεδία είναι κρυμμένα από προεπιλογή, με PIN η εφαρμογή κλειδώνει αυτόματα και οι λάθος προσπάθειες επιβραδύνονται προοδευτικά. Ό,τι διαγράφεις (καρτέλα ή πεδίο) διαγράφεται οριστικά και αποθηκεύεται αμέσως — δεν ξαναεμφανίζεται.",
 "• Για απώλεια κινητού υπάρχει μόνο κρυπτογραφημένο backup — όχι απλό αρχείο με καθαρά στοιχεία. Το backup ανοίγει μόνο με το recovery code, το οποίο φυλάσσεται χωριστά από το αρχείο. Αν έρχεσαι από παλιά εφαρμογή με απλό JSON, υπάρχει χωριστή εισαγωγή με προεπισκόπηση· μετά την εισαγωγή διάγραψε το απλό αρχείο.",
-"• Με ειλικρίνεια: αν χάσεις και το PIN και το recovery code, τα δεδομένα δεν ανακτώνται — ούτε από εμάς, γιατί δεν τα έχουμε. Γι' αυτό το backup και η χωριστή φύλαξη του recovery code είναι απαραίτητα. Επίσης, ένα ξεκλείδωτο κινητό με γνωστό PIN δίνει πρόσβαση, οπότε κράτα τη συσκευή κλειδωμένη και ενημερωμένη και προτίμησε PIN 8+ ψηφίων.",
+"• Με ειλικρίνεια: αν χάσεις το PIN και το recovery code, τα δεδομένα δεν ανακτώνται — ούτε από εμάς, γιατί δεν τα έχουμε. Γι' αυτό το backup και η χωριστή φύλαξη του recovery code είναι απαραίτητα. Ένα ξεκλείδωτο κινητό με γνωστό PIN δίνει πρόσβαση (και χωρίς PIN, απλώς ανοίγοντας την εφαρμογή), οπότε κράτα τη συσκευή κλειδωμένη και ενημερωμένη και προτίμησε PIN 8+ ψηφίων. Τα βιομετρικά εξαρτώνται από συσκευή/browser και συνδέονται με τη διεύθυνση της εφαρμογής· αν δεν υποστηρίζονται, το ξεκλείδωμα γίνεται με PIN.",
 "",
-"Είναι δωρεάν, απλή και φτιαγμένη για πραγματική καθημερινή χρήση. © 2026 Γιώργος Ταχμαζίδης — Προσωπικά Έγγραφα"
+"Είναι δωρεάν, απλή και φτιαγμένη για πραγματική καθημερινή χρήση.",
+"Άδεια: AGPL-3.0-or-later. Μπορείς να αντιγράψεις και να βελτιώσεις τον κώδικα, αρκεί να αναφέρεις τους δημιουργούς (© 2026 Γιώργος Ταχμαζίδης — Προσωπικά Έγγραφα), να κρατήσεις τις ειδοποιήσεις copyright/άδειας και να δώσεις το έργο σου με την ίδια άδεια και διαθέσιμο κώδικα. Το όνομα «Προσωπικά Έγγραφα» και το εικονίδιο GT δεν παραχωρούνται σε αντιγραφές — άλλαξε όνομα και εικονίδιο και μην το παρουσιάζεις ως το πρωτότυπο."
 ].join("\n");
 function openInfo(){
   function item(icon,grad,title,text){return '<div class="info-item"><span class="aic emoji-icon" style="background:'+grad+'">'+icon+'</span><span><b>'+title+'</b><span>'+text+'</span></span></div>';}
   openSheet(sheetHead("Τι κάνει η εφαρμογή","Προσωπικά Έγγραφα v2.0 — τα απαραίτητα στοιχεία σε καρτέλες, κρυπτογραφημένα μόνο σε αυτό το κινητό.")+
   '<div class="info-list">'+
   item(I.shield,"linear-gradient(140deg,#0b6bff,#00a3ff)","Τοπικό κρυπτογραφημένο vault","Χωρίς λογαριασμό, server, cloud, sync ή tracking. Οι καρτέλες και οι φωτογραφίες αποθηκεύονται μόνο εδώ, κρυπτογραφημένες με AES-256-GCM. Στη μνήμη του προγράμματος περιήγησης μένουν μόνο κρυπτογραφημένα δεδομένα, άλατα και κλειδωμένα κλειδιά — όχι καθαρά στοιχεία.")+
-  item(I.lock,"linear-gradient(140deg,#7c3aed,#b04dff)","PIN που όρισες εσύ","PIN 6–12 ψηφίων, χωρίς προεπιλεγμένο κωδικό και χωρίς πίσω πόρτα. Το κλειδί του vault ξεκλειδώνει με PBKDF2-HMAC-SHA256 (600.000 επαναλήψεις). Οι λάθος προσπάθειες επιβραδύνονται προοδευτικά και η εφαρμογή κλειδώνει αυτόματα (1/5/15 λεπτά στις Ρυθμίσεις). Δεν χρησιμοποιούνται ψεύτικα βιομετρικά.")+
+  item(I.lock,"linear-gradient(140deg,#7c3aed,#b04dff)","PIN που όρισες εσύ — ή χωρίς PIN","PIN 6–12 ψηφίων, χωρίς προεπιλεγμένο κωδικό και χωρίς πίσω πόρτα. Το κλειδί του vault ξεκλειδώνει με PBKDF2-HMAC-SHA256 (600.000 επαναλήψεις). Οι λάθος προσπάθειες επιβραδύνονται προοδευτικά και η εφαρμογή κλειδώνει αυτόματα (1/5/15 λεπτά στις Ρυθμίσεις). Αν επιλέξεις ανοιχτή λειτουργία χωρίς PIN (με επιβεβαίωση «Είσαι σίγουρος;;;»), η εφαρμογή ανοίγει χωρίς έλεγχο και όποιος την ανοίξει βλέπει τις καρτέλες· το κλειδί φυλάσσεται στη συσκευή, οπότε η κρυπτογράφηση δεν προστατεύει από κάποιον με πρόσβαση στη συσκευή ή στα αρχεία της. Μπορείς να ορίσεις ή να αφαιρέσεις PIN οποτεδήποτε από τις Ρυθμίσεις.")+
+  item("👆","rgba(14,147,132,.14)","Δάχτυλο / πρόσωπο","Όπου η συσκευή και ο browser το υποστηρίζουν (WebAuthn με PRF, από ασφαλή διεύθυνση), ξεκλειδώνεις με δάχτυλο ή πρόσωπο. Ο έλεγχος γίνεται από το κινητό· η εφαρμογή δεν βλέπει ούτε αποθηκεύει βιομετρικά δεδομένα. Το PIN και το recovery code μένουν πάντα ως εφεδρεία. Τα βιομετρικά συνδέονται με αυτή τη συσκευή και αυτή τη διεύθυνση της εφαρμογής· αν δεν υποστηρίζονται, η εφαρμογή το λέει καθαρά και συνεχίζεις με PIN — ποτέ ψεύτικο ξεκλείδωμα. Ενεργοποίηση/απενεργοποίηση από τις Ρυθμίσεις.")+
+  item("📅","rgba(217,119,6,.14)","Λήξεις & ημερολόγιο","Οι λήξεις φαίνονται ταξινομημένες στην αρχική οθόνη, από τις πιο επείγουσες. Με το 📅 φτιάχνεις υπενθύμιση στο ημερολόγιο του κινητού, με ειδοποίηση 30 και 7 ημέρες πριν. Στο ημερολόγιο μπαίνει μόνο γενική ετικέτα, π.χ. «Λήξη ΚΤΕΟ», και η ημερομηνία — χωρίς όνομα, πινακίδα, αριθμό κάρτας ή άλλα στοιχεία. Η εφαρμογή η ίδια δεν στέλνει push ειδοποιήσεις όταν είναι κλειστή.")+
   item("👤","rgba(11,107,255,.13)","Καρτέλα για κάθε πρόσωπο","Πέντε βασικά πεδία: Ονοματεπώνυμο, ΑΦΜ, ΑΜΚΑ, ΑΔΤ, ομάδα αίματος — με ελέγχους εγκυρότητας. Προαιρετική φωτογραφία προσώπου αντί για αρχικά· χωρίς φωτογραφίες καρτών ή εγγράφων.")+
   item("📁","rgba(14,147,132,.14)","Προαιρετικά μόνο όταν τα χρειάζεσαι","Διεύθυνση με ΤΚ/πόλη, Προσωπικός Αριθμός (μόνο τα 3 πρώτα + ΑΦΜ), διαβατήριο, ΑΜΑ, IBAN, κάρτα, όχημα. Στο ΚΤΕΟ/ΚΕΚ η λήξη είναι υποχρεωτική και η πινακίδα προαιρετική — μπορείς να βάλεις περισσότερα οχήματα με διαφορετική πινακίδα. Στην κάρτα δηλώνεις τράπεζα και λήξη μόνο μήνα/έτος (π.χ. 08/28)· το CVV, αν το βάλεις, μένει σε ξεχωριστό κρυμμένο υποπεδίο και δεν μπαίνει ποτέ σε αντιγραφή/αποστολή. Το PIN κάρτας δεν καταχωρείται ποτέ. Από τις Ρυθμίσεις μπορείς να εισαγάγεις στοιχεία από παλιά εφαρμογή (απλό JSON) με προεπισκόπηση.")+
-  item(I.key,"linear-gradient(140deg,#e5484d,#ff7a59)","Recovery code & κρυπτογραφημένο backup","Μόνο κρυπτογραφημένο backup, ποτέ απλό αρχείο με καθαρά στοιχεία. Φύλαξε το recovery code χωριστά από το backup. Αν χαθούν και PIN και recovery code, τα δεδομένα δεν ανακτώνται.")+
+  item(I.key,"linear-gradient(140deg,#e5484d,#ff7a59)","Recovery code & κρυπτογραφημένο backup","Μόνο κρυπτογραφημένο backup, ποτέ απλό αρχείο με καθαρά στοιχεία — και στην ανοιχτή λειτουργία χωρίς PIN. Φύλαξε το recovery code χωριστά από το backup. Αν χαθούν PIN και recovery code, τα δεδομένα δεν ανακτώνται. Ό,τι διαγράφεις, καρτέλα ή πεδίο, αποθηκεύεται αμέσως και δεν ξαναεμφανίζεται μετά από κλείδωμα, επανεκκίνηση ή αλλαγή PIN.")+
   item(I.moon,"linear-gradient(140deg,#344054,#101828)","Ζεστό μπεζ & dark mode","Το ζεστό μπεζ είναι το προεπιλεγμένο φωτεινό φόντο (υπάρχουν και ανοιχτό γκρι / μπλε-γκρι). Αν το κινητό είναι σε dark mode, η εφαρμογή γίνεται αυτόματα ζεστή σκούρα — σκούρο καφέ-μαύρο φόντο, σκούρες κάρτες, ανοιχτό κείμενο. Το μπεζ δεν επιβάλλει φωτεινό θέμα.")+
-  item(I.eyeOff,"linear-gradient(140deg,#d97706,#f5a623)","Ειλικρινή όρια","Ένα 6ψήφιο PIN είναι πιο αδύναμο αν κάποιος εξαγάγει τα κρυπτογραφημένα δεδομένα και δοκιμάζει εκτός συσκευής — προτίμησε 8+ ψηφία. Η αποθήκευση του browser μπορεί να καθαριστεί, γι' αυτό το backup είναι απαραίτητο. Ξεκλείδωτο κινητό + γνωστό PIN = πρόσβαση· κράτα τη συσκευή κλειδωμένη και ενημερωμένη.")+
+  item(I.eyeOff,"linear-gradient(140deg,#d97706,#f5a623)","Ειλικρινή όρια","Ένα 6ψήφιο PIN είναι πιο αδύναμο αν κάποιος εξαγάγει τα κρυπτογραφημένα δεδομένα και δοκιμάζει εκτός συσκευής — προτίμησε 8+ ψηφία. Χωρίς PIN δεν υπάρχει κανένας έλεγχος πρόσβασης. Η αποθήκευση του browser μπορεί να καθαριστεί, γι' αυτό το backup είναι απαραίτητο. Ξεκλείδωτο κινητό + γνωστό PIN = πρόσβαση· κράτα τη συσκευή κλειδωμένη και ενημερωμένη.")+
+  item("⚖️","rgba(102,112,133,.16)","Άδεια χρήσης","© 2026 Γιώργος Ταχμαζίδης — Προσωπικά Έγγραφα. Άδεια AGPL-3.0-or-later (δες το αρχείο LICENSE): μπορείς να αντιγράψεις και να βελτιώσεις τον κώδικα, αρκεί να αναφέρεις τους δημιουργούς, να κρατήσεις τις ειδοποιήσεις copyright/άδειας και να δώσεις το έργο σου με την ίδια άδεια και διαθέσιμο κώδικα. Το όνομα «Προσωπικά Έγγραφα» και το εικονίδιο GT δεν παραχωρούνται σε αντιγραφές με άλλο περιτύλιγμα — άλλαξε όνομα και εικονίδιο και μην το παρουσιάζεις ως το πρωτότυπο.")+
   '</div>'+
   '<button class="btn btn-blue" style="width:100%;margin-top:16px" data-action="copy-forum">'+I.copy+' Αντιγραφή κειμένου παρουσίασης</button>'+
   '<p class="note">Το κείμενο παρουσίασης είναι έτοιμο για ανάρτηση σε forum, με έμφαση στην ασφάλεια.</p>'+
-  '<div class="copyright">© 2026 Γιώργος Ταχμαζίδης — Προσωπικά Έγγραφα · Έκδοση 2.0</div>');
+  '<div class="copyright">© 2026 Γιώργος Ταχμαζίδης — Προσωπικά Έγγραφα · Έκδοση 2.0 · Άδεια AGPL-3.0-or-later</div>');
 }
 function openDeletePerson(id){
   var p=person(id);if(!p)return;
@@ -2205,6 +2257,7 @@ function openFieldSheet(){
     (x.sensitive&&!empty?'<button class="act" data-action="toggle-reveal"><span class="aic">'+(shown?I.eyeOff:I.eye)+'</span><span>'+(shown?"Απόκρυψη":"Εμφάνιση")+'<small>'+(shown?"Κρύψε ξανά την τιμή":"Εμφάνιση μόνο όσο η εφαρμογή είναι ξεκλείδωτη")+'</small></span></button>':"")+
     (isCardField(x)&&cleanCvv(x.cvv)?'<button class="act" data-action="toggle-cvv"><span class="aic">'+(state.revealed[x.id+":cvv"]?I.eyeOff:I.eye)+'</span><span>'+(state.revealed[x.id+":cvv"]?"Απόκρυψη CVV":"Εμφάνιση CVV")+'<small>Μόνο εδώ, όσο η εφαρμογή είναι ξεκλείδωτη — ποτέ σε αντιγραφή/αποστολή</small></span></button>':"")+
     '<button class="act" data-action="copy-field"><span class="aic">'+I.copy+'</span><span>Αντιγραφή<small>'+(isCardField(x)&&cleanCvv(x.cvv)?"Χωρίς CVV · ":"")+(state.settings.clipboardClear?"Το clipboard καθαρίζεται μετά από 30 δευτερόλεπτα":"Αντιγραφή στο clipboard")+'</small></span></button>'+
+    (expiryInfo(x)?'<button class="act" data-action="calendar-field"><span class="aic">📅</span><span>Υπενθύμιση στο ημερολόγιο<small>Μόνο γενική ετικέτα «'+esc(genericExpiryLabel(x))+'» και ημερομηνία — ειδοποίηση 30 και 7 ημέρες πριν, χωρίς στοιχεία</small></span></button>':"")+
     '<button class="act" data-action="share-field"><span class="aic">'+I.share+'</span><span>Αποστολή<small>'+(isCardField(x)&&cleanCvv(x.cvv)?"Χωρίς CVV · ":"")+'Gmail, Email, Viber, Messenger, Bluetooth, Files</small></span></button>'+
     '<button class="act" data-action="edit-field"><span class="aic">'+I.edit+'</span><span>'+(empty?"Συμπλήρωση":"Επεξεργασία")+(x.core?'<small>Μπορείς να το αδειάσεις· δεν διαγράφεται</small>':'')+'</span></button>'+
     (x.core?'<p class="note">Βασικό πεδίο της καρτέλας — συμπληρώνεται ή αδειάζει, δεν διαγράφεται.</p>':
@@ -2772,23 +2825,28 @@ function openSettings(focusFont){
   '<div class="group">Υπενθυμίσεις λήξης</div>'+
   '<div class="seg" role="group" aria-label="Προειδοποίηση λήξης">'+
     [30,60,90].map(function(d){return '<button data-action="expiry-days" data-v="'+d+'" class="'+(state.settings.expiryDays===d?"on":"")+'">'+d+' ημέρες</button>';}).join("")+'</div>'+
-  '<p class="note">Προειδοποίηση μέσα στην εφαρμογή όταν κάτι λήγει εντός αυτού του διαστήματος. Τα ήδη ληγμένα φαίνονται πάντα. Χωρίς push ειδοποιήσεις.</p>'+
+  '<p class="note">Οι λήξεις φαίνονται ταξινομημένες στην αρχική οθόνη όταν λήγουν εντός αυτού του διαστήματος· τα ήδη ληγμένα φαίνονται πάντα. Με το 📅 δίπλα σε κάθε λήξη φτιάχνεις υπενθύμιση στο ημερολόγιο του κινητού (30 και 7 ημέρες πριν) μόνο με γενική ετικέτα, χωρίς προσωπικά στοιχεία. Χωρίς push ειδοποιήσεις από την εφαρμογή.</p>'+
   '<div class="group">Αυτόματο κλείδωμα</div>'+
   '<div class="seg" role="group" aria-label="Αυτόματο κλείδωμα">'+
     [1,5,15].map(function(m){return '<button data-action="autolock" data-v="'+m+'" class="'+(state.settings.autoLockMinutes===m?"on":"")+'">'+m+' λεπτά</button>';}).join("")+'</div>'+
-  '<p class="note">Κλείδωμα μετά από αδράνεια, και όταν η εφαρμογή μείνει στο παρασκήνιο πάνω από 30 δευτερόλεπτα.</p>'+
+  '<p class="note">'+(isOpenMode()?"Σε ανοιχτή λειτουργία χωρίς PIN δεν υπάρχει κλείδωμα. Όρισε PIN παρακάτω αν θέλεις κλείδωμα.":"Κλείδωμα μετά από αδράνεια, και όταν η εφαρμογή μείνει στο παρασκήνιο πάνω από 30 δευτερόλεπτα.")+'</p>'+
   '<div class="group">Ασφάλεια</div><div class="rows accent">'+
     switchRow(I.eyeOff,"linear-gradient(140deg,#0b6bff,#00a3ff)","Απόκρυψη ευαίσθητων","ΑΦΜ, ΑΜΚΑ, IBAN κ.ά. κρυμμένα από προεπιλογή","hideSensitive")+
     switchRow(I.clip,"linear-gradient(140deg,#12a150,#34d399)","Καθαρισμός clipboard","Διαγραφή αντιγραμμένου μετά από 30 δευτερόλεπτα","clipboardClear")+
   '</div>'+
   '<div class="group">Vault</div><div class="rows accent">'+
-    '<button class="rowitem" data-action="change-pin"><span class="aic" style="background:linear-gradient(140deg,#d97706,#f5a623)">'+I.key+'</span><span class="grow">Αλλαγή PIN<small>6–12 ψηφία, με τρέχον PIN και έλεγχο εύκολων συνδυασμών</small></span><span class="chev">'+I.chev+'</span></button>'+
-    '<button class="rowitem" data-action="regen-recovery"><span class="aic" style="background:linear-gradient(140deg,#7c3aed,#b04dff)">'+I.key+'</span><span class="grow">Νέο recovery code<small>Με τρέχον PIN· το παλιό παύει να ξεκλειδώνει το vault</small></span><span class="chev">'+I.chev+'</span></button>'+
+    (isOpenMode()
+      ? '<div class="warnbox" style="margin:0 0 10px">⚠ <b>Ανοιχτή λειτουργία χωρίς PIN.</b> Όποιος ανοίξει την εφαρμογή σε αυτό το κινητό βλέπει τις καρτέλες. Όρισε PIN για να κλειδώνει.</div>'+
+        '<button class="rowitem" data-action="set-pin"><span class="aic" style="background:linear-gradient(140deg,#d97706,#f5a623)">'+I.key+'</span><span class="grow">Ορισμός PIN<small>6–12 ψηφία· από εδώ και πέρα η εφαρμογή θα κλειδώνει</small></span><span class="chev">'+I.chev+'</span></button>'
+      : '<button class="rowitem" data-action="change-pin"><span class="aic" style="background:linear-gradient(140deg,#d97706,#f5a623)">'+I.key+'</span><span class="grow">Αλλαγή PIN<small>6–12 ψηφία, με τρέχον PIN και έλεγχο εύκολων συνδυασμών</small></span><span class="chev">'+I.chev+'</span></button>'+
+        '<button class="rowitem" data-action="remove-pin"><span class="aic" style="background:linear-gradient(140deg,#e5484d,#ff7a59)">'+I.eyeOff+'</span><span class="grow">Αφαίρεση PIN — ανοιχτή λειτουργία<small>Η εφαρμογή θα ανοίγει χωρίς έλεγχο· θα σου ζητηθεί επιβεβαίωση</small></span><span class="chev">'+I.chev+'</span></button>'+
+        '<button class="rowitem" data-action="biometrics"><span class="aic" style="background:linear-gradient(140deg,#0e9384,#12b76a)">👆</span><span class="grow">Δάχτυλο / πρόσωπο<small>'+(vaultRecord&&vaultRecord.biometrics?"Ενεργό σε αυτή τη συσκευή· το PIN μένει πάντα ως εφεδρεία":"Ξεκλείδωμα με βιομετρικά της συσκευής, όπου υποστηρίζεται· το PIN μένει εφεδρεία")+'</small></span><span class="chev">'+I.chev+'</span></button>')+
+    '<button class="rowitem" data-action="regen-recovery"><span class="aic" style="background:linear-gradient(140deg,#7c3aed,#b04dff)">'+I.key+'</span><span class="grow">Νέο recovery code<small>'+(isOpenMode()?"Το παλιό παύει να ξεκλειδώνει το vault και τα νέα backup":"Με τρέχον PIN· το παλιό παύει να ξεκλειδώνει το vault")+'</small></span><span class="chev">'+I.chev+'</span></button>'+
     '<button class="rowitem" data-action="backup"><span class="aic" style="background:linear-gradient(140deg,#0a2a66,#0b6bff)">'+I.shield+'</span><span class="grow">Κρυπτογραφημένο backup<small>'+esc(backupReminderText())+'</small></span><span class="chev">'+I.chev+'</span></button>'+
     '<button class="rowitem" data-action="legacy-import"><span class="aic" style="background:linear-gradient(140deg,#0e9384,#12b76a)">'+I.dl+'</span><span class="grow">Εισαγωγή από παλιά εφαρμογή (JSON)<small>Απλό αναγνώσιμο JSON παλιάς εφαρμογής — με προεπισκόπηση, χωριστά από το κρυπτογραφημένο backup</small></span><span class="chev">'+I.chev+'</span></button>'+
     '<button class="rowitem" data-action="erase-vault"><span class="aic" style="background:linear-gradient(140deg,#e5484d,#ff7a59)">'+I.trash+'</span><span class="grow">Διαγραφή όλων<small>Σβήνει οριστικά το vault από αυτή τη συσκευή</small></span><span class="chev">'+I.chev+'</span></button>'+
   '</div>'+
-  '<button class="btn btn-ghost" style="width:100%;margin-top:20px" data-action="lock-now">'+I.lock+' Κλείδωμα τώρα</button>'+
+  (isOpenMode()?"":'<button class="btn btn-ghost" style="width:100%;margin-top:20px" data-action="lock-now">'+I.lock+' Κλείδωμα τώρα</button>')+
   '<p class="note" style="text-align:center">Έκδοση 2.0 · τοπικό κρυπτογραφημένο vault · χωρίς λογαριασμό, server ή tracking.<br>© 2026 Γιώργος Ταχμαζίδης — Προσωπικά Έγγραφα</p>');
   document.getElementById("fontRange").addEventListener("input",function(e){setFont(e.target.value/100,false);});
 }
@@ -2819,6 +2877,30 @@ function deriveKEK(secret,salt,iterations){
   });
 }
 function pinSecret(pin){return "prosopika-eggrafa-pin-v2\u0000"+pin;}
+function isOpenMode(){return !!(vaultRecord&&vaultRecord.authMode==="open");}
+function hasPin(){return !!(vaultRecord&&vaultRecord.pinWrap);}
+function openSecretValue(){return "prosopika-eggrafa-open-v2\u0000"+(vaultRecord?String(vaultRecord.openSecret||""):"");}
+function newOpenSecret(){var b=crypto.getRandomValues(new Uint8Array(32));return b64encode(b);}
+function deriveRawKEK(secretBytes,info){
+  return crypto.subtle.importKey("raw",secretBytes,"HKDF",false,["deriveKey"]).then(function(base){
+    return crypto.subtle.deriveKey({name:"HKDF",hash:"SHA-256",salt:new Uint8Array(32),
+      info:new TextEncoder().encode(info)},base,
+      {name:"AES-GCM",length:256},false,["wrapKey","unwrapKey"]);
+  });
+}
+function wrapVaultKeyRaw(secretBytes,info){
+  var iv=crypto.getRandomValues(new Uint8Array(12));
+  return deriveRawKEK(secretBytes,info).then(function(kek){
+    return crypto.subtle.wrapKey("raw",vaultKey,kek,{name:"AES-GCM",iv:iv});
+  }).then(function(wrapped){return {iv:b64encode(iv),ciphertext:b64encode(wrapped)};});
+}
+function unwrapVaultKeyRaw(secretBytes,wrap,info){
+  var iv=b64decodeStrict(wrap.iv,12,12),wrapped=b64decodeStrict(wrap.ciphertext,32,128);
+  return deriveRawKEK(secretBytes,info).then(function(kek){
+    return crypto.subtle.unwrapKey("raw",wrapped,kek,{name:"AES-GCM",iv:iv},
+      {name:"AES-GCM",length:256},true,["encrypt","decrypt"]);
+  });
+}
 function recoverySecret(code){return "prosopika-eggrafa-recovery-v2\u0000"+normalizeCode(code);}
 function wrapVaultKeyWith(secret,iterations){
   var salt=crypto.getRandomValues(new Uint8Array(32)),iv=crypto.getRandomValues(new Uint8Array(12));
@@ -2927,7 +3009,20 @@ function parseVaultRecord(raw){
   if(!rec.kdf||rec.kdf.name!=="PBKDF2"||rec.kdf.hash!=="SHA-256"||
      !Number.isInteger(rec.kdf.iterations)||rec.kdf.iterations<100000||rec.kdf.iterations>2000000)
     throw new Error("bad-kdf");
-  if(!validWrapShape(rec.pinWrap)||!validWrapShape(rec.recoveryWrap))throw new Error("bad-wrap");
+  if(rec.authMode!=="open")rec.authMode="pin";
+  if(!validWrapShape(rec.recoveryWrap))throw new Error("bad-wrap");
+  if(rec.authMode==="open"){
+    if(typeof rec.openSecret!=="string"||rec.openSecret.length<32||rec.openSecret.length>128||
+       !validWrapShape(rec.openWrap))throw new Error("bad-open-wrap");
+    rec.pinWrap=validWrapShape(rec.pinWrap)?rec.pinWrap:null;
+  }else if(!validWrapShape(rec.pinWrap))throw new Error("bad-wrap");
+  if(rec.biometrics!==undefined&&rec.biometrics!==null){
+    var bio=rec.biometrics;
+    if(!bio||typeof bio!=="object"||typeof bio.credentialId!=="string"||
+       bio.credentialId.length<8||bio.credentialId.length>2048||
+       typeof bio.prfSalt!=="string"||!validWrapShape({salt:bio.prfSalt,iv:bio.wrap&&bio.wrap.iv,ciphertext:bio.wrap&&bio.wrap.ciphertext}))
+      rec.biometrics=null;
+  }
   if(!rec.data||typeof rec.data!=="object")throw new Error("bad-data");
   b64decodeStrict(rec.data.iv,12,12);b64decodeStrict(rec.data.ciphertext,16,15*1024*1024);
   if(!rec.attempts||typeof rec.attempts!=="object")rec.attempts={fails:0,lockedUntil:0};
@@ -2994,6 +3089,7 @@ function clearSensitiveState(){
 }
 function lockNow(message){
   if(state.locked)return Promise.resolve();
+  if(isOpenMode()){toast("Ανοιχτή λειτουργία χωρίς PIN — δεν υπάρχει κλείδωμα. Όρισε PIN από τις Ρυθμίσεις αν το θέλεις.");return Promise.resolve();}
   var flushing=flushPersist();
   state.locked=true;setupState=null;
   if(autoLockTimer)clearTimeout(autoLockTimer);
@@ -3006,7 +3102,7 @@ function lockNow(message){
 }
 function resetAutoLock(){
   if(autoLockTimer)clearTimeout(autoLockTimer);
-  if(state.locked)return;
+  if(state.locked||isOpenMode())return;
   autoLockTimer=setTimeout(function(){lockNow("Κλειδώθηκε αυτόματα 🔒");},
     (state.settings.autoLockMinutes||5)*60000);
 }
@@ -3018,7 +3114,7 @@ document.addEventListener("visibilitychange",function(){
     hiddenAt=Date.now();state.revealed={};closeSheet();
     if(!state.locked){flushPersist();renderPerson();}
   }else{
-    if(!state.locked&&hiddenAt&&Date.now()-hiddenAt>30000)lockNow("Κλειδώθηκε για ασφάλεια 🔒");
+    if(!state.locked&&!isOpenMode()&&hiddenAt&&Date.now()-hiddenAt>30000)lockNow("Κλειδώθηκε για ασφάλεια 🔒");
     else if(!state.locked)resetAutoLock();
     hiddenAt=null;
   }
@@ -3030,6 +3126,7 @@ window.addEventListener("pagehide",function(){
 
 /* ---------------- PIN / recovery management ---------------- */
 function verifyCurrentPin(pin){
+  if(!hasPin())return Promise.resolve(false);
   return unwrapVaultKeyWith(pinSecret(pin),vaultRecord.pinWrap,vaultRecord.kdf.iterations)
     .then(function(){return true;}).catch(function(){return false;});
 }
@@ -3062,7 +3159,69 @@ function openChangePin(){
     }).catch(function(){btn.disabled=false;msg.textContent="Η αλλαγή PIN απέτυχε. Δοκίμασε ξανά.";});
   });
 }
+function openSetPin(){
+  openSheet(sheetHead("Ορισμός PIN","Από εδώ και πέρα η εφαρμογή θα κλειδώνει και θα ζητά PIN (6–12 ψηφία, προτίμησε 8+). Το recovery code σου παραμένει ίδιο.")+
+  '<form class="form" id="setPinForm"><label for="setPinNew">Νέο PIN</label><input id="setPinNew" type="password" inputmode="numeric" maxlength="12" placeholder="••••••••" required autocomplete="new-password">'+
+  '<label for="setPinConf">Επιβεβαίωση PIN</label><input id="setPinConf" type="password" inputmode="numeric" maxlength="12" placeholder="••••••••" required autocomplete="new-password">'+
+  '<p class="note" id="setPinMsg" aria-live="polite"></p><button class="btn btn-blue" type="submit" id="setPinSubmit">Ορισμός PIN & κλείδωμα</button></form>');
+  ["setPinNew","setPinConf"].forEach(function(id){
+    var el=document.getElementById(id);
+    el.addEventListener("input",function(){el.value=digitsOnly(el.value).slice(0,12);});
+  });
+  document.getElementById("setPinForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var nw=document.getElementById("setPinNew").value,cf=document.getElementById("setPinConf").value,
+        msg=document.getElementById("setPinMsg"),btn=document.getElementById("setPinSubmit");
+    var err=validatePin(nw);
+    if(err){msg.textContent=err;return;}
+    if(nw!==cf){msg.textContent="Η επιβεβαίωση δεν ταιριάζει με το PIN.";return;}
+    btn.disabled=true;msg.textContent="Ορισμός PIN…";
+    wrapVaultKeyWith(pinSecret(nw),PBKDF2_ITERATIONS).then(function(wrap){
+      vaultRecord.authMode="pin";vaultRecord.pinWrap=wrap;
+      vaultRecord.openWrap=null;vaultRecord.openSecret=null;
+      vaultRecord.kdf.iterations=PBKDF2_ITERATIONS;writeVaultRecord();
+      closeSheet();toast("Το PIN ορίστηκε ✓ Η εφαρμογή κλειδώνει πλέον.");
+      resetAutoLock();
+    }).catch(function(){btn.disabled=false;msg.textContent="Ο ορισμός PIN απέτυχε. Δοκίμασε ξανά.";});
+  });
+}
+function openRemovePin(){
+  openSheet(sheetHead("Αφαίρεση PIN;","<b>Είσαι σίγουρος;;;</b>")+
+  '<div class="warnbox">⚠ Χωρίς PIN η εφαρμογή θα ανοίγει <b>χωρίς κανέναν έλεγχο</b>: όποιος πιάσει το κινητό ξεκλείδωτο θα βλέπει όλες τις καρτέλες. Τα δεδομένα μένουν κρυπτογραφημένα στο αρχείο, αλλά το κλειδί θα φυλάσσεται στη συσκευή, οπότε η κρυπτογράφηση δεν προστατεύει από κάποιον με πρόσβαση στη συσκευή ή στα αρχεία της. Το αυτόματο κλείδωμα και τα βιομετρικά θα απενεργοποιηθούν. Το recovery code και το κρυπτογραφημένο backup παραμένουν.</div>'+
+  '<form class="form" id="removePinForm"><label for="removePinCur">Τρέχον PIN για επιβεβαίωση</label><input id="removePinCur" type="password" inputmode="numeric" maxlength="12" placeholder="••••••" required autocomplete="current-password">'+
+  '<p class="note" id="removePinMsg" aria-live="polite"></p>'+
+  '<button class="btn" type="submit" id="removePinSubmit" style="width:100%;background:var(--red);color:#fff">Ναι, είμαι σίγουρος — αφαίρεση PIN</button></form>'+
+  '<button class="btn btn-ghost" style="width:100%;margin-top:10px" data-action="close-sheet">Ακύρωση — κράτα το PIN</button>');
+  var pinEl=document.getElementById("removePinCur");
+  pinEl.addEventListener("input",function(){pinEl.value=digitsOnly(pinEl.value).slice(0,12);});
+  document.getElementById("removePinForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var msg=document.getElementById("removePinMsg"),btn=document.getElementById("removePinSubmit");
+    btn.disabled=true;msg.textContent="Έλεγχος…";
+    verifyCurrentPin(pinEl.value).then(function(ok){
+      if(!ok){btn.disabled=false;msg.textContent="Το τρέχον PIN δεν είναι σωστό. Τίποτα δεν άλλαξε.";return null;}
+      var secret=newOpenSecret();
+      return wrapVaultKeyWith("prosopika-eggrafa-open-v2\u0000"+secret,PBKDF2_ITERATIONS).then(function(wrap){
+        vaultRecord.authMode="open";vaultRecord.pinWrap=null;vaultRecord.biometrics=null;
+        vaultRecord.openWrap=wrap;vaultRecord.openSecret=secret;
+        vaultRecord.kdf.iterations=PBKDF2_ITERATIONS;writeVaultRecord();
+        if(autoLockTimer)clearTimeout(autoLockTimer);
+        closeSheet();toast("Ανοιχτή λειτουργία χωρίς PIN ενεργή. Όρισε PIN από τις Ρυθμίσεις όποτε θέλεις.");
+      });
+    }).catch(function(){btn.disabled=false;msg.textContent="Η αφαίρεση PIN απέτυχε. Τίποτα δεν άλλαξε.";});
+  });
+}
 function openRegenRecovery(){
+  if(isOpenMode()){
+    openSheet(sheetHead("Νέο recovery code","Μόλις ολοκληρώσεις, το παλιό recovery code παύει να ξεκλειδώνει αυτό το vault και τα νέα backup. Παλιά αρχεία backup συνεχίζουν να ανοίγουν μόνο με τον κωδικό που είχαν όταν δημιουργήθηκαν.")+
+    '<div class="warnbox">⚠ Είσαι σε ανοιχτή λειτουργία χωρίς PIN, οπότε δεν ζητείται PIN εδώ. Βεβαιώσου ότι κανείς άλλος δεν κρατά το κινητό αυτή τη στιγμή.</div>'+
+    '<button class="btn btn-blue" id="regenOpenSubmit" style="width:100%;margin-top:14px">Δημιουργία νέου κωδικού</button>'+
+    '<button class="btn btn-ghost" style="width:100%;margin-top:10px" data-action="close-sheet">Ακύρωση</button>');
+    document.getElementById("regenOpenSubmit").addEventListener("click",function(){
+      showNewRecoverySheet(generateRecoveryCode());
+    });
+    return;
+  }
   openSheet(sheetHead("Νέο recovery code","Χρειάζεται το τρέχον PIN. Μόλις ολοκληρώσεις, το παλιό recovery code παύει να ξεκλειδώνει αυτό το vault. Παλιά αρχεία backup συνεχίζουν να ανοίγουν μόνο με τον κωδικό που είχαν όταν δημιουργήθηκαν.")+
   '<form class="form" id="regenForm"><label for="regenPin">Τρέχον PIN</label><input id="regenPin" type="password" inputmode="numeric" maxlength="12" placeholder="••••••" required autocomplete="current-password">'+
   '<p class="note" id="regenMsg" aria-live="polite"></p><button class="btn btn-blue" type="submit" id="regenSubmit">Έλεγχος PIN & δημιουργία κωδικού</button></form>');
@@ -3109,7 +3268,163 @@ function downloadRecoveryCode(code){
     "Προσωπικά Έγγραφα — Recovery Code\n\n"+code+"\n\nΦύλαξέ το χωριστά από το κινητό και από τα αρχεία backup.\nΧωρίς PIN και recovery code, τα δεδομένα δεν ανακτώνται.\n",
     "text/plain;charset=utf-8");
 }
+
+/* ---------------- biometrics (WebAuthn PRF) ----------------
+   The phone verifies finger/face locally; the app never sees or stores
+   biometric data. A PRF secret from the platform authenticator wraps the
+   vault key. PIN and recovery code always remain as fallback. */
+function b64urlEncode(buf){
+  return b64encode(buf).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function b64urlDecode(str){
+  var t=String(str).replace(/-/g,"+").replace(/_/g,"/");
+  while(t.length%4)t+="=";
+  return b64decode(t);
+}
+function bioApiAvailable(){
+  return !!(window.PublicKeyCredential&&navigator.credentials&&
+    navigator.credentials.create&&navigator.credentials.get&&
+    window.isSecureContext&&location.hostname);
+}
+function bioPlatformAvailable(){
+  if(!bioApiAvailable()||!PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable)
+    return Promise.resolve(false);
+  return PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()
+    .then(function(v){return !!v;}).catch(function(){return false;});
+}
+function prfResult(cred){
+  try{
+    var ext=cred&&cred.getClientExtensionResults?cred.getClientExtensionResults():null;
+    var first=ext&&ext.prf&&ext.prf.results&&ext.prf.results.first;
+    if(first&&first.byteLength>=32)return new Uint8Array(first);
+  }catch(e){}
+  return null;
+}
+function bioGetPrf(credentialId,prfSalt){
+  return navigator.credentials.get({publicKey:{
+    challenge:crypto.getRandomValues(new Uint8Array(32)),
+    rpId:location.hostname,
+    allowCredentials:[{type:"public-key",id:b64urlDecode(credentialId),transports:["internal"]}],
+    userVerification:"required",timeout:120000,
+    extensions:{prf:{eval:{first:prfSalt}}}
+  }});
+}
+function openBiometrics(){
+  var enabled=!!(vaultRecord&&vaultRecord.biometrics);
+  openSheet(sheetHead("Δάχτυλο / πρόσωπο",
+    "Το κινητό ελέγχει το δάχτυλο ή το πρόσωπό σου τοπικά — η εφαρμογή δεν βλέπει ούτε αποθηκεύει βιομετρικά δεδομένα. Αν η συσκευή και ο browser το υποστηρίζουν (WebAuthn με PRF), το ξεκλείδωμα γίνεται χωρίς πληκτρολόγηση PIN. <b>Το PIN και το recovery code μένουν πάντα ως εφεδρεία.</b>")+
+  '<p class="note" id="bioStatus">Έλεγχος υποστήριξης σε αυτή τη συσκευή…</p>'+
+  (enabled
+    ? '<div class="okbox">👆 Τα βιομετρικά είναι <b>ενεργά</b> σε αυτή τη συσκευή και σε αυτή τη διεύθυνση της εφαρμογής. Αν αλλάξεις κινητό ή διεύθυνση, θα χρειαστεί ξανά ενεργοποίηση — το PIN δουλεύει πάντα.</div>'+
+      '<button class="btn" id="bioDisable" style="width:100%;background:var(--red);color:#fff;margin-top:14px">Απενεργοποίηση βιομετρικών</button>'
+    : '<form class="form" id="bioForm"><label for="bioPin">Τρέχον PIN για επιβεβαίωση</label><input id="bioPin" type="password" inputmode="numeric" maxlength="12" placeholder="••••••" required autocomplete="current-password">'+
+      '<p class="note">Θα σου ζητηθεί δάχτυλο/πρόσωπο από το κινητό, ίσως δύο φορές κατά την ενεργοποίηση. Αν η συσκευή δεν υποστηρίζει ασφαλές ξεκλείδωμα για web εφαρμογές, θα το πει καθαρά και θα συνεχίσεις με PIN — δεν γίνεται ψεύτικο ξεκλείδωμα.</p>'+
+      '<p class="note" id="bioMsg" aria-live="polite"></p>'+
+      '<button class="btn btn-blue" type="submit" id="bioSubmit">👆 Ενεργοποίηση δαχτύλου / προσώπου</button></form>')+
+  '<button class="btn btn-ghost" style="width:100%;margin-top:10px" data-action="settings">Πίσω στις Ρυθμίσεις</button>');
+  bioPlatformAvailable().then(function(ok){
+    var el=document.getElementById("bioStatus");
+    if(!el)return;
+    el.textContent=ok
+      ? "Αυτή η συσκευή δηλώνει βιομετρικό έλεγχο για web εφαρμογές. Η τελική υποστήριξη επιβεβαιώνεται κατά την ενεργοποίηση."
+      : "Αυτή η συσκευή/browser δεν δηλώνει βιομετρικό έλεγχο για web εφαρμογές (ή η εφαρμογή δεν τρέχει από ασφαλή διεύθυνση). Το ξεκλείδωμα γίνεται με PIN.";
+  });
+  if(enabled){
+    document.getElementById("bioDisable").addEventListener("click",function(){
+      vaultRecord.biometrics=null;writeVaultRecord();
+      closeSheet();toast("Τα βιομετρικά απενεργοποιήθηκαν. Ξεκλείδωμα με PIN.");
+    });
+    return;
+  }
+  var pinEl=document.getElementById("bioPin");
+  pinEl.addEventListener("input",function(){pinEl.value=digitsOnly(pinEl.value).slice(0,12);});
+  document.getElementById("bioForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var msg=document.getElementById("bioMsg"),btn=document.getElementById("bioSubmit");
+    if(!bioApiAvailable()){
+      msg.textContent="Δεν υποστηρίζεται εδώ: χρειάζεται ασφαλής διεύθυνση (https) και browser με WebAuthn. Συνέχισε με PIN.";
+      return;
+    }
+    btn.disabled=true;msg.textContent="Έλεγχος PIN…";
+    verifyCurrentPin(pinEl.value).then(function(ok){
+      if(!ok){btn.disabled=false;msg.textContent="Το τρέχον PIN δεν είναι σωστό.";return null;}
+      msg.textContent="Επιβεβαίωσε με δάχτυλο / πρόσωπο στο κινητό…";
+      return enableBiometrics();
+    }).then(function(done){
+      if(done){closeSheet();toast("👆 Δάχτυλο / πρόσωπο ενεργό ✓ Το PIN μένει ως εφεδρεία.");}
+    }).catch(function(err){
+      btn.disabled=false;
+      msg.textContent=(err&&err.message==="prf-unsupported")
+        ? "Η συσκευή έκανε τον βιομετρικό έλεγχο, αλλά δεν δίνει το κρυπτογραφικό κλειδί (PRF) που χρειάζεται για ασφαλές ξεκλείδωμα web εφαρμογής. Δεν ενεργοποιήθηκε τίποτα ψεύτικο — συνέχισε με PIN."
+        : "Δεν ολοκληρώθηκε η ενεργοποίηση (ακύρωση ή μη υποστήριξη). Συνέχισε με PIN και δοκίμασε ξανά αν θέλεις.";
+    });
+  });
+}
+function enableBiometrics(){
+  var prfSalt=crypto.getRandomValues(new Uint8Array(32));
+  var userId=crypto.getRandomValues(new Uint8Array(16));
+  return navigator.credentials.create({publicKey:{
+    challenge:crypto.getRandomValues(new Uint8Array(32)),
+    rp:{name:"Προσωπικά Έγγραφα",id:location.hostname},
+    user:{id:userId,name:"prosopika-eggrafa",displayName:"Προσωπικά Έγγραφα"},
+    pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
+    authenticatorSelection:{authenticatorAttachment:"platform",
+      residentKey:"preferred",requireResidentKey:false,userVerification:"required"},
+    timeout:120000,attestation:"none",
+    extensions:{prf:{eval:{first:prfSalt}}}
+  }}).then(function(cred){
+    if(!cred||!cred.rawId)throw new Error("no-credential");
+    var credentialId=b64urlEncode(cred.rawId);
+    var secret=prfResult(cred);
+    var getSecret=secret?Promise.resolve(secret)
+      : bioGetPrf(credentialId,prfSalt).then(function(c2){return prfResult(c2);});
+    return getSecret.then(function(sec){
+      if(!sec)throw new Error("prf-unsupported");
+      return wrapVaultKeyRaw(sec,"prosopika-eggrafa-biometrics-v2").then(function(wrap){
+        vaultRecord.biometrics={credentialId:credentialId,prfSalt:b64encode(prfSalt),
+          wrap:wrap,createdAt:new Date().toISOString()};
+        writeVaultRecord();
+        return true;
+      });
+    });
+  });
+}
+function unlockBiometrics(){
+  if(lockBusy||!vaultRecord||!vaultRecord.biometrics)return;
+  var errEl=document.getElementById("pinErr"),btn=document.getElementById("bioUnlock");
+  if(cooldownSeconds()>0){updateCooldownUI();return;}
+  lockBusy=true;updateCooldownUI();
+  if(btn)btn.disabled=true;
+  if(errEl)errEl.textContent="Επιβεβαίωσε με δάχτυλο / πρόσωπο…";
+  var bio=vaultRecord.biometrics,prfSalt;
+  try{prfSalt=b64decodeStrict(bio.prfSalt,16,64);}
+  catch(e){prfSalt=null;}
+  if(!prfSalt||!bioApiAvailable()){
+    lockBusy=false;updateCooldownUI();if(btn)btn.disabled=false;
+    if(errEl)errEl.textContent="Τα βιομετρικά δεν είναι διαθέσιμα εδώ — γράψε το PIN σου.";
+    return;
+  }
+  bioGetPrf(bio.credentialId,prfSalt).then(function(cred){
+    var sec=prfResult(cred);
+    if(!sec)throw new Error("prf-unsupported");
+    return unwrapVaultKeyRaw(sec,bio.wrap,"prosopika-eggrafa-biometrics-v2");
+  }).then(function(key){vaultKey=key;return decryptVaultData();})
+  .then(function(){resetAttempts();state.entered="";enterApp("Καλώς ήρθες 👋");})
+  .catch(function(){
+    vaultKey=null;lockBusy=false;updateCooldownUI();if(btn)btn.disabled=false;
+    if(errEl)errEl.textContent="Δεν έγινε βιομετρικό ξεκλείδωμα — γράψε το PIN σου.";
+  });
+}
+
 function openEraseVault(){
+  if(isOpenMode()){
+    openSheet(sheetHead("Διαγραφή όλων;","Θα σβηστεί οριστικά το κρυπτογραφημένο vault από αυτή τη συσκευή, μαζί με όλες τις καρτέλες και τις φωτογραφίες. Δεν υπάρχει αναίρεση — μόνο επαναφορά από κρυπτογραφημένο backup, αν έχεις κρατήσει αρχείο και recovery code.")+
+    '<div class="warnbox">⚠ <b>Είσαι σίγουρος;;;</b> Είσαι σε ανοιχτή λειτουργία χωρίς PIN, οπότε η επιβεβαίωση είναι μόνο αυτό το κουμπί.</div>'+
+    '<button class="btn" id="eraseOpenYes" style="width:100%;background:var(--red);color:#fff;margin-top:14px">'+I.trash+' Ναι, οριστική διαγραφή όλων</button>'+
+    '<button class="btn btn-ghost" style="width:100%;margin-top:10px" data-action="close-sheet">Ακύρωση</button>');
+    document.getElementById("eraseOpenYes").addEventListener("click",eraseVaultEverywhere);
+    return;
+  }
   openSheet(sheetHead("Διαγραφή όλων;","Θα σβηστεί οριστικά το κρυπτογραφημένο vault από αυτή τη συσκευή, μαζί με όλες τις καρτέλες και τις φωτογραφίες. Δεν υπάρχει αναίρεση — μόνο επαναφορά από κρυπτογραφημένο backup, αν έχεις κρατήσει αρχείο και recovery code.")+
   '<form class="form" id="eraseForm"><label for="erasePin">Τρέχον PIN για επιβεβαίωση</label><input id="erasePin" type="password" inputmode="numeric" maxlength="12" placeholder="••••••" required autocomplete="current-password">'+
   '<p class="note" id="eraseMsg" aria-live="polite"></p>'+
@@ -3146,7 +3461,7 @@ function openBackup(){
   '<div class="okbox" id="backupStatus">'+esc(backupReminderText())+'<br><small>Τελευταίο backup: '+esc(last)+' · αλλαγές από τότε: '+(vaultMeta.changesSinceBackup||0)+'</small></div>'+
   '<form class="form" id="backupForm"><label for="backupCode">Recovery code</label>'+
   '<input id="backupCode" type="text" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-align:center;font-family:ui-monospace,Menlo,monospace;font-weight:750;letter-spacing:.05em">'+
-  '<p class="note">Γράψε το recovery code που φύλαξες χωριστά. Ελέγχεται πριν δημιουργηθεί το αρχείο, ώστε το backup να ανοίγει σίγουρα με αυτόν τον κωδικό. Αν τον έχεις χάσει αλλά θυμάσαι το PIN, φτιάξε πρώτα νέο recovery code από τις Ρυθμίσεις.</p>'+
+  '<p class="note">Γράψε το recovery code που φύλαξες χωριστά. Ελέγχεται πριν δημιουργηθεί το αρχείο, ώστε το backup να ανοίγει σίγουρα με αυτόν τον κωδικό. Αν τον έχεις χάσει, φτιάξε πρώτα νέο recovery code από τις Ρυθμίσεις.</p>'+
   '<div id="backupMsg"></div>'+
   '<button class="btn btn-blue" type="submit" id="backupSubmit">'+I.dl+' Δημιουργία κρυπτογραφημένου backup</button></form>'+
   '<button class="btn btn-ghost" style="width:100%;margin-top:10px" data-action="restore-backup">Επαναφορά από backup</button>'+
@@ -3190,7 +3505,7 @@ function exportBackup(){
     toast("Κρυπτογραφημένο backup ✓");
     renderHome();
   }).catch(function(){
-    err("Το recovery code δεν ταιριάζει με αυτό το vault, οπότε δεν δημιουργήθηκε backup. Έλεγξε τον κωδικό ή φτιάξε νέο από τις Ρυθμίσεις με το PIN σου.");
+    err("Το recovery code δεν ταιριάζει με αυτό το vault, οπότε δεν δημιουργήθηκε backup. Έλεγξε τον κωδικό ή φτιάξε νέο από τις Ρυθμίσεις.");
   });
 }
 var restoreText=null,restoreName="";
@@ -3272,6 +3587,7 @@ function renderLock(mode){
   var el=document.getElementById("lockInner");
   if(mode==="welcome")renderWelcome(el);
   else if(mode==="setupPin")renderSetupPin(el);
+  else if(mode==="noPinConfirm")renderNoPinConfirm(el);
   else if(mode==="recoveryShow")renderRecoveryShow(el);
   else if(mode==="recoveryUnlock")renderRecoveryUnlock(el);
   else if(mode==="forgot")renderForgot(el);
@@ -3282,18 +3598,18 @@ function renderLock(mode){
 }
 function renderWelcome(el){
   var ready=cryptoReady();
-  el.innerHTML=lockHeader("Προσωπικά Έγγραφα","Καλώς ήρθες. Πριν δημιουργήσεις το PIN σου, διάβασε πώς προστατεύονται τα στοιχεία σου.")+
+  el.innerHTML=lockHeader("Προσωπικά Έγγραφα","Καλώς ήρθες. Πριν ξεκινήσεις, διάβασε πώς προστατεύονται τα στοιχεία σου.")+
   '<div class="lock-card"><h3>Πώς δουλεύει η ασφάλεια</h3><ul>'+
   '<li><b>Μόνο σε αυτό το κινητό.</b> Χωρίς λογαριασμό, server, cloud, συγχρονισμό ή tracking. Τίποτα δεν αποστέλλεται πουθενά.</li>'+
   '<li><b>Κρυπτογραφημένο vault.</b> Οι καρτέλες και οι φωτογραφίες αποθηκεύονται κρυπτογραφημένες (AES-256-GCM). Στη συσκευή μένουν μόνο κρυπτογραφημένα δεδομένα.</li>'+
-  '<li><b>Εσύ ορίζεις το PIN</b> (6–12 ψηφία, προτίμησε 8+). Δεν υπάρχει προεπιλεγμένο PIN ούτε πίσω πόρτα.</li>'+
+  '<li><b>Εσύ ορίζεις το PIN</b> (6–12 ψηφία, προτίμησε 8+), με προαιρετικό δάχτυλο/πρόσωπο όπου το κινητό το υποστηρίζει. Δεν υπάρχει προεπιλεγμένο PIN ούτε πίσω πόρτα. Υπάρχει και <b>ανοιχτή λειτουργία χωρίς PIN</b> — μόνο αν την επιλέξεις συνειδητά, γιατί τότε όποιος ανοίξει την εφαρμογή βλέπει τα στοιχεία.</li>'+
   '<li><b>Recovery code & backup είναι απαραίτητα.</b> Θα σου δοθεί recovery code για φύλαξη χωριστά και θα μπορείς να κάνεις κρυπτογραφημένο backup για απώλεια κινητού.</li>'+
-  '<li><b>Αν χάσεις PIN και recovery code, τα δεδομένα δεν ανακτώνται</b> — ούτε από εμάς, γιατί δεν τα έχουμε.</li>'+
+  '<li><b>Αν χάσεις το PIN και το recovery code, τα δεδομένα δεν ανακτώνται</b> — ούτε από εμάς, γιατί δεν τα έχουμε. Το recovery code χρειάζεται και χωρίς PIN, για το κρυπτογραφημένο backup.</li>'+
   '<li>Κράτα το κινητό <b>κλειδωμένο και ενημερωμένο</b>, και το backup χωριστά από το recovery code.</li>'+
   '</ul></div>'+
   (ready?
-  '<button class="ack" id="welcomeAck" role="checkbox" aria-checked="false"><span class="switch" aria-hidden="true"></span><span>Καταλαβαίνω τα παραπάνω — ειδικά ότι χωρίς PIN και recovery code τα δεδομένα δεν ανακτώνται — και θέλω να δημιουργήσω το vault μου.</span></button>'+
-  '<button class="btn btn-white" id="welcomeContinue" disabled>Δημιουργία PIN</button>'
+  '<button class="ack" id="welcomeAck" role="checkbox" aria-checked="false"><span class="switch" aria-hidden="true"></span><span>Καταλαβαίνω τα παραπάνω — ειδικά ότι χωρίς recovery code (και PIN, αν ορίσω) τα δεδομένα δεν ανακτώνται — και θέλω να δημιουργήσω το vault μου.</span></button>'+
+  '<button class="btn btn-white" id="welcomeContinue" disabled>Συνέχεια</button>'
   :'<div class="lock-card"><h3>Δεν μπορεί να δημιουργηθεί vault εδώ</h3><ul><li>Αυτό το περιβάλλον δεν υποστηρίζει ασφαλή κρυπτογράφηση (WebCrypto). Άνοιξε την εφαρμογή από ασφαλή διεύθυνση (https) ή ως εγκατεστημένη εφαρμογή και δοκίμασε ξανά. Δεν θα αποθηκευτεί τίποτα ακρυπτογράφητο.</li></ul></div>');
   if(!ready)return;
   var ack=document.getElementById("welcomeAck"),cont=document.getElementById("welcomeContinue");
@@ -3304,7 +3620,7 @@ function renderWelcome(el){
     cont.disabled=!on;
   });
   cont.addEventListener("click",function(){
-    setupState={purpose:"create",pin:"",recovery:""};
+    setupState={purpose:"create",pin:"",recovery:"",authMode:"pin"};
     renderLock("setupPin");
   });
 }
@@ -3318,11 +3634,13 @@ function renderSetupPin(el){
   '<label for="setupPinConf">Επιβεβαίωση PIN</label><input class="lock-input" id="setupPinConf" aria-label="Επιβεβαίωση PIN" type="password" inputmode="numeric" maxlength="12" placeholder="••••••••" required autocomplete="new-password">'+
   '<div class="pin-err" id="setupPinErr" aria-live="polite"></div>'+
   '<button class="btn btn-white" type="submit" id="setupPinSubmit">Συνέχεια</button></form>'+
+  '<button class="lock-link" id="setupNoPin">Δεν θέλω PIN — ανοιχτή λειτουργία</button>'+
   '<button class="lock-link" id="setupPinBack">Πίσω</button>';
   ["setupPin","setupPinConf"].forEach(function(id){
     var input=document.getElementById(id);
     input.addEventListener("input",function(){input.value=digitsOnly(input.value).slice(0,12);});
   });
+  document.getElementById("setupNoPin").addEventListener("click",function(){renderLock("noPinConfirm");});
   document.getElementById("setupPinBack").addEventListener("click",function(){
     if(reset){vaultKey=null;clearSensitiveState();renderLock("unlock");}
     else renderLock("welcome");
@@ -3334,11 +3652,29 @@ function renderSetupPin(el){
     var err=validatePin(pin);
     if(err){errEl.textContent=err;return;}
     if(pin!==conf){errEl.textContent="Η επιβεβαίωση δεν ταιριάζει με το PIN. Γράψ' τα ξανά.";return;}
-    setupState.pin=pin;
+    setupState.pin=pin;setupState.authMode="pin";
     setupState.recovery=generateRecoveryCode();
     renderLock("recoveryShow");
   });
   setTimeout(function(){var i=document.getElementById("setupPin");if(i)i.focus();},80);
+}
+function renderNoPinConfirm(el){
+  el.innerHTML=lockHeader("Χωρίς PIN;","<b>Είσαι σίγουρος;;;</b>")+
+  '<div class="lock-card"><h3>Τι σημαίνει ανοιχτή λειτουργία</h3><ul>'+
+  '<li>Η εφαρμογή θα ανοίγει <b>χωρίς κανέναν έλεγχο</b>. Όποιος πιάσει το κινητό σου ξεκλείδωτο και ανοίξει την εφαρμογή, θα βλέπει όλες τις καρτέλες.</li>'+
+  '<li>Τα δεδομένα παραμένουν κρυπτογραφημένα στο αρχείο της εφαρμογής, αλλά το κλειδί φυλάσσεται στη συσκευή για να ανοίγει μόνη της — άρα η κρυπτογράφηση <b>δεν σε προστατεύει</b> από κάποιον με πρόσβαση στη συσκευή ή στα αρχεία της.</li>'+
+  '<li>Δεν θα υπάρχει αυτόματο κλείδωμα ούτε δάχτυλο/πρόσωπο.</li>'+
+  '<li>Το <b>recovery code</b> θα σου δοθεί κανονικά και χρειάζεται για το κρυπτογραφημένο backup. Το backup παραμένει κρυπτογραφημένο με αυτό.</li>'+
+  '<li>Μπορείς οποτεδήποτε αργότερα να ορίσεις PIN από τις Ρυθμίσεις.</li>'+
+  '</ul></div>'+
+  '<button class="btn" id="noPinYes" style="background:var(--red);color:#fff">Ναι, είμαι σίγουρος — χωρίς PIN</button>'+
+  '<button class="btn btn-white" id="noPinNo">Όχι, θα ορίσω PIN</button>';
+  document.getElementById("noPinNo").addEventListener("click",function(){renderLock("setupPin");});
+  document.getElementById("noPinYes").addEventListener("click",function(){
+    setupState.pin="";setupState.authMode="open";
+    setupState.recovery=generateRecoveryCode();
+    renderLock("recoveryShow");
+  });
 }
 function renderRecoveryShow(el){
   var code=setupState.recovery;
@@ -3347,7 +3683,7 @@ function renderRecoveryShow(el){
   '<div class="recovery-big" style="margin-top:20px">'+esc(code)+'</div>'+
   '<button class="btn btn-ghost" id="recCopy" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.35)">Αντιγραφή κωδικού</button>'+
   '<button class="btn btn-ghost" id="recDownload" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.35)">Λήψη αρχείου για εκτύπωση / φύλαξη</button>'+
-  '<button class="ack" id="recAck" role="checkbox" aria-checked="false"><span class="switch" aria-hidden="true"></span><span>Το φύλαξα χωριστά και καταλαβαίνω ότι χωρίς PIN και recovery code τα δεδομένα δεν ανακτώνται.</span></button>'+
+  '<button class="ack" id="recAck" role="checkbox" aria-checked="false"><span class="switch" aria-hidden="true"></span><span>Το φύλαξα χωριστά και καταλαβαίνω ότι χωρίς recovery code τα δεδομένα και το backup δεν ανακτώνται.</span></button>'+
   '<div class="pin-err" id="recErr" aria-live="polite"></div>'+
   '<button class="btn btn-white" id="recFinish" disabled>Ολοκλήρωση</button>'+
   '<button class="lock-link" id="recBack">Πίσω</button>';
@@ -3369,23 +3705,34 @@ function finishSetup(){
   var finish=document.getElementById("recFinish"),errEl=document.getElementById("recErr");
   if(finish){finish.disabled=true;finish.textContent="Δημιουργία vault…";}
   var pin=setupState.pin,code=setupState.recovery,purpose=setupState.purpose;
+  var openMode=setupState.authMode==="open";
   var createKey=purpose==="create"
     ? crypto.subtle.generateKey({name:"AES-GCM",length:256},true,["encrypt","decrypt"]).then(function(k){vaultKey=k;})
     : Promise.resolve();
+  var openSecret=openMode?newOpenSecret():"";
   createKey.then(function(){
     return Promise.all([
-      wrapVaultKeyWith(pinSecret(pin),PBKDF2_ITERATIONS),
+      openMode?wrapVaultKeyWith("prosopika-eggrafa-open-v2\u0000"+openSecret,PBKDF2_ITERATIONS)
+              :wrapVaultKeyWith(pinSecret(pin),PBKDF2_ITERATIONS),
       wrapVaultKeyWith(recoverySecret(code),PBKDF2_ITERATIONS)
     ]);
   }).then(function(wraps){
     if(purpose==="create"){
       state.people=[];vaultMeta={createdAt:new Date().toISOString(),lastBackupAt:null,changesSinceBackup:0};
       vaultRecord={format:"prosopika-eggrafa-vault",version:2,createdAt:vaultMeta.createdAt,
+        authMode:openMode?"open":"pin",
         kdf:{name:"PBKDF2",hash:"SHA-256",iterations:PBKDF2_ITERATIONS},
-        pinWrap:wraps[0],recoveryWrap:wraps[1],data:null,attempts:{fails:0,lockedUntil:0}};
+        pinWrap:openMode?null:wraps[0],openWrap:openMode?wraps[0]:null,
+        openSecret:openMode?openSecret:null,biometrics:null,
+        recoveryWrap:wraps[1],data:null,attempts:{fails:0,lockedUntil:0}};
       lastContentHash=null;
     }else{
-      vaultRecord.pinWrap=wraps[0];vaultRecord.recoveryWrap=wraps[1];
+      vaultRecord.authMode=openMode?"open":"pin";
+      vaultRecord.pinWrap=openMode?null:wraps[0];
+      vaultRecord.openWrap=openMode?wraps[0]:null;
+      vaultRecord.openSecret=openMode?openSecret:null;
+      if(openMode)vaultRecord.biometrics=null;
+      vaultRecord.recoveryWrap=wraps[1];
       vaultRecord.kdf.iterations=PBKDF2_ITERATIONS;
     }
     resetAttempts();
@@ -3394,11 +3741,26 @@ function finishSetup(){
   }).then(function(){
     setupState=null;
     if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
-    enterApp(purpose==="create"?"Το vault δημιουργήθηκε ✓ Πρόσθεσε την πρώτη καρτέλα.":"Νέο PIN και νέο recovery code ενεργά ✓");
+    enterApp(purpose==="create"?(openMode?"Το vault δημιουργήθηκε σε ανοιχτή λειτουργία, χωρίς PIN. Πρόσθεσε την πρώτη καρτέλα.":"Το vault δημιουργήθηκε ✓ Πρόσθεσε την πρώτη καρτέλα."):(openMode?"Ανοιχτή λειτουργία και νέο recovery code ενεργά.":"Νέο PIN και νέο recovery code ενεργά ✓"));
   }).catch(function(){
     lockBusy=false;state.locked=true;
     if(finish){finish.disabled=false;finish.textContent="Ολοκλήρωση";}
     if(errEl)errEl.textContent="Η δημιουργία vault απέτυχε σε αυτή τη συσκευή. Τίποτα δεν αποθηκεύτηκε ακρυπτογράφητο.";
+  });
+}
+function unlockOpenMode(){
+  if(!isOpenMode()||lockBusy)return;
+  lockBusy=true;
+  var el=document.getElementById("lockInner");
+  if(el)el.innerHTML=lockHeader("Προσωπικά Έγγραφα","Ανοιχτή λειτουργία χωρίς PIN — άνοιγμα…");
+  unwrapVaultKeyWith(openSecretValue(),vaultRecord.openWrap,vaultRecord.kdf.iterations)
+  .then(function(key){vaultKey=key;return decryptVaultData();})
+  .then(function(){lockBusy=false;enterApp();})
+  .catch(function(){
+    vaultKey=null;lockBusy=false;
+    renderLock("recoveryUnlock");
+    var e=document.getElementById("recUnlockErr");
+    if(e)e.textContent="Η ανοιχτή λειτουργία δεν άνοιξε αυτόματα. Χρησιμοποίησε το recovery code.";
   });
 }
 function renderUnlock(el){
@@ -3406,8 +3768,13 @@ function renderUnlock(el){
   '<div class="pin-dots" id="pinDots" aria-label="PIN"></div>'+
   '<div class="pin-err" id="pinErr" aria-live="polite"></div>'+
   '<div class="keypad" id="keypad"></div>'+
+  (vaultRecord&&vaultRecord.biometrics
+    ? '<button class="btn btn-white" id="bioUnlock" style="margin-top:16px">👆 Ξεκλείδωμα με δάχτυλο / πρόσωπο</button>'
+    : "")+
   '<button class="lock-link" id="forgotPin">Ξέχασα το PIN — χρήση recovery code</button>';
   renderKeypad();renderDots();updateCooldownUI();
+  var bioBtn=document.getElementById("bioUnlock");
+  if(bioBtn)bioBtn.addEventListener("click",unlockBiometrics);
   document.getElementById("forgotPin").addEventListener("click",function(){
     state.entered="";renderLock("recoveryUnlock");
   });
@@ -3499,7 +3866,7 @@ function renderRecoveryUnlock(el){
     .then(function(key){vaultKey=key;return decryptVaultData();})
     .then(function(){
       resetAttempts();lockBusy=false;
-      setupState={purpose:"recovery-reset",pin:"",recovery:""};
+      setupState={purpose:"recovery-reset",pin:"",recovery:"",authMode:"pin"};
       renderLock("setupPin");
     }).catch(function(){
       vaultKey=null;lockBusy=false;btn.disabled=false;
@@ -3563,6 +3930,8 @@ document.addEventListener("click",function(e){
   else if(a==="share-field"){var xs=findField();var cxs=cat(current.catId);
     guardSensitive([{cat:cxs,field:xs}],function(){openShareSheet(person(current.personId).name+" · "+xs.label,fieldText(xs,person(current.personId)));});}
   else if(a==="info")openInfo();
+  else if(a==="calendar-reminder")downloadCalendarReminder(+el.getAttribute("data-person"),+el.getAttribute("data-field"));
+  else if(a==="calendar-field"&&current)downloadCalendarReminder(current.personId,current.fieldId);
   else if(a==="enter-selection"){state.selectionMode=true;state.selected={};renderPerson();}
   else if(a==="cancel-selection"){state.selectionMode=false;state.selected={};renderPerson();}
   else if(a==="select-empty"){toast("Το κενό πεδίο δεν επιλέγεται — συμπλήρωσέ το πρώτα.");}
@@ -3589,18 +3958,20 @@ document.addEventListener("click",function(e){
   else if(a==="delete-person")openDeletePerson(+el.getAttribute("data-id"));
   else if(a==="confirm-delete-person"){var did=+el.getAttribute("data-id");
     state.people=state.people.filter(function(y){return y.id!==did;});state.selected={};
-    closeSheet();renderHome();showView("home");renderSelbar();toast("Η καρτέλα διαγράφηκε.");}
+    closeSheet();renderHome();showView("home");renderSelbar();
+    flushPersist().then(function(){toast("Η καρτέλα διαγράφηκε οριστικά.");});}
   else if(a==="import-merge"){if(pendingImport){state.people=state.people.concat(pendingImport);assignAvatarColors(state.people);pendingImport=null;applyImportedSettings();}
-    closeSheet();renderHome();showView("home");toast("Η επαναφορά ολοκληρώθηκε ✓");}
+    closeSheet();renderHome();showView("home");flushPersist();toast("Η επαναφορά ολοκληρώθηκε ✓");}
   else if(a==="import-replace"){if(pendingImport){state.people=pendingImport;pendingImport=null;state.personId=null;state.selected={};applyImportedSettings();}
-    closeSheet();renderHome();showView("home");renderSelbar();toast("Οι καρτέλες αντικαταστάθηκαν από το backup ✓");}
+    closeSheet();renderHome();showView("home");renderSelbar();flushPersist();toast("Οι καρτέλες αντικαταστάθηκαν από το backup ✓");}
   else if(a==="edit-field")openFieldForm(true);
   else if(a==="delete-field"){var xd=findField();if(xd.core){toast("Τα βασικά πεδία δεν διαγράφονται — μπορείς να τα αδειάσεις.");return;}
     openSheet(sheetHead("Διαγραφή πεδίου;","«"+esc(xd.label)+"» θα αφαιρεθεί από την καρτέλα. Δεν υπάρχει αναίρεση.")+
     '<button class="btn" style="width:100%;background:var(--red);color:#fff" data-action="confirm-delete">Ναι, διαγραφή</button>'+
     '<button class="btn btn-ghost" style="width:100%;margin-top:10px" data-action="close-sheet">Ακύρωση</button>');}
   else if(a==="confirm-delete"){var p=person(current.personId);p.fields[current.catId]=p.fields[current.catId].filter(function(y){return y.id!==current.fieldId;});
-    delete state.selected[current.fieldId];closeSheet();renderHome();renderPerson();toast("Το πεδίο διαγράφηκε.");}
+    delete state.selected[current.fieldId];closeSheet();renderHome();renderPerson();
+    flushPersist().then(function(){toast("Το πεδίο διαγράφηκε οριστικά.");});}
   else if(a==="add-person")openAddPerson(false);
   else if(a==="edit-person")openEditPerson(+el.getAttribute("data-id"),false);
   else if(a==="photo-open")openPhotoSheet(+el.getAttribute("data-id"));
@@ -3654,6 +4025,9 @@ document.addEventListener("click",function(e){
     if(k==="hideSensitive"){state.revealed={};renderPerson();}
     toast(state.settings[k]?"Ενεργοποιήθηκε ✓":"Απενεργοποιήθηκε");}
   else if(a==="change-pin")openChangePin();
+  else if(a==="set-pin")openSetPin();
+  else if(a==="remove-pin")openRemovePin();
+  else if(a==="biometrics")openBiometrics();
   else if(a==="regen-recovery")openRegenRecovery();
   else if(a==="erase-vault")openEraseVault();
   else if(a==="backup")openBackup();
@@ -3690,7 +4064,12 @@ document.addEventListener("keydown",function(e){
   loadSettings();
   var status=loadVaultRecord();
   renderHome();showView("home");renderSelbar();
-  renderLock(status==="ok"?"unlock":(status==="corrupt"?"corrupt":"welcome"));
+  if(status==="ok"&&isOpenMode()){
+    renderLock("unlock");
+    unlockOpenMode();
+  }else{
+    renderLock(status==="ok"?"unlock":(status==="corrupt"?"corrupt":"welcome"));
+  }
 })();
 </script>
 <script>if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){});});}</script>
